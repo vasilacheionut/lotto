@@ -54,16 +54,17 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-200 font-mono tabular-nums">
+        <% const highlightSet = (highlightNums && highlightNums.length) ? new Set(highlightNums) : null; %>
         <% for (const key of rows) { const isSelected = highlightRuota && key.ruota === ruota; %>
           <tr class="<%= isSelected ? 'bg-red-50/80 hover:bg-red-100/70' : 'odd:bg-white even:bg-slate-50/60 hover:bg-slate-100/70' %>">
             <% if (showId) { %><td class="px-2.5 py-2 text-slate-500 border-r border-slate-200"><%= key.id %></td><% } %>
             <td class="px-2.5 py-2 font-semibold <%= isSelected ? 'text-red-800' : 'text-slate-900' %> border-r border-slate-200"><%= key.ruota %></td>
             <td class="px-3 py-2 text-slate-600 border-r border-slate-200"><%= key.data %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n1)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n1 %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n2)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n2 %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n3)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n3 %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n4)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n4 %></td>
-            <td class="px-2.5 py-2 font-semibold border-r border-slate-200 <%= (highlightNums && highlightNums.includes(key.n5)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n5 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n1)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n1 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n2)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n2 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n3)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n3 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n4)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n4 %></td>
+            <td class="px-2.5 py-2 font-semibold border-r border-slate-200 <%= (highlightSet && highlightSet.has(key.n5)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n5 %></td>
             <td class="px-2 py-2 text-slate-700"><%= key.vn %></td>
             <td class="px-2 py-2 text-slate-700 border-r border-slate-200"><%= key.vc %></td>
             <td class="px-2 py-2 text-slate-600"><%= key.d1 %></td>

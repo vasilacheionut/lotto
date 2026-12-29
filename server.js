@@ -1,41 +1,80 @@
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
+const compression = require('compression');
 const store = require('./lib/store');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
+const PAGE_SIZE = 50; // Strict server-side pagination (25-50 rows/page)
+
+// Compute static asset version once at startup for safe long-term caching
+function getAssetVersion() {
+  let maxMtime = 0;
+  for (const rel of ['assets/app.css', 'assets/firebase-client.js']) {
+    try {
+      const st = fs.statSync(path.join(__dirname, rel));
+      if (st.mtimeMs > maxMtime) maxMtime = st.mtimeMs;
+    } catch {
+      // Ignore missing build output during early boot
+    }
+  }
+  return Math.floor(maxMtime || Date.now()).toString(36);
+}
+const assetVersion = getAssetVersion();
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+app.set('view cache', true);
+app.set('etag', 'strong');
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+// Gzip/Deflate compression for HTML, CSS, JS, and JSON responses
+app.use(compression({ threshold: 512, level: 6 }));
+app.use(express.urlencoded({ extended: true, limit: '16kb' }));
+app.use(express.json({ limit: '16kb' }));
 
-// Serve favicon if present to avoid 404 noise
+// Serve favicon with long cache
 app.get('/favicon.ico', (req, res) => {
   const icoPath = path.join(__dirname, 'public', 'favicon.ico');
   if (fs.existsSync(icoPath)) {
+    res.setHeader('Cache-Control', 'public, max-age=604800');
     return res.sendFile(icoPath);
   }
   return res.status(204).end();
 });
 
-// Serve public Firebase web config for the browser SDK
+// Serve public Firebase web config with ETag + moderate cache
 app.get('/firebase-applet-config.json', (req, res) => {
   const cfgPath = path.join(__dirname, 'firebase-applet-config.json');
   if (!fs.existsSync(cfgPath)) {
     return res.status(404).json({ error: 'Firebase configuration missing' });
   }
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
   res.sendFile(cfgPath);
 });
 
-// Static assets
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
-app.use('/profiles', express.static(path.join(__dirname, 'profiles')));
+// Static assets with strong ETag + Cache-Control
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+  maxAge: '7d',
+  etag: true,
+  lastModified: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    } else if (filePath.endsWith('.js')) {
+      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+    }
+  },
+}));
+app.use('/profiles', express.static(path.join(__dirname, 'profiles'), {
+  maxAge: '7d',
+  etag: true,
+  lastModified: true,
+}));
 
 function parseCookies(cookieHeader) {
   const map = {};
@@ -67,7 +106,7 @@ function buildRuotaCookieHeader(req, code) {
 const allRuote = store.getAllRuote();
 const archivioOption = store.getArchivioOption();
 const selectableRuote = store.getSelectableRuote();
-const validRuotaCodes = new Set(allRuote.map((r) => r.ruota));
+const ruotaByCode = new Map(allRuote.map((r) => [r.ruota, r]));
 
 // Shared template locals (preferred wheel is always one of the 11 real wheels BA-VE)
 app.use((req, res, next) => {
@@ -77,21 +116,22 @@ app.use((req, res, next) => {
   const cookieCode = typeof cookies.lotto_ruota === 'string' ? cookies.lotto_ruota.toUpperCase() : null;
 
   let activeCode = 'BA';
-  const explicitCode = queryCode && validRuotaCodes.has(queryCode)
+  const explicitCode = queryCode && ruotaByCode.has(queryCode)
     ? queryCode
-    : bodyCode && validRuotaCodes.has(bodyCode)
+    : bodyCode && ruotaByCode.has(bodyCode)
       ? bodyCode
       : null;
 
   if (explicitCode) {
     activeCode = explicitCode;
     res.setHeader('Set-Cookie', buildRuotaCookieHeader(req, activeCode));
-  } else if (cookieCode && validRuotaCodes.has(cookieCode)) {
+  } else if (cookieCode && ruotaByCode.has(cookieCode)) {
     activeCode = cookieCode;
   }
 
-  const selectedRuota = allRuote.find((r) => r.ruota === activeCode) || allRuote[0];
+  const selectedRuota = ruotaByCode.get(activeCode) || allRuote[0];
 
+  res.locals.assetVersion = assetVersion;
   res.locals.allRuote = allRuote;
   res.locals.archivioOption = archivioOption;
   res.locals.selectableRuote = selectableRuote;
@@ -106,10 +146,13 @@ app.use((req, res, next) => {
   res.locals.verifica_min = 1;
   res.locals.verifica_max = 5;
   res.locals.viewportLock = false;
+  if (!req.path.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'private, no-cache');
+  }
   next();
 });
 
-function computePagination(query, totalCount, maxOnPage = 1000, defaultLast = true) {
+function computePagination(query, totalCount, maxOnPage = PAGE_SIZE, defaultLast = true) {
   const maxPages = Math.max(1, Math.ceil(totalCount / maxOnPage));
   let page = query.page !== undefined ? parseInt(query.page, 10) : defaultLast ? maxPages : 1;
   if (Number.isNaN(page)) page = defaultLast ? maxPages : 1;
@@ -152,58 +195,60 @@ function handleHome(req, res) {
 app.get('/', handleHome);
 app.get('/index.php', handleHome);
 
-// ---------- Archivio ----------
+// ---------- Archivio (strictly paginated, 50 rows/page) ----------
 function handleArchivio(req, res) {
-  const maxOnPage = 100;
   const totalCount = store.getArchivioCount();
-  const pagination = computePagination(req.query, totalCount, maxOnPage, true);
-  const rows = store.getArchivioPage(maxOnPage, pagination.selectedEnd);
+  const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
+  const rows = store.getArchivioPage(PAGE_SIZE, pagination.selectedEnd);
   res.render('archivio', { title: 'Archivio completo', rows, pagination, viewportLock: true });
 }
 app.get('/archivio', handleArchivio);
 app.get('/archivio.php', handleArchivio);
 
-// ---------- Ruota ----------
+// ---------- Ruota (strictly paginated, 50 rows/page) ----------
 function handleRuota(req, res) {
-  const maxOnPage = 100;
   const totalCount = store.getRuotaCount(res.locals.ruota);
-  const pagination = computePagination(req.query, totalCount, maxOnPage, true);
-  const rows = store.getRuotaPage(res.locals.ruota, maxOnPage, pagination.selectedEnd);
+  const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
+  const rows = store.getRuotaPage(res.locals.ruota, PAGE_SIZE, pagination.selectedEnd);
   res.render('ruota', { title: `Ruota ${res.locals.nome}`, rows, pagination, viewportLock: true });
 }
 app.get('/ruota', handleRuota);
 app.get('/ruota.php', handleRuota);
 
-// ---------- Frequenze 1..5 ----------
+// ---------- Frequenze 1..5 (async persistent binary cache + LRU) ----------
 for (let k = 1; k <= 5; k++) {
-  const handler = (req, res) => {
-    const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
-    const isAll = queryCode === 'ALL';
-    const filterRuota = isAll ? 'ALL' : res.locals.ruota;
-    const filterNome = isAll ? archivioOption.nome : res.locals.nome;
+  const handler = async (req, res, next) => {
+    try {
+      const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
+      const isAll = queryCode === 'ALL';
+      const filterRuota = isAll ? 'ALL' : res.locals.ruota;
+      const filterNome = isAll ? archivioOption.nome : res.locals.nome;
 
-    const allRows = store.buildFrequenze(filterRuota, k);
-    const maxOnPage = 100;
-    const pagination = computePagination(req.query, allRows.length, maxOnPage, false);
-    const offset = (pagination.page - 1) * maxOnPage;
-    const rows = allRows.slice(offset, offset + maxOnPage);
+      // Peek totalCount on first load or compute page directly
+      const firstProbe = await store.getFrequenzePageAsync(filterRuota, k, 0, 1);
+      const pagination = computePagination(req.query, firstProbe.totalCount, PAGE_SIZE, false);
+      const offset = (pagination.page - 1) * PAGE_SIZE;
+      const { rows, totalCount } = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE);
 
-    res.render('frequenze', {
-      title: `Frequenze ${k}`,
-      k,
-      rows,
-      filterRuota,
-      filterNome,
-      totalCount: allRows.length,
-      pagination,
-      viewportLock: true,
-    });
+      res.render('frequenze', {
+        title: `Frequenze ${k}`,
+        k,
+        rows,
+        filterRuota,
+        filterNome,
+        totalCount,
+        pagination,
+        viewportLock: true,
+      });
+    } catch (err) {
+      next(err);
+    }
   };
   app.get(`/frequenze${k}`, handler);
   app.get(`/frequenze${k}.php`, handler);
 }
 
-// ---------- Verifica ----------
+// ---------- Verifica (90-bit bitmask scan, paginated 50 rows/page) ----------
 function handleVerifica(req, res) {
   const input = req.method === 'POST' ? req.body : req.query;
   const reqRuota = typeof input.ruota === 'string' ? input.ruota.toUpperCase() : null;
@@ -211,7 +256,7 @@ function handleVerifica(req, res) {
   const filterRuota = isAll ? 'ALL' : res.locals.ruota;
   const filterNome = isAll ? archivioOption.nome : res.locals.nome;
 
-  const verifica = String(input.verifica || '').trim();
+  const verifica = String(input.verifica || '').trim().slice(0, 128);
   const parsedMin = input.verifica_min !== undefined && input.verifica_min !== '' ? Number(input.verifica_min) : 1;
   const parsedMax = input.verifica_max !== undefined && input.verifica_max !== '' ? Number(input.verifica_max) : 5;
   let verifica_min = Number.isNaN(parsedMin) ? 1 : Math.max(0, Math.min(5, Math.trunc(parsedMin)));
@@ -222,33 +267,50 @@ function handleVerifica(req, res) {
     verifica_max = tmp;
   }
 
-  let { rows, numbers } = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max);
+  // First pass counts total matches + fetches page 1 in ~0.5 ms
+  let requestedPage = req.query.page !== undefined ? parseInt(req.query.page, 10) : 1;
+  if (Number.isNaN(requestedPage) || requestedPage < 1) requestedPage = 1;
+  if (req.query.previous !== undefined) requestedPage = Math.max(1, requestedPage - 1);
+  if (req.query.next !== undefined) requestedPage += 1;
+  if (req.query.first !== undefined) requestedPage = 1;
+
+  let offset = (requestedPage - 1) * PAGE_SIZE;
+  let result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, offset, PAGE_SIZE);
   let adjustedNotice = '';
 
-  if (numbers.length > 0 && verifica_min > numbers.length) {
+  if (result.numbers.length > 0 && verifica_min > result.numbers.length) {
     const prevMin = verifica_min;
-    verifica_min = numbers.length;
-    if (verifica_max < verifica_min) verifica_max = Math.min(5, numbers.length);
-    const retry = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max);
-    rows = retry.rows;
-    adjustedNotice = `Minimo regolato automaticamente da ${prevMin} a ${verifica_min} perché hai inserito ${numbers.length} ${numbers.length === 1 ? 'numero' : 'numeri'}.`;
+    verifica_min = result.numbers.length;
+    if (verifica_max < verifica_min) verifica_max = Math.min(5, result.numbers.length);
+    result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, 0, PAGE_SIZE);
+    requestedPage = 1;
+    adjustedNotice = `Minimo regolato automaticamente da ${prevMin} a ${verifica_min} perché hai inserito ${result.numbers.length} ${result.numbers.length === 1 ? 'numero' : 'numeri'}.`;
   }
 
-  const maxOnPage = 100;
-  const pagination = computePagination(req.query, rows.length, maxOnPage, false);
-  const offset = (pagination.page - 1) * maxOnPage;
-  const pagedRows = rows.slice(offset, offset + maxOnPage);
+  const pagination = computePagination(
+    req.query.last !== undefined ? { last: '1' } : { page: String(requestedPage) },
+    result.totalMatches,
+    PAGE_SIZE,
+    false
+  );
+
+  // If page was clamped or ?last was requested, fetch the exact clamped slice (<1 ms)
+  const finalOffset = (pagination.page - 1) * PAGE_SIZE;
+  if (finalOffset !== offset && result.totalMatches > 0) {
+    result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, finalOffset, PAGE_SIZE);
+  }
 
   res.render('verifica', {
     title: 'Verifica',
-    rows: pagedRows,
-    numbers,
+    rows: result.rows,
+    numbers: result.numbers,
     filterRuota,
     filterNome,
     verifica,
     verifica_min,
     verifica_max,
-    totalMatches: rows.length,
+    totalMatches: result.totalMatches,
+    elapsedMs: result.elapsedMs,
     adjustedNotice,
     pagination,
     viewportLock: true,
@@ -302,7 +364,7 @@ function handleUsersUpdate(req, res) {
 app.get('/users_update', handleUsersUpdate);
 app.get('/users_update.php', handleUsersUpdate);
 
-// ---------- Admin: Update / Rebuild derived frequency tables ----------
+// ---------- Admin: Update / Non-blocking async cache rebuild ----------
 function handleUpdate(req, res) {
   res.render('update', { title: 'Aggiorna' });
 }
@@ -311,18 +373,22 @@ app.get('/update.php', handleUpdate);
 
 let lastRebuildMs = 0;
 app.post('/api/rebuild', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const now = Date.now();
   if (now - lastRebuildMs < 3000) {
     return res.status(429).json({ error: 'Attendi qualche secondo prima di rigenerare di nuovo.' });
   }
+  const started = store.startRebuildAsync();
+  if (!started) {
+    return res.status(409).json({ error: 'Una rigenerazione è già in corso.', status: store.getRebuildStatus() });
+  }
   lastRebuildMs = now;
-  const logs = store.rebuildAllTables();
-  res.json({
-    ok: true,
-    totalDraws: store.getArchivioCount(),
-    wheelsCount: allRuote.length,
-    logs,
-  });
+  res.status(202).json({ ok: true, status: store.getRebuildStatus() });
+});
+
+app.get('/api/rebuild/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(store.getRebuildStatus());
 });
 
 // Error handling middleware
@@ -334,7 +400,7 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(PORT, HOST, () => {
   console.log(`Server ready at http://localhost:${PORT} (bound to http://${HOST}:${PORT})`);
-  console.log(`Loaded ${store.getArchivioCount()} historical draws across ${allRuote.length} ruote.`);
+  console.log(`Indexed ${store.getArchivioCount()} historical draws across ${allRuote.length} ruote with 90-bit bitmasks.`);
 });
 
 server.on('error', (err) => {

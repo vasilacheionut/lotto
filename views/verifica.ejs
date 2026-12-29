@@ -16,14 +16,17 @@
       <% } %>
       <% if (verifica) { %>
         <span aria-hidden="true"> · </span>
-        <span class="font-semibold text-slate-900"><%= totalMatches %> estrazioni trovate</span>
+        <span class="font-semibold text-slate-900"><%= totalMatches.toLocaleString('it-IT') %> estrazioni trovate</span>
+        <% if (typeof elapsedMs === 'number') { %>
+          <span class="text-slate-400"> (<%= elapsedMs %> ms)</span>
+        <% } %>
       <% } %>
     </p>
   </div>
 </div>
 
 <div class="mb-4 shrink-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-  <form action="/verifica" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
+  <form id="verifica-form" action="/verifica" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
     <input type="hidden" name="ruota" value="<%= filterRuota %>">
     <div>
       <label for="verifica_min" class="block text-xs font-medium text-slate-600 mb-1.5">Minimo estratti</label>
@@ -38,16 +41,17 @@
       <input type="text" id="verifica" name="verifica" value="<%= verifica %>" placeholder="Es. 58, 22, 47, 49, 69" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm font-mono placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:border-red-700">
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button type="submit" class="h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap cursor-pointer">
+      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-70 whitespace-nowrap cursor-pointer">
         Verifica
       </button>
       <% if (numbers && numbers.length > 0 && filterRuota !== 'ALL') { %>
-        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-70 whitespace-nowrap cursor-pointer">
           Salva
         </button>
       <% } %>
     </div>
   </form>
+  <p id="verifica-hint" class="hidden mt-2 text-xs text-slate-500"></p>
   <p id="save-check-msg" class="hidden mt-3 text-xs font-medium"></p>
   <% if (adjustedNotice) { %>
     <p class="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><%= adjustedNotice %></p>
@@ -143,7 +147,9 @@
   });
 
   saveBtn?.addEventListener('click', async () => {
+    const prevLabel = saveBtn.textContent;
     saveBtn.disabled = true;
+    saveBtn.textContent = 'Salvataggio...';
     saveMsg.classList.remove('hidden', 'text-red-700', 'text-emerald-700');
     try {
       await LottoApp.saveCheck(currentRuota, currentText, currentNums, currentMin, currentMax, currentMatches);
@@ -152,13 +158,73 @@
       await renderSavedChecks();
     } catch (err) {
       saveMsg.textContent = err.message || 'Errore nel salvataggio.';
-      saveMsg.classList.add('text-red-700');
+      saveMsg.classList.add('text-red-700', 'break-words');
     } finally {
       saveBtn.disabled = false;
+      saveBtn.textContent = prevLabel;
     }
   });
 
+  // Loading state on Verifica submit
+  const verificaForm = document.getElementById('verifica-form');
+  const submitBtn = document.getElementById('verifica-submit-btn');
+  verificaForm?.addEventListener('submit', () => {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifica...';
+    }
+  });
+
+  // 250ms debounced client-side input feedback (zero extra network/Firestore calls)
   const input = document.getElementById('verifica');
+  const minInput = document.getElementById('verifica_min');
+  const maxInput = document.getElementById('verifica_max');
+  const hintEl = document.getElementById('verifica-hint');
+  let debounceTimer = null;
+
+  function updateVerificaHint() {
+    if (!input || !hintEl) return;
+    const raw = input.value.trim();
+    if (!raw) {
+      hintEl.classList.add('hidden');
+      return;
+    }
+    const tokens = raw.split(/[\s,;]+/).filter(Boolean);
+    const valid = [];
+    const seen = new Set();
+    let invalidCount = 0;
+    for (const tok of tokens) {
+      const n = Number(tok);
+      if (Number.isInteger(n) && n >= 1 && n <= 90) {
+        if (!seen.has(n)) {
+          seen.add(n);
+          valid.push(n);
+        }
+      } else {
+        invalidCount++;
+      }
+    }
+    const minV = Number(minInput?.value ?? 1);
+    const maxV = Number(maxInput?.value ?? 5);
+    const parts = [`${valid.length} ${valid.length === 1 ? 'numero valido' : 'numeri validi'}`];
+    if (invalidCount > 0) parts.push(`${invalidCount} fuori intervallo (1–90)`);
+    if (valid.length > 0 && minV > valid.length) parts.push(`minimo verrà regolato a ${valid.length}`);
+    if (minV > maxV) parts.push('minimo e massimo verranno invertiti');
+    hintEl.textContent = parts.join(' · ');
+    hintEl.classList.toggle('text-amber-700', invalidCount > 0 || (valid.length > 0 && minV > valid.length));
+    hintEl.classList.toggle('text-slate-500', invalidCount === 0 && !(valid.length > 0 && minV > valid.length));
+    hintEl.classList.remove('hidden');
+  }
+
+  function scheduleHint() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(updateVerificaHint, 250);
+  }
+
+  input?.addEventListener('input', scheduleHint);
+  minInput?.addEventListener('input', scheduleHint);
+  maxInput?.addEventListener('input', scheduleHint);
+
   if (input && !currentText) {
     input.focus();
   }

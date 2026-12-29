@@ -84,7 +84,15 @@ function handleFirestoreError(error, operationType, path) {
 }
 
 const UI_CACHE_KEY = 'lotto_ui_cache';
+const SESSION_PROFILE_KEY = 'lotto_session_profile';
+const SESSION_META_KEY = 'lotto_session_meta';
+const SESSION_CHECKS_KEY = 'lotto_session_checks';
+const SESSION_CONN_KEY = 'lotto_conn_ok';
 const RUOTA_SYNC_UID_KEY = 'lotto_ruota_synced_uid';
+const PROFILE_TTL_MS = 10 * 60 * 1000; // 10 min
+const META_TTL_MS = 5 * 60 * 1000;     // 5 min
+const CHECKS_TTL_MS = 5 * 60 * 1000;   // 5 min
+
 const WHEEL_PATHS = new Set([
   '/', '/index.php',
   '/archivio', '/archivio.php',
@@ -97,10 +105,42 @@ const WHEEL_PATHS = new Set([
   '/verifica', '/verifica.php',
 ]);
 
+function readSessionCache(key, maxAgeMs) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.ts !== 'number') return null;
+    if (Date.now() - parsed.ts > maxAgeMs) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache(key, data) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Ignore storage quota/partition errors
+  }
+}
+
+function removeSessionCache(key) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
+}
+
 async function testConnection() {
   try {
-    // app_meta/status is publicly readable in firestore.rules, so this avoids permission-denied console noise
+    // Only ping Firestore server once per browser session to save daily read quota
+    if (sessionStorage.getItem(SESSION_CONN_KEY) === '1') return;
     await getDocFromServer(doc(db, 'app_meta', 'status'));
+    sessionStorage.setItem(SESSION_CONN_KEY, '1');
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');
@@ -168,6 +208,8 @@ function clearUiCache() {
   try {
     localStorage.removeItem(UI_CACHE_KEY);
     sessionStorage.removeItem(RUOTA_SYNC_UID_KEY);
+    sessionStorage.removeItem(SESSION_PROFILE_KEY);
+    sessionStorage.removeItem(SESSION_CHECKS_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -490,8 +532,18 @@ function attachAuthListener() {
     }
 
     try {
-      const profile = await ensureUserDocuments(fbUser);
-      const isAdmin = await checkIsAdmin(fbUser, profile);
+      // Reuse session-cached profile/admin state to avoid Firestore reads on every page/filter change
+      const cachedSession = readSessionCache(SESSION_PROFILE_KEY, PROFILE_TTL_MS);
+      let profile;
+      let isAdmin;
+      if (cachedSession && cachedSession.uid === fbUser.uid && cachedSession.profile) {
+        profile = cachedSession.profile;
+        isAdmin = Boolean(cachedSession.isAdmin);
+      } else {
+        profile = await ensureUserDocuments(fbUser);
+        isAdmin = await checkIsAdmin(fbUser, profile);
+        writeSessionCache(SESSION_PROFILE_KEY, { uid: fbUser.uid, profile, isAdmin });
+      }
       currentState = { authReady: true, user: fbUser, profile, isAdmin };
       saveUiCache(fbUser, profile, isAdmin);
 
@@ -582,26 +634,36 @@ const LottoApp = {
   async updatePreferredRuota(ruotaId, ruotaCode) {
     if (!currentState.user) throw new Error('Devi accedere per salvare la ruota.');
     const uid = currentState.user.uid;
+    const nextId = Number(ruotaId);
+    const nextCode = String(ruotaCode);
+    // Skip no-op Firestore write when user clicks Save on already-selected wheel
+    if (currentState.profile?.selectedRuotaId === nextId && currentState.profile?.selectedRuotaCode === nextCode) {
+      setRuotaCookie(nextCode);
+      setWheelLabels(nextCode);
+      appendActiveRuotaToNavLinks(nextCode, true);
+      return;
+    }
     const ref = doc(db, 'users', uid);
     try {
       await updateDoc(ref, {
-        selectedRuotaId: Number(ruotaId),
-        selectedRuotaCode: String(ruotaCode),
+        selectedRuotaId: nextId,
+        selectedRuotaCode: nextCode,
         updatedAt: serverTimestamp(),
       });
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
     }
-    setRuotaCookie(ruotaCode);
+    setRuotaCookie(nextCode);
     clearRuotaSyncGuards();
     currentState.profile = {
       ...currentState.profile,
-      selectedRuotaId: Number(ruotaId),
-      selectedRuotaCode: String(ruotaCode),
+      selectedRuotaId: nextId,
+      selectedRuotaCode: nextCode,
     };
+    writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
     saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
-    setWheelLabels(ruotaCode);
-    appendActiveRuotaToNavLinks(ruotaCode, true);
+    setWheelLabels(nextCode);
+    appendActiveRuotaToNavLinks(nextCode, true);
     notifyListeners();
   },
   async updateProfileInfo(firstname, lastname) {
@@ -622,6 +684,7 @@ const LottoApp = {
       handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
     }
     currentState.profile = { ...currentState.profile, firstname: fn, lastname: ln, displayName };
+    writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
     saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
     notifyListeners();
   },
@@ -638,6 +701,7 @@ const LottoApp = {
       handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
     }
     currentState.profile = { ...currentState.profile, photoURL: safeUrl };
+    writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
     notifyListeners();
   },
   async changePassword(oldPassword, newPassword) {
@@ -668,13 +732,20 @@ const LottoApp = {
         matchCount: Math.max(0, Number(matchCount) || 0),
         createdAt: serverTimestamp(),
       });
+      removeSessionCache(SESSION_CHECKS_KEY);
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, path);
     }
   },
-  async listSavedChecks() {
+  async listSavedChecks(forceRefresh = false) {
     if (!currentState.user) return [];
     const uid = currentState.user.uid;
+    if (!forceRefresh) {
+      const cached = readSessionCache(SESSION_CHECKS_KEY, CHECKS_TTL_MS);
+      if (cached && cached.uid === uid && Array.isArray(cached.items)) {
+        return cached.items;
+      }
+    }
     const path = `users/${uid}/saved_checks`;
     try {
       const q = query(
@@ -684,13 +755,17 @@ const LottoApp = {
         limit(25)
       );
       const snap = await getDocs(q);
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      writeSessionCache(SESSION_CHECKS_KEY, { uid, items });
+      return items;
     } catch (error) {
       // Fallback without orderBy if composite index is not created yet
       try {
         const q2 = query(collection(db, path), where('userId', '==', uid), limit(25));
         const snap = await getDocs(q2);
-        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        writeSessionCache(SESSION_CHECKS_KEY, { uid, items });
+        return items;
       } catch (innerErr) {
         handleFirestoreError(innerErr, OperationType.LIST, path);
       }
@@ -702,6 +777,7 @@ const LottoApp = {
     const path = `users/${uid}/saved_checks/${checkId}`;
     try {
       await deleteDoc(doc(db, 'users', uid, 'saved_checks', checkId));
+      removeSessionCache(SESSION_CHECKS_KEY);
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);
     }
@@ -752,12 +828,31 @@ const LottoApp = {
       handleFirestoreError(error, OperationType.DELETE, `users/${uid}`);
     }
   },
-  async getAppMeta() {
+  async getAppMeta(forceRefresh = false) {
+    if (!forceRefresh) {
+      const cached = readSessionCache(SESSION_META_KEY, META_TTL_MS);
+      if (cached && cached.lastRebuildIso) {
+        return {
+          ...cached,
+          lastRebuildAt: { toDate: () => new Date(cached.lastRebuildIso) },
+        };
+      }
+    }
     await ensureReady();
     if (!db) return null;
     try {
       const snap = await getDoc(doc(db, 'app_meta', 'status'));
-      return snap.exists() ? snap.data() : null;
+      if (!snap.exists()) return null;
+      const data = snap.data();
+      const iso = data?.lastRebuildAt?.toDate ? data.lastRebuildAt.toDate().toISOString() : null;
+      if (iso) {
+        writeSessionCache(SESSION_META_KEY, {
+          lastRebuildIso: iso,
+          totalDraws: data.totalDraws,
+          wheelsCount: data.wheelsCount,
+        });
+      }
+      return data;
     } catch {
       return null;
     }
@@ -771,6 +866,11 @@ const LottoApp = {
       await setDoc(doc(db, 'app_meta', 'status'), {
         lastRebuildAt: serverTimestamp(),
         lastRebuildBy: currentState.user.uid,
+        totalDraws: Number(totalDraws),
+        wheelsCount: Number(wheelsCount),
+      });
+      writeSessionCache(SESSION_META_KEY, {
+        lastRebuildIso: new Date().toISOString(),
         totalDraws: Number(totalDraws),
         wheelsCount: Number(wheelsCount),
       });

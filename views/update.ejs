@@ -3,10 +3,10 @@
 <div class="max-w-3xl mx-auto">
   <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Aggiorna tabelle di frequenza</h1>
-      <p id="update-meta" class="mt-1 text-sm text-slate-500">Rigenera le tabelle derivate per tutte le 11 ruote (combinazioni da 1 a 5 numeri).</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Aggiorna cache frequenze</h1>
+      <p id="update-meta" class="mt-1 text-sm text-slate-500">Rigenera in background il cache binario su disco per tutte le 11 ruote e l'archivio completo (combinazioni da 1 a 5 numeri).</p>
     </div>
-    <button id="rebuild-btn" type="button" class="hidden h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap cursor-pointer">
+    <button id="rebuild-btn" type="button" class="hidden h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-60 whitespace-nowrap cursor-pointer">
       Rigenera tutto
     </button>
   </div>
@@ -15,9 +15,20 @@
     Solo gli amministratori possono eseguire la rigenerazione delle tabelle.
   </div>
 
-  <div id="update-panel" class="hidden rounded-lg border border-slate-200 bg-white p-6">
-    <p id="update-status" class="text-sm text-slate-600">Premi "Rigenera tutto" per ricalcolare tutte le combinazioni di frequenza (1–5) su 11 ruote e salvare la data di aggiornamento in Firestore.</p>
-    <div id="update-logs" class="hidden mt-4 p-4 rounded-md bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed max-h-96 overflow-y-auto"></div>
+  <div id="update-panel" class="hidden rounded-lg border border-slate-200 bg-white p-6 space-y-4">
+    <p id="update-status" class="text-sm text-slate-600">Premi "Rigenera tutto" per ricalcolare in modo asincrono tutte le combinazioni (1–5) senza bloccare il server.</p>
+
+    <div id="update-progress-wrap" class="hidden space-y-1.5">
+      <div class="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+        <span id="update-task">In attesa...</span>
+        <span id="update-pct">0%</span>
+      </div>
+      <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+        <div id="update-progress-bar" class="h-full bg-red-700 transition-all duration-200 w-0"></div>
+      </div>
+    </div>
+
+    <div id="update-logs" class="hidden p-4 rounded-md bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed max-h-96 overflow-y-auto whitespace-pre-wrap"></div>
   </div>
 </div>
 
@@ -30,14 +41,68 @@
   const statusEl = document.getElementById('update-status');
   const logsEl = document.getElementById('update-logs');
   const metaEl = document.getElementById('update-meta');
+  const progWrap = document.getElementById('update-progress-wrap');
+  const progBar = document.getElementById('update-progress-bar');
+  const taskEl = document.getElementById('update-task');
+  const pctEl = document.getElementById('update-pct');
+
+  let pollTimer = null;
+
+  function renderStatus(st) {
+    const pct = st.total > 0 ? Math.min(100, Math.round((st.current / st.total) * 100)) : 0;
+    progWrap.classList.remove('hidden');
+    progBar.style.width = `${pct}%`;
+    pctEl.textContent = `${pct}% (${st.current}/${st.total})`;
+    taskEl.textContent = st.currentTask || '';
+    if (Array.isArray(st.logs) && st.logs.length > 0) {
+      logsEl.textContent = st.logs.join('\n');
+      logsEl.classList.remove('hidden');
+      logsEl.scrollTop = logsEl.scrollHeight;
+    }
+  }
+
+  async function pollRebuildStatus(updateMetaOnDone = true) {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      try {
+        const resp = await fetch('/api/rebuild/status');
+        if (!resp.ok) return;
+        const st = await resp.json();
+        renderStatus(st);
+        if (!st.running) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          btn.disabled = false;
+          btn.textContent = 'Rigenera tutto';
+          if (st.error) {
+            statusEl.className = 'text-sm text-red-700 break-words';
+            statusEl.textContent = `Errore: ${st.error}`;
+          } else if (st.finishedAt) {
+            if (updateMetaOnDone) {
+              await LottoApp.updateAppMeta(st.totalDraws, st.wheelsCount).catch(() => {});
+            }
+            const formatted = new Date(st.finishedAt).toLocaleString('it-IT');
+            statusEl.className = 'text-sm text-emerald-700';
+            statusEl.textContent = `Completato: ${st.wheelsCount} ruote + Archivio completo (${st.totalDraws.toLocaleString('it-IT')} estrazioni).`;
+            metaEl.textContent = `Ultimo aggiornamento: ${formatted}`;
+            try {
+              localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${formatted}`);
+            } catch {}
+          }
+        }
+      } catch {
+        // Retry on next tick
+      }
+    }, 750);
+  }
 
   LottoApp.onReady(async ({ user, isAdmin }) => {
     const meta = await LottoApp.getAppMeta();
     if (meta?.lastRebuildAt?.toDate) {
-      const text = `Ultimo aggiornamento: ${meta.lastRebuildAt.toDate().toLocaleString('it-IT')}`;
-      metaEl.textContent = text;
+      const formatted = meta.lastRebuildAt.toDate().toLocaleString('it-IT');
+      metaEl.textContent = `Ultimo aggiornamento: ${formatted}`;
       try {
-        localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${meta.lastRebuildAt.toDate().toLocaleString('it-IT')}`);
+        localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${formatted}`);
       } catch {}
     }
 
@@ -47,32 +112,43 @@
     }
     panel.classList.remove('hidden');
     btn.classList.remove('hidden');
+
+    // Resume polling if a background rebuild is already active
+    try {
+      const resp = await fetch('/api/rebuild/status');
+      if (resp.ok) {
+        const st = await resp.json();
+        if (st.running) {
+          btn.disabled = true;
+          btn.textContent = 'In corso...';
+          statusEl.className = 'text-sm text-slate-600';
+          statusEl.textContent = 'Rigenerazione asincrona in corso...';
+          renderStatus(st);
+          pollRebuildStatus(true);
+        }
+      }
+    } catch {}
   });
 
   btn.addEventListener('click', async () => {
     btn.disabled = true;
+    btn.textContent = 'Avvio...';
     statusEl.className = 'text-sm text-slate-600';
-    statusEl.textContent = 'Rigenerazione in corso...';
+    statusEl.textContent = 'Avvio rigenerazione asincrona in background...';
     logsEl.classList.add('hidden');
     try {
       const resp = await fetch('/api/rebuild', { method: 'POST' });
       const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Errore server.');
-      await LottoApp.updateAppMeta(data.totalDraws, data.wheelsCount);
-      const formatted = new Date().toLocaleString('it-IT');
-      statusEl.className = 'text-sm text-emerald-700';
-      statusEl.textContent = `Completato: ${data.wheelsCount} ruote e ${data.totalDraws.toLocaleString('it-IT')} estrazioni elaborate.`;
-      logsEl.textContent = (data.logs || []).join('\n');
-      logsEl.classList.remove('hidden');
-      metaEl.textContent = `Ultimo aggiornamento: ${formatted}`;
-      try {
-        localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${formatted}`);
-      } catch {}
+      if (!resp.ok && resp.status !== 409) throw new Error(data.error || 'Errore server.');
+      btn.textContent = 'In corso...';
+      statusEl.textContent = 'Rigenerazione asincrona in corso... il server rimane reattivo.';
+      if (data.status) renderStatus(data.status);
+      pollRebuildStatus(true);
     } catch (err) {
       statusEl.className = 'text-sm text-red-700 break-words';
       statusEl.textContent = err.message || 'Errore durante la rigenerazione.';
-    } finally {
       btn.disabled = false;
+      btn.textContent = 'Rigenera tutto';
     }
   });
 </script>

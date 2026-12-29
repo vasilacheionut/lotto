@@ -13,7 +13,7 @@
   </div>
 
   <!-- Quick Verifica strip matching original header form functionality -->
-  <form action="/verifica" method="post" class="flex flex-wrap items-center gap-2">
+  <form id="home-verifica-form" action="/verifica" method="post" class="flex flex-wrap items-center gap-2">
     <input type="hidden" name="ruota" value="<%= ruota %>">
     <div class="inline-flex items-center rounded-md border border-slate-300 bg-white h-10 px-2 gap-1">
       <label for="verifica_min" class="sr-only">Minimo</label>
@@ -23,7 +23,7 @@
       <input type="number" id="verifica_max" name="verifica_max" value="<%= verifica_max %>" min="0" max="5" class="w-10 text-center text-sm font-mono tabular-nums focus:outline-none">
     </div>
     <input type="text" id="verifica" name="verifica" placeholder="Es. 1, 2, 3, 4, 5 (<%= nome %>)" value="<%= verifica %>" class="h-10 w-56 sm:w-64 rounded-md border border-slate-300 bg-white px-3 text-sm font-mono placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:border-red-700">
-    <button type="submit" class="h-10 px-4 rounded-md bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+    <button id="home-verifica-btn" type="submit" class="h-10 px-4 rounded-md bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-70 whitespace-nowrap cursor-pointer">
       Verifica
     </button>
   </form>
@@ -44,5 +44,15 @@
   <p>Legenda colonne: <span class="font-mono text-slate-700">vn</span> somma numeri · <span class="font-mono text-slate-700">vc</span> somma cifre · <span class="font-mono text-slate-700">d1–d5</span> distanza · <span class="font-mono text-slate-700">dp/di</span> pari/dispari · <span class="font-mono text-slate-700">v1–v5</span> valore cifre</p>
   <a href="/archivio" class="font-medium text-red-700 hover:underline">Apri archivio completo →</a>
 </div>
+
+<script>
+  document.getElementById('home-verifica-form')?.addEventListener('submit', function () {
+    var btn = document.getElementById('home-verifica-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Ricerca...';
+    }
+  });
+</script>
 
 <%- include('partials/footer') %>
