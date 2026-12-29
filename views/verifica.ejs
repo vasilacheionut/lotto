@@ -25,8 +25,8 @@
   </div>
 
   <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1 self-start sm:self-auto" role="group" aria-label="Densità colonne">
-    <button type="button" data-density-set="compact" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Compatta</button>
-    <button type="button" data-density-set="full" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Tutte</button>
+    <button type="button" data-density-set="compact" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>
+    <button type="button" data-density-set="full" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button>
   </div>
 </div>
 
@@ -48,11 +48,11 @@
       <input type="text" id="verifica" name="verifica" value="<%= verifica %>" placeholder="Es. 58, 22, 47, 49, 69" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-medium hover:bg-red-800 dark:hover:bg-red-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
+      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 whitespace-nowrap cursor-pointer">
         Verifica
       </button>
       <% if (numbers && numbers.length > 0 && filterRuota !== 'ALL') { %>
-        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
+        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap cursor-pointer">
           Salva
         </button>
       <% } %>
@@ -66,7 +66,7 @@
 
   <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto table-scroll">
     <% for (const r of selectableRuote) { %>
-      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0e14] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' %>">
+      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0e14] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' %>">
         <%= r.nome %>
       </a>
     <% } %>

@@ -8,7 +8,7 @@
       </svg>
       <span>Torna a Users</span>
     </a>
-    <h1 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">Modifica utente</h1>
+    <h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Modifica utente</h1>
   </div>
 
   <div id="edit-denied" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center text-sm text-slate-600 dark:text-slate-300 shadow-xs">
@@ -18,26 +18,36 @@
   <form id="edit-user-form" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 space-y-4 shadow-xs">
     <div>
       <label for="u-first" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Cognome</label>
-      <input type="text" id="u-first" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
+      <input type="text" id="u-first" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
     </div>
     <div>
       <label for="u-last" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nome</label>
-      <input type="text" id="u-last" maxlength="80" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
+      <input type="text" id="u-last" maxlength="80" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
     </div>
     <div>
       <label for="u-ruota" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Ruota preferita</label>
-      <select id="u-ruota" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
-        <% for (const r of allRuote) { %>
-          <option value="<%= r.id %>" data-code="<%= r.ruota %>"><%= r.nome %> (<%= r.ruota %>)</option>
-        <% } %>
-      </select>
+      <div class="relative">
+        <select id="u-ruota" class="appearance-none h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] pl-3 pr-9 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors cursor-pointer">
+          <% for (const r of allRuote) { %>
+            <option value="<%= r.id %>" data-code="<%= r.ruota %>"><%= r.nome %> (<%= r.ruota %>)</option>
+          <% } %>
+        </select>
+        <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </div>
     </div>
     <div>
       <label for="u-role" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Ruolo</label>
-      <select id="u-role" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
-        <option value="user">Utente</option>
-        <option value="admin">Amministratore</option>
-      </select>
+      <div class="relative">
+        <select id="u-role" class="appearance-none h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] pl-3 pr-9 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors cursor-pointer">
+          <option value="user">Utente</option>
+          <option value="admin">Amministratore</option>
+        </select>
+        <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </div>
     </div>
     <p id="u-msg" class="text-xs font-medium break-words"></p>
     <div class="pt-2 flex justify-end gap-2">

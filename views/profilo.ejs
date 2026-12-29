@@ -2,8 +2,8 @@
 
 <div class="max-w-4xl mx-auto">
   <div class="mb-6">
-    <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">Mio profilo</h1>
-    <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Gestisci i dati del tuo account, la foto profilo e la password.</p>
+    <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Mio profilo</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Gestisci i dati del tuo account, la foto profilo e la password.</p>
   </div>
 
   <div id="profilo-auth-wall" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center shadow-xs">
@@ -25,14 +25,20 @@
 
       <form id="avatar-form" class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
         <label for="avatar-select" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Foto profilo</label>
-        <select id="avatar-select" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
-          <option value="/profiles/no-image-available.png">Predefinita</option>
-          <option value="/profiles/vasilacheionut.jpeg">Ritratto locale</option>
-        </select>
-        <button type="submit" class="w-full h-9 px-4 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer">
+        <div class="relative">
+          <select id="avatar-select" class="appearance-none h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] pl-3 pr-9 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors cursor-pointer">
+            <option value="/profiles/no-image-available.png">Predefinita</option>
+            <option value="/profiles/vasilacheionut.jpeg">Ritratto locale</option>
+            <option id="avatar-google-opt" value="" class="hidden">Foto account Google</option>
+          </select>
+          <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <button type="submit" class="w-full h-9 px-4 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white dark:text-slate-100 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer">
           Salva immagine
         </button>
-        <p id="avatar-msg" class="text-xs font-medium"></p>
+        <p id="avatar-msg" class="text-xs font-medium empty:hidden"></p>
       </form>
     </div>
 
@@ -43,11 +49,11 @@
         <form id="info-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="p-firstname" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Cognome</label>
-            <input type="text" id="p-firstname" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
+            <input type="text" id="p-firstname" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
           <div>
             <label for="p-lastname" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nome</label>
-            <input type="text" id="p-lastname" maxlength="80" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
+            <input type="text" id="p-lastname" maxlength="80" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
           <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p id="info-msg" class="text-xs font-medium"></p>
@@ -63,15 +69,15 @@
         <form id="pw-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="oldPassword" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Vecchia password</label>
-            <input type="password" id="oldPassword" required autocomplete="current-password" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
+            <input type="password" id="oldPassword" required autocomplete="current-password" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
           <div>
             <label for="newPassword" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nuova password</label>
-            <input type="password" id="newPassword" minlength="6" required autocomplete="new-password" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
+            <input type="password" id="newPassword" minlength="6" required autocomplete="new-password" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
           <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p id="pw-msg" class="text-xs font-medium"></p>
-            <button type="submit" class="h-9 px-5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer">
+            <button type="submit" class="h-9 px-5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white dark:text-slate-100 text-sm font-semibold hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer">
               Aggiorna password
             </button>
           </div>
@@ -110,7 +116,14 @@
     roleEl.textContent = `Ruolo: ${isAdmin ? 'Amministratore' : 'Utente'} · Ruota: ${profile?.selectedRuotaCode || 'BA'}`;
     fnInput.value = profile?.firstname || '';
     lnInput.value = profile?.lastname || '';
+    const googleOpt = document.getElementById('avatar-google-opt');
+    if (googleOpt && user.photoURL && /^https:\/\//i.test(user.photoURL)) {
+      googleOpt.value = user.photoURL;
+      googleOpt.classList.remove('hidden');
+    }
     if (['/profiles/no-image-available.png', '/profiles/vasilacheionut.jpeg'].includes(img)) {
+      avatarSelect.value = img;
+    } else if (googleOpt && googleOpt.value === img) {
       avatarSelect.value = img;
     }
   });

@@ -1,7 +1,7 @@
       </main>
 
       <footer class="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#121721]/60 mt-auto">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-[44px] py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <p>Lotto 90 Italia · Archivio storico informativo (1939–2022) · Nessuna previsione di gioco.</p>
           <div class="flex items-center gap-4">
             <a href="/archivio" class="hover:text-slate-900 dark:hover:text-slate-100">Archivio</a>
@@ -51,6 +51,7 @@
         var btns = document.querySelectorAll('.theme-btn');
         for (var i = 0; i < btns.length; i++) {
           var isAct = btns[i].getAttribute('data-theme-set') === pref;
+          btns[i].setAttribute('aria-pressed', isAct ? 'true' : 'false');
           btns[i].classList.toggle('bg-white', isAct);
           btns[i].classList.toggle('dark:bg-slate-700', isAct);
           btns[i].classList.toggle('text-slate-900', isAct);
@@ -85,6 +86,7 @@
         });
         document.querySelectorAll('[data-density-set]').forEach(function (btn) {
           var active = btn.getAttribute('data-density-set') === mode;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
           btn.classList.toggle('bg-white', active);
           btn.classList.toggle('dark:bg-slate-700', active);
           btn.classList.toggle('text-slate-900', active);

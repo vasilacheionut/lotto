@@ -232,8 +232,8 @@ function clearRuotaSyncGuards() {
 function appendActiveRuotaToNavLinks(code, force = false) {
   if (!code || !getRuotaByCode(code)) return;
   const selector = force
-    ? 'header a[href], footer a[href]'
-    : 'header a[href], footer a[href], main a[href="/ruota"], main a[href="/verifica"], main a[href="/frequenze1"], main a[href="/ruota.php"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
+    ? '#app-sidebar a[href], header a[href], footer a[href]'
+    : '#app-sidebar a[href], header a[href], footer a[href], main a[href="/ruota"], main a[href="/verifica"], main a[href="/frequenze1"], main a[href="/ruota.php"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
   const links = document.querySelectorAll(selector);
   for (const a of links) {
     const rawHref = a.getAttribute('href');
@@ -506,13 +506,13 @@ function updateNavbarUI() {
     const safeName = name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     authSlot.innerHTML = `
       <div class="relative" id="account-menu-wrap">
-        <button id="account-menu-btn" type="button" class="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700/80 whitespace-nowrap shrink-0 cursor-pointer">
+        <button id="account-menu-btn" type="button" class="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer">
           <span class="truncate max-w-[120px] sm:max-w-[150px]">${safeName}</span>
           <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
           </svg>
         </button>
-        <div id="account-menu-panel" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181f2c] shadow-lg shadow-slate-900/10 dark:shadow-black/40 py-1.5 z-50">
+        <div id="account-menu-panel" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] shadow-lg shadow-slate-900/10 dark:shadow-black/40 py-1.5 z-50">
           <a href="/configura" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Configura Ruota</a>
           <a href="/profilo" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Mio profilo</a>
           <a id="menu-update-link" href="/update" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Aggiorna cache</a>
@@ -523,7 +523,7 @@ function updateNavbarUI() {
     `;
   } else {
     authSlot.innerHTML = `
-      <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-medium hover:bg-red-800 dark:hover:bg-red-700 whitespace-nowrap shrink-0">Accedi</a>
+      <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 whitespace-nowrap shrink-0">Accedi</a>
     `;
   }
 }

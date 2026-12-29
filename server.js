@@ -66,7 +66,7 @@ app.use('/assets', express.static(path.join(__dirname, 'assets'), {
     if (filePath.endsWith('.css')) {
       res.setHeader('Cache-Control', 'public, max-age=604800');
     } else if (filePath.endsWith('.js')) {
-      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     }
   },
 }));
@@ -348,28 +348,28 @@ app.get('/logout.php', (req, res) => res.redirect('/login'));
 
 // ---------- Profilo (Firestore) ----------
 function handleProfilo(req, res) {
-  res.render('profilo', { title: 'Mio Profilo' });
+  res.render('profilo', { title: 'Mio profilo' });
 }
 app.get('/profilo', handleProfilo);
 app.get('/profilo.php', handleProfilo);
 
 // ---------- Admin: Users (Firestore) ----------
 function handleUsers(req, res) {
-  res.render('users', { title: 'Users' });
+  res.render('users', { title: 'Gestione utenti' });
 }
 app.get('/users', handleUsers);
 app.get('/users.php', handleUsers);
 
 function handleUsersUpdate(req, res) {
   const targetUid = typeof req.query.id === 'string' ? req.query.id : '';
-  res.render('users_update', { title: 'Modifica Utente', targetUid });
+  res.render('users_update', { title: 'Modifica utente', targetUid });
 }
 app.get('/users_update', handleUsersUpdate);
 app.get('/users_update.php', handleUsersUpdate);
 
 // ---------- Admin: Update / Non-blocking async cache rebuild ----------
 function handleUpdate(req, res) {
-  res.render('update', { title: 'Aggiorna' });
+  res.render('update', { title: 'Aggiorna cache' });
 }
 app.get('/update', handleUpdate);
 app.get('/update.php', handleUpdate);
