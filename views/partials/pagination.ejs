@@ -1,0 +1,18 @@
+<br>
+<br>
+<br>
+<nav class="navbar navbar-brand justify-content-center fixed-bottom">
+  <ul class="pagination pagination-sm justify-content-center">
+    <li class="page-item"><a class="page-link" href="?first"><span aria-hidden="true">&laquo;</span></a></li>
+    <li class="page-item"><a class="page-link" href="?page=<%= pagination.page %>&previous">Previous</a></li>
+    <% for (let i = pagination.start; i <= pagination.stop; i++) { %>
+      <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+        <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+      </li>
+    <% } %>
+    <li class="page-item"><a class="page-link" href="?page=<%= pagination.page %>&next">Next</a></li>
+    <li class="page-item <%= pagination.page >= pagination.maxPages ? 'active' : '' %>">
+      <a class="page-link" href="?last"><span aria-hidden="true">&raquo;</span></a>
+    </li>
+  </ul>
+</nav>

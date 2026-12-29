@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+
+<div class="table-responsive">
+  <table class="table table-hover table-bordered table-sm">
+    <thead class="thead-dark">
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">First Name</th>
+        <th scope="col">Last Name</th>
+        <th scope="col">Display Name</th>
+        <th scope="col">Email</th>
+        <th scope="col">Hash Password</th>
+        <th scope="col" colspan="2"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const key of rows) { %>
+        <tr>
+          <td scope="row"><%= key.id %></td>
+          <td><%= key.firstname %></td>
+          <td><%= key.lastname %></td>
+          <td><%= key.displayname %></td>
+          <td><a href="mailto:<%= key.email %>"><%= key.email %></a></td>
+          <td><%= key.password %></td>
+          <td><a href="/users_update.php?id=<%= key.id %>" class="text-info"><i class="fas fa-pencil-alt"></i></a></td>
+          <td><a href="/users_delete.php?id=<%= key.id %>" class="text-danger"><i class="fas fa-trash"></i></a></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/footer') %>

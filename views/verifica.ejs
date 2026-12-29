@@ -1,0 +1,111 @@
+<%- include('partials/header') %>
+
+<div class="table-responsive text-uppercase">
+  <table class="table table-hover table-striped table-bordered text-nowrap table-sm text-center">
+    <thead class="thead-dark">
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">Ruota</th>
+        <th scope="col">Data</th>
+        <th scope="col">N1</th>
+        <th scope="col">N2</th>
+        <th scope="col">N3</th>
+        <th scope="col">N4</th>
+        <th scope="col">N5</th>
+        <th scope="col">vn</th>
+        <th scope="col">vc</th>
+        <th scope="col">d1</th>
+        <th scope="col">d2</th>
+        <th scope="col">d3</th>
+        <th scope="col">d4</th>
+        <th scope="col">d5</th>
+        <th scope="col">dp</th>
+        <th scope="col">di</th>
+        <th scope="col">v1</th>
+        <th scope="col">v2</th>
+        <th scope="col">v3</th>
+        <th scope="col">v4</th>
+        <th scope="col">v5</th>
+        <th scope="col">c1_1</th>
+        <th scope="col">c1_2</th>
+        <th scope="col">c1_3</th>
+        <th scope="col">c1_4</th>
+        <th scope="col">c1_5</th>
+        <th scope="col">c1_6</th>
+        <th scope="col">c1_7</th>
+        <th scope="col">c1_8</th>
+        <th scope="col">c1_9</th>
+        <th scope="col">c2_0</th>
+        <th scope="col">c2_1</th>
+        <th scope="col">c2_2</th>
+        <th scope="col">c2_3</th>
+        <th scope="col">c2_4</th>
+        <th scope="col">c2_5</th>
+        <th scope="col">c2_6</th>
+        <th scope="col">c2_7</th>
+        <th scope="col">c2_8</th>
+        <th scope="col">c2_9</th>
+        <th scope="col">Found</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const key of rows) { %>
+        <tr>
+          <td><%= key.id %></td>
+          <td><%= key.ruota %></td>
+          <td><%= key.data %></td>
+          <td><%= key.n1 %></td>
+          <td><%= key.n2 %></td>
+          <td><%= key.n3 %></td>
+          <td><%= key.n4 %></td>
+          <td><%= key.n5 %></td>
+          <td><%= key.vn %></td>
+          <td><%= key.vc %></td>
+          <td><%= key.d1 %></td>
+          <td><%= key.d2 %></td>
+          <td><%= key.d3 %></td>
+          <td><%= key.d4 %></td>
+          <td><%= key.d5 %></td>
+          <td><%= key.dp %></td>
+          <td><%= key.di %></td>
+          <td><%= key.v1 %></td>
+          <td><%= key.v2 %></td>
+          <td><%= key.v3 %></td>
+          <td><%= key.v4 %></td>
+          <td><%= key.v5 %></td>
+          <td><%= key.c1_1 %></td>
+          <td><%= key.c1_2 %></td>
+          <td><%= key.c1_3 %></td>
+          <td><%= key.c1_4 %></td>
+          <td><%= key.c1_5 %></td>
+          <td><%= key.c1_6 %></td>
+          <td><%= key.c1_7 %></td>
+          <td><%= key.c1_8 %></td>
+          <td><%= key.c1_9 %></td>
+          <td><%= key.c2_0 %></td>
+          <td><%= key.c2_1 %></td>
+          <td><%= key.c2_2 %></td>
+          <td><%= key.c2_3 %></td>
+          <td><%= key.c2_4 %></td>
+          <td><%= key.c2_5 %></td>
+          <td><%= key.c2_6 %></td>
+          <td><%= key.c2_7 %></td>
+          <td><%= key.c2_8 %></td>
+          <td><%= key.c2_9 %></td>
+          <td><%= key.Found %></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const input = document.getElementById('verifica');
+  if (input) {
+    const end = input.value.length;
+    input.setSelectionRange(end, end);
+    input.focus();
+  }
+</script>
+
+<%- include('partials/footer') %>
