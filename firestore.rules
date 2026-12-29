@@ -36,7 +36,7 @@ service cloud.firestore {
     }
 
     function isValidRuotaCode(code) {
-      return code is string && code in ['BA', 'CA', 'FI', 'GE', 'MI', 'NA', 'RN', 'PA', 'RM', 'TO', 'VE', 'ALL'];
+      return code is string && code in ['BA', 'CA', 'FI', 'GE', 'MI', 'NA', 'RN', 'PA', 'RM', 'TO', 'VE'];
     }
 
     // 3. Entity Validation Blueprints
@@ -55,7 +55,7 @@ service cloud.firestore {
         && data.lastname is string && data.lastname.size() <= 80
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 160
         && data.photoURL is string && data.photoURL.size() <= 512
-        && data.selectedRuotaId is int && data.selectedRuotaId >= 1 && data.selectedRuotaId <= 12
+        && data.selectedRuotaId is int && data.selectedRuotaId >= 1 && data.selectedRuotaId <= 11
         && isValidRuotaCode(data.selectedRuotaCode)
         && data.role in ['user', 'admin']
         && data.createdAt is timestamp

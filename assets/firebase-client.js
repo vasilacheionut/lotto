@@ -45,7 +45,6 @@ const RUOTE_LIST = [
   { id: 9, ruota: 'RM', nome: 'Roma' },
   { id: 10, ruota: 'TO', nome: 'Torino' },
   { id: 11, ruota: 'VE', nome: 'Venezia' },
-  { id: 12, ruota: 'ALL', nome: 'Archivio completo' },
 ];
 
 const OperationType = {
@@ -404,11 +403,10 @@ function attachGlobalMenuListeners() {
 function setWheelLabels(code) {
   const found = getRuotaByCode(code);
   if (!found) return;
-  const label = found.ruota === 'ALL' ? 'Tutte' : found.nome;
   const activeWheelEl = document.getElementById('nav-ruota-name');
   const mobileWheelEl = document.getElementById('mobile-ruota-name');
-  if (activeWheelEl) activeWheelEl.textContent = label;
-  if (mobileWheelEl) mobileWheelEl.textContent = label;
+  if (activeWheelEl) activeWheelEl.textContent = found.nome;
+  if (mobileWheelEl) mobileWheelEl.textContent = found.nome;
 }
 
 function updateNavbarUI() {

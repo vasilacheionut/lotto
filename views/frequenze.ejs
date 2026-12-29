@@ -2,10 +2,10 @@
 
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
-    <% if (ruota === 'ALL') { %>
+    <% if (filterRuota === 'ALL') { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Frequenze <%= k %> — Archivio <span class="text-red-700">completo</span></h1>
     <% } else { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Frequenze <%= k %> — <%= nome %></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Frequenze <%= k %> — <%= filterNome %></h1>
     <% } %>
     <p class="mt-1 text-sm text-slate-500 tabular-nums">
       Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %>
@@ -16,7 +16,7 @@
 
   <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 gap-1" role="tablist" aria-label="Tipo di frequenza">
     <% for (let i = 1; i <= 5; i++) { %>
-      <a href="/frequenze<%= i %>.php?ruota=<%= ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' %>">
+      <a href="/frequenze<%= i %>.php?ruota=<%= filterRuota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' %>">
         <%= i %> <%= i === 1 ? 'numero' : 'num.' %>
       </a>
     <% } %>
@@ -25,7 +25,7 @@
 
 <div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1">
   <% for (const r of selectableRuote) { %>
-    <a href="/frequenze<%= k %>.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+    <a href="/frequenze<%= k %>.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
       <%= r.nome %>
     </a>
   <% } %>

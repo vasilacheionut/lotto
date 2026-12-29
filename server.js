@@ -67,9 +67,9 @@ function buildRuotaCookieHeader(req, code) {
 const allRuote = store.getAllRuote();
 const archivioOption = store.getArchivioOption();
 const selectableRuote = store.getSelectableRuote();
-const validRuotaCodes = new Set(selectableRuote.map((r) => r.ruota));
+const validRuotaCodes = new Set(allRuote.map((r) => r.ruota));
 
-// Shared template locals
+// Shared template locals (preferred wheel is always one of the 11 real wheels BA-VE)
 app.use((req, res, next) => {
   const cookies = parseCookies(req.headers.cookie);
   const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
@@ -90,7 +90,7 @@ app.use((req, res, next) => {
     activeCode = cookieCode;
   }
 
-  const selectedRuota = selectableRuote.find((r) => r.ruota === activeCode) || allRuote[0];
+  const selectedRuota = allRuote.find((r) => r.ruota === activeCode) || allRuote[0];
 
   res.locals.allRuote = allRuote;
   res.locals.archivioOption = archivioOption;
@@ -99,6 +99,8 @@ app.use((req, res, next) => {
   res.locals.ruota = selectedRuota.ruota;
   res.locals.nome = selectedRuota.nome;
   res.locals.ruotaId = selectedRuota.id;
+  res.locals.filterRuota = selectedRuota.ruota;
+  res.locals.filterNome = selectedRuota.nome;
   res.locals.activePath = req.path;
   res.locals.verifica = '';
   res.locals.verifica_min = 1;
@@ -167,8 +169,7 @@ function handleRuota(req, res) {
   const totalCount = store.getRuotaCount(res.locals.ruota);
   const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getRuotaPage(res.locals.ruota, maxOnPage, pagination.selectedEnd);
-  const title = res.locals.ruota === 'ALL' ? 'Archivio completo' : `Ruota ${res.locals.nome}`;
-  res.render('ruota', { title, rows, pagination, viewportLock: true });
+  res.render('ruota', { title: `Ruota ${res.locals.nome}`, rows, pagination, viewportLock: true });
 }
 app.get('/ruota', handleRuota);
 app.get('/ruota.php', handleRuota);
@@ -176,7 +177,12 @@ app.get('/ruota.php', handleRuota);
 // ---------- Frequenze 1..5 ----------
 for (let k = 1; k <= 5; k++) {
   const handler = (req, res) => {
-    const allRows = store.buildFrequenze(res.locals.ruota, k);
+    const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
+    const isAll = queryCode === 'ALL';
+    const filterRuota = isAll ? 'ALL' : res.locals.ruota;
+    const filterNome = isAll ? archivioOption.nome : res.locals.nome;
+
+    const allRows = store.buildFrequenze(filterRuota, k);
     const maxOnPage = 100;
     const pagination = computePagination(req.query, allRows.length, maxOnPage, false);
     const offset = (pagination.page - 1) * maxOnPage;
@@ -186,6 +192,8 @@ for (let k = 1; k <= 5; k++) {
       title: `Frequenze ${k}`,
       k,
       rows,
+      filterRuota,
+      filterNome,
       totalCount: allRows.length,
       pagination,
       viewportLock: true,
@@ -198,6 +206,11 @@ for (let k = 1; k <= 5; k++) {
 // ---------- Verifica ----------
 function handleVerifica(req, res) {
   const input = req.method === 'POST' ? req.body : req.query;
+  const reqRuota = typeof input.ruota === 'string' ? input.ruota.toUpperCase() : null;
+  const isAll = reqRuota === 'ALL';
+  const filterRuota = isAll ? 'ALL' : res.locals.ruota;
+  const filterNome = isAll ? archivioOption.nome : res.locals.nome;
+
   const verifica = String(input.verifica || '').trim();
   const parsedMin = input.verifica_min !== undefined && input.verifica_min !== '' ? Number(input.verifica_min) : 1;
   const parsedMax = input.verifica_max !== undefined && input.verifica_max !== '' ? Number(input.verifica_max) : 5;
@@ -209,14 +222,14 @@ function handleVerifica(req, res) {
     verifica_max = tmp;
   }
 
-  let { rows, numbers } = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
+  let { rows, numbers } = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max);
   let adjustedNotice = '';
 
   if (numbers.length > 0 && verifica_min > numbers.length) {
     const prevMin = verifica_min;
     verifica_min = numbers.length;
     if (verifica_max < verifica_min) verifica_max = Math.min(5, numbers.length);
-    const retry = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
+    const retry = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max);
     rows = retry.rows;
     adjustedNotice = `Minimo regolato automaticamente da ${prevMin} a ${verifica_min} perché hai inserito ${numbers.length} ${numbers.length === 1 ? 'numero' : 'numeri'}.`;
   }
@@ -230,6 +243,8 @@ function handleVerifica(req, res) {
     title: 'Verifica',
     rows: pagedRows,
     numbers,
+    filterRuota,
+    filterNome,
     verifica,
     verifica_min,
     verifica_max,

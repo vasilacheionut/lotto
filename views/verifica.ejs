@@ -2,17 +2,17 @@
 
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
-    <% if (ruota === 'ALL') { %>
+    <% if (filterRuota === 'ALL') { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Verifica combinazione — Archivio <span class="text-red-700">completo</span></h1>
     <% } else { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Verifica combinazione — <%= nome %></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Verifica combinazione — <%= filterNome %></h1>
     <% } %>
     <p class="mt-1 text-sm text-slate-500 tabular-nums">
       Inserisci i numeri separati da virgola per cercare quante volte compaiono su
-      <% if (ruota === 'ALL') { %>
+      <% if (filterRuota === 'ALL') { %>
         <span class="font-semibold text-slate-900">Archivio <span class="text-red-700">completo</span></span>
       <% } else { %>
-        <span class="font-semibold text-red-700"><%= nome %></span>
+        <span class="font-semibold text-red-700"><%= filterNome %></span>
       <% } %>
       <% if (verifica) { %>
         <span aria-hidden="true"> · </span>
@@ -24,7 +24,7 @@
 
 <div class="mb-4 shrink-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
   <form action="/verifica.php" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
-    <input type="hidden" name="ruota" value="<%= ruota %>">
+    <input type="hidden" name="ruota" value="<%= filterRuota %>">
     <div>
       <label for="verifica_min" class="block text-xs font-medium text-slate-600 mb-1.5">Minimo estratti</label>
       <input type="number" id="verifica_min" name="verifica_min" value="<%= verifica_min %>" min="0" max="5" class="h-10 w-24 rounded-md border border-slate-300 px-3 text-sm font-mono tabular-nums focus:outline-none focus:border-red-700">
@@ -41,7 +41,7 @@
       <button type="submit" class="h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap cursor-pointer">
         Verifica
       </button>
-      <% if (numbers && numbers.length > 0) { %>
+      <% if (numbers && numbers.length > 0 && filterRuota !== 'ALL') { %>
         <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
           Salva
         </button>
@@ -55,7 +55,7 @@
 
   <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
     <% for (const r of selectableRuote) { %>
-      <a href="/verifica.php?ruota=<%= r.ruota %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900' %>">
+      <a href="/verifica.php?ruota=<%= r.ruota %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900' %>">
         <%= r.nome %>
       </a>
     <% } %>
@@ -69,7 +69,7 @@
 </section>
 
 <% if (pagination && pagination.maxPages > 1) { %>
-  <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(ruota) + '&verifica=' + encodeURIComponent(verifica) + '&verifica_min=' + verifica_min + '&verifica_max=' + verifica_max }) %>
+  <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) + '&verifica=' + encodeURIComponent(verifica) + '&verifica_min=' + verifica_min + '&verifica_max=' + verifica_max }) %>
 <% } %>
 <%- include('partials/draw_table', { rows, showId: true, showFound: true, highlightRuota: false, highlightNums: numbers }) %>
 
@@ -81,7 +81,7 @@
   const savedSection = document.getElementById('saved-checks-section');
   const savedList = document.getElementById('saved-checks-list');
 
-  const currentRuota = <%- JSON.stringify(ruota) %>;
+  const currentRuota = <%- JSON.stringify(filterRuota) %>;
   const currentText = <%- JSON.stringify(verifica) %>;
   const currentNums = <%- JSON.stringify(numbers || []) %>;
   const currentMin = <%- JSON.stringify(verifica_min) %>;

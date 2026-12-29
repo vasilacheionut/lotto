@@ -30,7 +30,7 @@
           Archivio <span class="text-red-700 font-semibold">completo</span>
         </a>
         <a href="/ruota.php" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/ruota.php' || activePath === '/ruota' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Ruota <span id="nav-ruota-name" class="text-red-700 font-semibold"><%= ruota === 'ALL' ? 'Tutte' : nome %></span>
+          Ruota <span id="nav-ruota-name" class="text-red-700 font-semibold"><%= nome %></span>
         </a>
         <a href="/frequenze1.php" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath.startsWith('/frequenze') ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
           Frequenze
@@ -117,7 +117,7 @@
     <div id="mobile-menu-panel" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-1">
       <a href="/" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Home</a>
       <a href="/archivio.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Archivio <span class="text-red-700 font-semibold">completo</span></a>
-      <a href="/ruota.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Ruota <span id="mobile-ruota-name" class="text-red-700 font-semibold"><%= ruota === 'ALL' ? 'Tutte' : nome %></span></a>
+      <a href="/ruota.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Ruota <span id="mobile-ruota-name" class="text-red-700 font-semibold"><%= nome %></span></a>
       <a href="/frequenze1.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Frequenze</a>
       <a href="/verifica.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Verifica</a>
     </div>
