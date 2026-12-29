@@ -18,6 +18,7 @@ app.use(
     secret: process.env.SESSION_SECRET || 'lotto-90-italia-session-secret',
     resave: false,
     saveUninitialized: false,
+    proxy: true,
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
@@ -25,6 +26,18 @@ app.use(
     },
   })
 );
+
+// Support cross-site session cookies when served over HTTPS inside preview iframe
+app.use((req, res, next) => {
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    req.session.cookie.secure = true;
+    req.session.cookie.sameSite = 'none';
+  }
+  next();
+});
+
+// Avoid 404 noise for favicon requests
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Static assets preserved from original repo
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
@@ -348,7 +361,26 @@ app.get('/update.php', handleUpdateGet);
 app.post('/update', handleUpdatePost);
 app.post('/update.php', handleUpdatePost);
 
-app.listen(PORT, HOST, () => {
-  console.log(`Lotto 90 Italia server running on http://${HOST}:${PORT}`);
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error('Server error:', err);
+  if (res.headersSent) return next(err);
+  res.status(500).send('Internal Server Error');
+});
+
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Server ready at http://localhost:${PORT} (bound to http://${HOST}:${PORT})`);
   console.log(`Loaded ${store.getArchivioCount()} historical draws across ${store.getAllRuote().length} ruote.`);
 });
+
+server.on('error', (err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
+
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
+  });
+}
