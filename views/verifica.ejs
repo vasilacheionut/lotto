@@ -1,65 +1,72 @@
 <%- include('partials/header') %>
 
-<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
     <% if (filterRuota === 'ALL') { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Verifica combinazione — Archivio <span class="text-red-700">completo</span></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>
     <% } else { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Verifica combinazione — <%= filterNome %></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — <%= filterNome %></h1>
     <% } %>
-    <p class="mt-1 text-sm text-slate-500 tabular-nums">
-      Inserisci i numeri separati da virgola per cercare quante volte compaiono su
+    <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+      Cerca quante volte compaiono i tuoi numeri su
       <% if (filterRuota === 'ALL') { %>
-        <span class="font-semibold text-slate-900">Archivio <span class="text-red-700">completo</span></span>
+        <span class="font-semibold text-slate-900 dark:text-white">Archivio <span class="text-red-700 dark:text-red-400">completo</span></span>
       <% } else { %>
-        <span class="font-semibold text-red-700"><%= filterNome %></span>
+        <span class="font-semibold text-red-700 dark:text-red-400"><%= filterNome %></span>
       <% } %>
       <% if (verifica) { %>
         <span aria-hidden="true"> · </span>
-        <span class="font-semibold text-slate-900"><%= totalMatches.toLocaleString('it-IT') %> estrazioni trovate</span>
+        <span class="font-semibold text-slate-900 dark:text-white"><%= totalMatches.toLocaleString('it-IT') %> estrazioni trovate</span>
         <% if (typeof elapsedMs === 'number') { %>
-          <span class="text-slate-400"> (<%= elapsedMs %> ms)</span>
+          <span class="text-slate-400 dark:text-slate-500"> (<%= elapsedMs %> ms)</span>
         <% } %>
       <% } %>
     </p>
   </div>
+
+  <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1 self-start sm:self-auto" role="group" aria-label="Densità colonne">
+    <button type="button" data-density-set="compact" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Compatta</button>
+    <button type="button" data-density-set="full" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Tutte</button>
+  </div>
 </div>
 
-<div class="mb-4 shrink-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-  <form id="verifica-form" action="/verifica" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
+<div class="mb-4 shrink-0 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">
+  <form id="verifica-form" action="/verifica" method="post" class="flex flex-col md:flex-row md:items-end gap-3">
     <input type="hidden" name="ruota" value="<%= filterRuota %>">
-    <div>
-      <label for="verifica_min" class="block text-xs font-medium text-slate-600 mb-1.5">Minimo estratti</label>
-      <input type="number" id="verifica_min" name="verifica_min" value="<%= verifica_min %>" min="0" max="5" class="h-10 w-24 rounded-md border border-slate-300 px-3 text-sm font-mono tabular-nums focus:outline-none focus:border-red-700">
-    </div>
-    <div>
-      <label for="verifica_max" class="block text-xs font-medium text-slate-600 mb-1.5">Massimo estratti</label>
-      <input type="number" id="verifica_max" name="verifica_max" value="<%= verifica_max %>" min="0" max="5" class="h-10 w-24 rounded-md border border-slate-300 px-3 text-sm font-mono tabular-nums focus:outline-none focus:border-red-700">
+    <div class="flex items-end gap-3">
+      <div>
+        <label for="verifica_min" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Minimo</label>
+        <input type="number" id="verifica_min" name="verifica_min" value="<%= verifica_min %>" min="0" max="5" class="h-10 w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
+      </div>
+      <div>
+        <label for="verifica_max" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Massimo</label>
+        <input type="number" id="verifica_max" name="verifica_max" value="<%= verifica_max %>" min="0" max="5" class="h-10 w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
+      </div>
     </div>
     <div class="flex-1">
-      <label for="verifica" class="block text-xs font-medium text-slate-600 mb-1.5">Numeri da verificare (1–90, separati da virgola)</label>
-      <input type="text" id="verifica" name="verifica" value="<%= verifica %>" placeholder="Es. 58, 22, 47, 49, 69" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm font-mono placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:border-red-700">
+      <label for="verifica" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Numeri da verificare (1–90, separati da virgola)</label>
+      <input type="text" id="verifica" name="verifica" value="<%= verifica %>" placeholder="Es. 58, 22, 47, 49, 69" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-70 whitespace-nowrap cursor-pointer">
+      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-medium hover:bg-red-800 dark:hover:bg-red-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
         Verifica
       </button>
       <% if (numbers && numbers.length > 0 && filterRuota !== 'ALL') { %>
-        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-70 whitespace-nowrap cursor-pointer">
+        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
           Salva
         </button>
       <% } %>
     </div>
   </form>
-  <p id="verifica-hint" class="hidden mt-2 text-xs text-slate-500"></p>
-  <p id="save-check-msg" class="hidden mt-3 text-xs font-medium"></p>
+  <p id="verifica-hint" class="hidden mt-2 text-xs text-slate-500 dark:text-slate-400"></p>
+  <p id="save-check-msg" class="hidden mt-2.5 text-xs font-medium"></p>
   <% if (adjustedNotice) { %>
-    <p class="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><%= adjustedNotice %></p>
+    <p class="mt-3 rounded-lg border border-amber-200 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"><%= adjustedNotice %></p>
   <% } %>
 
-  <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
+  <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto table-scroll">
     <% for (const r of selectableRuote) { %>
-      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900' %>">
+      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0e14] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' %>">
         <%= r.nome %>
       </a>
     <% } %>
@@ -67,9 +74,9 @@
 </div>
 
 <!-- User saved checks (loaded from Firestore when signed in) -->
-<section id="saved-checks-section" class="hidden mb-4 shrink-0 max-h-36 overflow-y-auto table-scroll rounded-lg border border-slate-200 bg-white p-4">
-  <h2 class="text-sm font-semibold text-slate-900 mb-3">Verifiche salvate</h2>
-  <div id="saved-checks-list" class="divide-y divide-slate-100"></div>
+<section id="saved-checks-section" class="hidden mb-4 shrink-0 max-h-36 overflow-y-auto table-scroll rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4">
+  <h2 class="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-2">Verifiche salvate</h2>
+  <div id="saved-checks-list" class="divide-y divide-slate-100 dark:divide-slate-800/70"></div>
 </section>
 
 <% if (pagination && pagination.maxPages > 1) { %>
@@ -100,19 +107,19 @@
         return;
       }
       savedSection.classList.remove('hidden');
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       savedList.innerHTML = items.map((item) => {
-        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const safeText = esc(item.numbersText || '');
         const safeId = esc(item.id || '');
         const url = `/verifica?ruota=${encodeURIComponent(item.ruotaCode)}&verifica=${encodeURIComponent(item.numbersText)}&verifica_min=${encodeURIComponent(item.minMatch)}&verifica_max=${encodeURIComponent(item.maxMatch)}`;
         return `
-          <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
+          <div class="py-2 flex items-center justify-between gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <a href="${url}" class="font-mono font-semibold text-slate-900 hover:text-red-700">${safeText}</a>
-              <span class="text-slate-400">·</span>
-              <span class="text-xs text-slate-500">${item.ruotaCode === 'ALL' ? 'Archivio completo' : esc(item.ruotaCode)} · ${esc(item.minMatch)}–${esc(item.maxMatch)} estratti · ${esc(item.matchCount)} risultati</span>
+              <a href="${url}" class="font-mono font-semibold text-slate-900 dark:text-slate-100 hover:text-red-700 dark:hover:text-red-400">${safeText}</a>
+              <span class="text-slate-400 dark:text-slate-600">·</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">${item.ruotaCode === 'ALL' ? 'Archivio completo' : esc(item.ruotaCode)} · ${esc(item.minMatch)}–${esc(item.maxMatch)} estratti · ${esc(item.matchCount)} risultati</span>
             </div>
-            <button data-del-id="${safeId}" type="button" class="text-xs font-medium text-red-700 hover:underline shrink-0 cursor-pointer">Elimina</button>
+            <button data-del-id="${safeId}" type="button" class="text-xs font-medium text-red-700 dark:text-red-400 hover:underline shrink-0 cursor-pointer">Elimina</button>
           </div>
         `;
       }).join('');
@@ -124,8 +131,8 @@
             await LottoApp.deleteSavedCheck(btn.dataset.delId);
             await renderSavedChecks();
           } catch (err) {
-            saveMsg.classList.remove('hidden', 'text-emerald-700');
-            saveMsg.classList.add('text-red-700', 'break-words');
+            saveMsg.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400');
+            saveMsg.classList.add('text-red-700', 'dark:text-red-400', 'break-words');
             saveMsg.textContent = err?.message || 'Errore durante l\'eliminazione.';
             btn.disabled = false;
           }
@@ -150,22 +157,21 @@
     const prevLabel = saveBtn.textContent;
     saveBtn.disabled = true;
     saveBtn.textContent = 'Salvataggio...';
-    saveMsg.classList.remove('hidden', 'text-red-700', 'text-emerald-700');
+    saveMsg.classList.remove('hidden', 'text-red-700', 'dark:text-red-400', 'text-emerald-700', 'dark:text-emerald-400');
     try {
       await LottoApp.saveCheck(currentRuota, currentText, currentNums, currentMin, currentMax, currentMatches);
       saveMsg.textContent = 'Combinazione salvata nel tuo account.';
-      saveMsg.classList.add('text-emerald-700');
+      saveMsg.classList.add('text-emerald-700', 'dark:text-emerald-400');
       await renderSavedChecks();
     } catch (err) {
       saveMsg.textContent = err.message || 'Errore nel salvataggio.';
-      saveMsg.classList.add('text-red-700', 'break-words');
+      saveMsg.classList.add('text-red-700', 'dark:text-red-400', 'break-words');
     } finally {
       saveBtn.disabled = false;
       saveBtn.textContent = prevLabel;
     }
   });
 
-  // Loading state on Verifica submit
   const verificaForm = document.getElementById('verifica-form');
   const submitBtn = document.getElementById('verifica-submit-btn');
   verificaForm?.addEventListener('submit', () => {
@@ -175,7 +181,6 @@
     }
   });
 
-  // 250ms debounced client-side input feedback (zero extra network/Firestore calls)
   const input = document.getElementById('verifica');
   const minInput = document.getElementById('verifica_min');
   const maxInput = document.getElementById('verifica_max');
@@ -211,8 +216,11 @@
     if (valid.length > 0 && minV > valid.length) parts.push(`minimo verrà regolato a ${valid.length}`);
     if (minV > maxV) parts.push('minimo e massimo verranno invertiti');
     hintEl.textContent = parts.join(' · ');
-    hintEl.classList.toggle('text-amber-700', invalidCount > 0 || (valid.length > 0 && minV > valid.length));
-    hintEl.classList.toggle('text-slate-500', invalidCount === 0 && !(valid.length > 0 && minV > valid.length));
+    const warn = invalidCount > 0 || (valid.length > 0 && minV > valid.length);
+    hintEl.classList.toggle('text-amber-700', warn);
+    hintEl.classList.toggle('dark:text-amber-400', warn);
+    hintEl.classList.toggle('text-slate-500', !warn);
+    hintEl.classList.toggle('dark:text-slate-400', !warn);
     hintEl.classList.remove('hidden');
   }
 

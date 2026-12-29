@@ -2,34 +2,34 @@
 
 <div class="max-w-4xl mx-auto">
   <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Mio profilo</h1>
-    <p class="mt-1 text-sm text-slate-500">Gestisci i dati del tuo account, la foto profilo e la password.</p>
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">Mio profilo</h1>
+    <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Gestisci i dati del tuo account, la foto profilo e la password.</p>
   </div>
 
-  <div id="profilo-auth-wall" class="hidden rounded-lg border border-slate-200 bg-white p-6 text-center">
-    <p class="text-sm text-slate-600 mb-4">Accedi per visualizzare e modificare il tuo profilo.</p>
-    <a href="/login" class="inline-flex items-center justify-center h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800">Accedi</a>
+  <div id="profilo-auth-wall" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center shadow-xs">
+    <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">Accedi per visualizzare e modificare il tuo profilo.</p>
+    <a href="/login" class="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 transition-colors">Accedi</a>
   </div>
 
-  <div id="profilo-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div id="profilo-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
     <!-- Avatar column -->
-    <div class="rounded-lg border border-slate-200 bg-white p-6">
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 shadow-xs">
       <div class="flex flex-col items-center text-center">
-        <div class="w-24 h-24 rounded-full overflow-hidden border border-slate-200 bg-slate-100">
+        <div class="w-24 h-24 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 ring-4 ring-slate-100 dark:ring-slate-800/60">
           <img id="profilo-avatar" src="/profiles/no-image-available.png" alt="Avatar profilo" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/profiles/no-image-available.png';" class="w-full h-full object-cover">
         </div>
-        <h2 id="profilo-displayname" class="mt-3 text-base font-semibold text-slate-900">—</h2>
-        <p id="profilo-email" class="text-xs text-slate-500 break-all">—</p>
-        <p id="profilo-role" class="mt-1 text-xs text-slate-500">—</p>
+        <h2 id="profilo-displayname" class="mt-4 font-display text-base font-bold text-slate-900 dark:text-slate-50">—</h2>
+        <p id="profilo-email" class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 break-all">—</p>
+        <p id="profilo-role" class="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300">—</p>
       </div>
 
-      <form id="avatar-form" class="mt-5 pt-5 border-t border-slate-100 space-y-3">
-        <label for="avatar-select" class="block text-xs font-medium text-slate-700">Foto profilo</label>
-        <select id="avatar-select" class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:border-red-700">
+      <form id="avatar-form" class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+        <label for="avatar-select" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Foto profilo</label>
+        <select id="avatar-select" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           <option value="/profiles/no-image-available.png">Predefinita</option>
           <option value="/profiles/vasilacheionut.jpeg">Ritratto locale</option>
         </select>
-        <button type="submit" class="w-full h-9 px-4 rounded-md bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer">
+        <button type="submit" class="w-full h-9 px-4 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer">
           Salva immagine
         </button>
         <p id="avatar-msg" class="text-xs font-medium"></p>
@@ -37,41 +37,41 @@
     </div>
 
     <!-- Details + Password -->
-    <div class="lg:col-span-2 space-y-6">
-      <div class="rounded-lg border border-slate-200 bg-white p-6">
-        <h2 class="text-base font-semibold text-slate-900 mb-4">Informazioni personali</h2>
+    <div class="lg:col-span-2 space-y-5">
+      <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 shadow-xs">
+        <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Informazioni personali</h2>
         <form id="info-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="p-firstname" class="block text-xs font-medium text-slate-700 mb-1.5">Cognome</label>
-            <input type="text" id="p-firstname" maxlength="80" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+            <label for="p-firstname" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Cognome</label>
+            <input type="text" id="p-firstname" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
           <div>
-            <label for="p-lastname" class="block text-xs font-medium text-slate-700 mb-1.5">Nome</label>
-            <input type="text" id="p-lastname" maxlength="80" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+            <label for="p-lastname" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nome</label>
+            <input type="text" id="p-lastname" maxlength="80" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
-          <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-1">
+          <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p id="info-msg" class="text-xs font-medium"></p>
-            <button type="submit" class="h-9 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 cursor-pointer">
+            <button type="submit" class="h-9 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 transition-colors cursor-pointer">
               Salva dati
             </button>
           </div>
         </form>
       </div>
 
-      <div class="rounded-lg border border-slate-200 bg-white p-6">
-        <h2 class="text-base font-semibold text-slate-900 mb-4">Cambia password</h2>
+      <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 shadow-xs">
+        <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Cambia password</h2>
         <form id="pw-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="oldPassword" class="block text-xs font-medium text-slate-700 mb-1.5">Vecchia password</label>
-            <input type="password" id="oldPassword" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+            <label for="oldPassword" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Vecchia password</label>
+            <input type="password" id="oldPassword" required autocomplete="current-password" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
           <div>
-            <label for="newPassword" class="block text-xs font-medium text-slate-700 mb-1.5">Nuova password</label>
-            <input type="password" id="newPassword" minlength="6" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+            <label for="newPassword" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nuova password</label>
+            <input type="password" id="newPassword" minlength="6" required autocomplete="new-password" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
           </div>
-          <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-1">
+          <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p id="pw-msg" class="text-xs font-medium"></p>
-            <button type="submit" class="h-9 px-5 rounded-md bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 cursor-pointer">
+            <button type="submit" class="h-9 px-5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer">
               Aggiorna password
             </button>
           </div>
@@ -121,10 +121,10 @@
     try {
       await LottoApp.updateAvatar(avatarSelect.value);
       avatarImg.src = avatarSelect.value;
-      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
       msg.textContent = 'Immagine aggiornata.';
     } catch (err) {
-      msg.className = 'text-xs font-medium text-red-700 break-words';
+      msg.className = 'text-xs font-medium text-red-700 dark:text-red-400 break-words';
       msg.textContent = err.message;
     }
   });
@@ -134,10 +134,10 @@
     const msg = document.getElementById('info-msg');
     try {
       await LottoApp.updateProfileInfo(fnInput.value, lnInput.value);
-      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
       msg.textContent = 'Profilo salvato.';
     } catch (err) {
-      msg.className = 'text-xs font-medium text-red-700 break-words';
+      msg.className = 'text-xs font-medium text-red-700 dark:text-red-400 break-words';
       msg.textContent = err.message;
     }
   });
@@ -150,11 +150,11 @@
         document.getElementById('oldPassword').value,
         document.getElementById('newPassword').value
       );
-      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
       msg.textContent = 'Password aggiornata con successo.';
       e.target.reset();
     } catch (err) {
-      msg.className = 'text-xs font-medium text-red-700 break-words';
+      msg.className = 'text-xs font-medium text-red-700 dark:text-red-400 break-words';
       msg.textContent = LottoApp.formatAuthError(err);
     }
   });

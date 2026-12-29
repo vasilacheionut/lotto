@@ -1,23 +1,117 @@
-  </main>
+      </main>
 
-  <footer class="shrink-0 border-t border-slate-200 bg-white mt-auto">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>Lotto 90 Italia · Archivio storico informativo (1939–2022) · Nessuna garanzia o previsione di gioco.</p>
-      <div class="flex items-center gap-4">
-        <a href="/archivio" class="hover:text-slate-900">Archivio</a>
-        <a href="/verifica" class="hover:text-slate-900">Verifica</a>
-        <a href="/configura" class="hover:text-slate-900">Configura Ruota</a>
-      </div>
+      <footer class="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#121721]/60 mt-auto">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <p>Lotto 90 Italia · Archivio storico informativo (1939–2022) · Nessuna previsione di gioco.</p>
+          <div class="flex items-center gap-4">
+            <a href="/archivio" class="hover:text-slate-900 dark:hover:text-slate-100">Archivio</a>
+            <a href="/verifica" class="hover:text-slate-900 dark:hover:text-slate-100">Verifica</a>
+            <a href="/configura" class="hover:text-slate-900 dark:hover:text-slate-100">Configura Ruota</a>
+          </div>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <script>
-    const mobileBtn = document.getElementById('mobile-menu-btn');
-    const mobilePanel = document.getElementById('mobile-menu-panel');
+    (function () {
+      // Mobile slide-over drawer controls
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('drawer-backdrop');
+      var openBtn = document.getElementById('mobile-menu-btn');
+      var closeBtn = document.getElementById('drawer-close-btn');
 
-    mobileBtn?.addEventListener('click', () => {
-      mobilePanel?.classList.toggle('hidden');
-    });
+      function setDrawer(open) {
+        if (!sidebar || !backdrop) return;
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+          document.body.classList.add('overflow-hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+          document.body.classList.remove('overflow-hidden');
+        }
+      }
+
+      openBtn?.addEventListener('click', function () { setDrawer(true); });
+      closeBtn?.addEventListener('click', function () { setDrawer(false); });
+      backdrop?.addEventListener('click', function () { setDrawer(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setDrawer(false);
+      });
+
+      // Automatic / Light / Dark theme controller (persisted + reacts to OS changes)
+      var mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function applyTheme(pref) {
+        var useDark = pref === 'dark' || (pref === 'auto' && mediaQuery && mediaQuery.matches);
+        document.documentElement.classList.toggle('dark', Boolean(useDark));
+        document.documentElement.dataset.themePref = pref;
+        var btns = document.querySelectorAll('.theme-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var isAct = btns[i].getAttribute('data-theme-set') === pref;
+          btns[i].classList.toggle('bg-white', isAct);
+          btns[i].classList.toggle('dark:bg-slate-700', isAct);
+          btns[i].classList.toggle('text-slate-900', isAct);
+          btns[i].classList.toggle('dark:text-white', isAct);
+          btns[i].classList.toggle('shadow-sm', isAct);
+          btns[i].classList.toggle('text-slate-600', !isAct);
+          btns[i].classList.toggle('dark:text-slate-400', !isAct);
+        }
+      }
+
+      document.querySelectorAll('.theme-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = btn.getAttribute('data-theme-set') || 'auto';
+          try { localStorage.setItem('lotto_theme', next); } catch (e) {}
+          applyTheme(next);
+        });
+      });
+
+      if (mediaQuery && mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', function () {
+          var pref = 'auto';
+          try { pref = localStorage.getItem('lotto_theme') || 'auto'; } catch (e) {}
+          if (pref === 'auto') applyTheme('auto');
+        });
+      }
+
+      // Compact / Full table column toggle (shared helper across data table views)
+      function applyTableDensity(mode) {
+        var tables = document.querySelectorAll('.js-draw-table-wrap');
+        tables.forEach(function (el) {
+          el.classList.toggle('table-compact', mode === 'compact');
+        });
+        document.querySelectorAll('[data-density-set]').forEach(function (btn) {
+          var active = btn.getAttribute('data-density-set') === mode;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('dark:bg-slate-700', active);
+          btn.classList.toggle('text-slate-900', active);
+          btn.classList.toggle('dark:text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+      }
+
+      var savedDensity = 'full';
+      try {
+        savedDensity = localStorage.getItem('lotto_table_density') || (window.innerWidth < 1024 ? 'compact' : 'full');
+      } catch (e) {
+        savedDensity = window.innerWidth < 1024 ? 'compact' : 'full';
+      }
+      if (document.querySelector('.js-draw-table-wrap')) {
+        applyTableDensity(savedDensity);
+        document.querySelectorAll('[data-density-set]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = btn.getAttribute('data-density-set') || 'full';
+            try { localStorage.setItem('lotto_table_density', next); } catch (e) {}
+            applyTableDensity(next);
+          });
+        });
+      }
+    })();
   </script>
   <script type="module" src="/assets/firebase-client.js"></script>
 </body>

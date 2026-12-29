@@ -130,12 +130,15 @@ app.use((req, res, next) => {
   }
 
   const selectedRuota = ruotaByCode.get(activeCode) || allRuote[0];
+  const latestDraw = store.getArchivioLatest(1)[0];
 
   res.locals.assetVersion = assetVersion;
   res.locals.allRuote = allRuote;
   res.locals.archivioOption = archivioOption;
   res.locals.selectableRuote = selectableRuote;
   res.locals.totalDraws = store.getArchivioCount();
+  res.locals.latestDate = latestDraw ? latestDraw.data : '—';
+  res.locals.selectedRuotaCount = store.getRuotaCount(selectedRuota.ruota);
   res.locals.ruota = selectedRuota.ruota;
   res.locals.nome = selectedRuota.nome;
   res.locals.ruotaId = selectedRuota.id;

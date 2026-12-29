@@ -7,139 +7,259 @@
   <meta name="description" content="Lotto 90 Italia historical draw archive, wheel views, frequency analysis, and number verification.">
   <meta property="og:title" content="Lotto 90 Italia">
   <meta property="og:description" content="Lotto 90 Italia historical draw archive, wheel views, frequency analysis, and number verification.">
+  <meta name="color-scheme" content="light dark">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/app.css?v=<%= assetVersion %>">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('lotto_theme') || 'auto';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = pref === 'dark' || (pref === 'auto' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.dataset.themePref = pref;
+      } catch (e) {}
+    })();
+  </script>
   <title>Lotto 90 Italia — <%= title %></title>
 </head>
 
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 <%= viewportLock ? 'md:h-screen md:overflow-hidden' : '' %>" data-ssr-ruota="<%= ruota %>" data-ssr-ruota-nome="<%= nome %>">
-  <header class="sticky top-0 z-40 h-16 shrink-0 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-6">
-      <!-- Zone 1: Brand wordmark -->
-      <div class="flex items-center justify-start">
-        <a href="/" class="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-          Lotto 90 Italia
-        </a>
-      </div>
+<body class="min-h-screen bg-[#f4f5f7] dark:bg-[#0b0e14] text-slate-900 dark:text-slate-100 <%= viewportLock ? 'lg:h-screen lg:overflow-hidden' : '' %>" data-ssr-ruota="<%= ruota %>" data-ssr-ruota-nome="<%= nome %>">
+  <div class="min-h-screen flex <%= viewportLock ? 'lg:h-screen lg:overflow-hidden' : '' %>">
+    <!-- Mobile drawer backdrop -->
+    <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
-      <!-- Zone 2: Clean single-line navigation -->
-      <nav class="hidden md:flex items-center justify-center gap-6 text-sm font-medium text-slate-600" aria-label="Navigazione principale">
-        <a href="/archivio" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/archivio.php' || activePath === '/archivio' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Archivio <span class="text-red-700 font-semibold">completo</span>
+    <!-- Responsive Sidebar Navigation -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex flex-col bg-white dark:bg-[#121721] border-r border-slate-200/90 dark:border-slate-800/90 -translate-x-full transition-transform duration-200 lg:translate-x-0 lg:static lg:z-auto" aria-label="Menu principale">
+      <!-- Brand zone -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
+        <a href="/" class="flex items-center gap-2.5 whitespace-nowrap shrink-0 group">
+          <span class="w-7 h-7 rounded-md bg-red-700 dark:bg-red-600 text-white font-display font-bold text-xs flex items-center justify-center tracking-tight">90</span>
+          <span class="font-display text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">Lotto 90 Italia</span>
         </a>
-        <a href="/ruota" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/ruota.php' || activePath === '/ruota' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Ruota <span id="nav-ruota-name" class="text-red-700 font-semibold"><%= nome %></span>
-        </a>
-        <a href="/frequenze1" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath.startsWith('/frequenze') ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Frequenze
-        </a>
-        <a href="/verifica" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/verifica.php' || activePath === '/verifica' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Verifica
-        </a>
-        <a id="nav-users-link" href="/users" class="hidden whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/users.php' || activePath === '/users' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Users
-        </a>
-      </nav>
-
-      <!-- Zone 3: Single primary action / Account dropdown -->
-      <div class="flex items-center justify-end gap-3 shrink-0">
-        <div id="nav-auth-slot">
-          <noscript>
-            <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
-          </noscript>
-        </div>
-        <button id="mobile-menu-btn" type="button" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer" aria-label="Apri menu">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        <button id="drawer-close-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Chiudi menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-    </div>
 
-    <script>
-      (function () {
-        var slot = document.getElementById('nav-auth-slot');
-        var usersLink = document.getElementById('nav-users-link');
-        var cached = null;
-        try {
-          cached = JSON.parse(localStorage.getItem('lotto_ui_cache') || 'null');
-        } catch (e) {
-          cached = null;
-        }
+      <!-- Nav links -->
+      <div class="flex-1 overflow-y-auto px-3 py-4 space-y-6 table-scroll">
+        <div>
+          <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">Consultazione</p>
+          <nav class="space-y-1">
+            <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/' || activePath === '/index.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
+              </svg>
+              <span>Panoramica</span>
+            </a>
 
-        if (cached && cached.signedIn) {
-          if (usersLink && cached.isAdmin) usersLink.classList.remove('hidden');
-          // Hydrate navbar wheel label synchronously on non-wheel pages to avoid Bari->preferred flash
-          var wheelPaths = {
-            '/': 1, '/index.php': 1,
-            '/archivio': 1, '/archivio.php': 1,
-            '/ruota': 1, '/ruota.php': 1,
-            '/frequenze1': 1, '/frequenze1.php': 1,
-            '/frequenze2': 1, '/frequenze2.php': 1,
-            '/frequenze3': 1, '/frequenze3.php': 1,
-            '/frequenze4': 1, '/frequenze4.php': 1,
-            '/frequenze5': 1, '/frequenze5.php': 1,
-            '/verifica': 1, '/verifica.php': 1
-          };
-          if (cached.selectedRuotaNome && !wheelPaths[window.location.pathname]) {
-            var navRuota = document.getElementById('nav-ruota-name');
-            var mobRuota = document.getElementById('mobile-ruota-name');
-            if (navRuota) navRuota.textContent = cached.selectedRuotaNome;
-            if (mobRuota) mobRuota.textContent = cached.selectedRuotaNome;
+            <a href="/archivio" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/archivio' || activePath === '/archivio.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span>Archivio <span class="text-red-700 dark:text-red-400 font-semibold">completo</span></span>
+            </a>
+
+            <a href="/ruota" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/ruota' || activePath === '/ruota.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8.5" />
+                <circle cx="12" cy="12" r="2.5" />
+                <path stroke-linecap="round" d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6" />
+              </svg>
+              <span class="truncate">Ruota <span id="nav-ruota-name" class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span></span>
+            </a>
+
+            <a href="/frequenze1" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath.startsWith('/frequenze') ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 19V11M12 19V5M19 19v-8" />
+              </svg>
+              <span>Frequenze</span>
+            </a>
+
+            <a href="/verifica" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/verifica' || activePath === '/verifica.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              <span>Verifica</span>
+            </a>
+          </nav>
+        </div>
+
+        <div>
+          <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">Account</p>
+          <nav class="space-y-1">
+            <a href="/configura" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/configura' || activePath === '/configura.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+              </svg>
+              <span>Configura Ruota</span>
+            </a>
+
+            <a id="sidebar-profilo-link" href="/profilo" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/profilo' || activePath === '/profilo.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" />
+                <path stroke-linecap="round" d="M4 20c1.5-3.5 4.8-5 8-5s6.5 1.5 8 5" />
+              </svg>
+              <span>Mio profilo</span>
+            </a>
+
+            <a id="nav-users-link" href="/users" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/users' || activePath === '/users.php' || activePath.startsWith('/users_update') ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 14a4 4 0 014 4v1H4v-1a4 4 0 014-4m4-3a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
+              </svg>
+              <span>Gestione utenti</span>
+            </a>
+
+            <a id="nav-update-link" href="/update" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/update' || activePath === '/update.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0114-5.3L20 9m0-5v5h-5M20 12a8 8 0 01-14 5.3L4 15m0 5v-5h5" />
+              </svg>
+              <span>Aggiorna cache</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Theme Switcher (Auto / Chiaro / Scuro) + Archive info -->
+      <div class="p-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3 shrink-0">
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema interfaccia">
+          <button type="button" data-theme-set="auto" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Auto</button>
+          <button type="button" data-theme-set="light" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Chiaro</button>
+          <button type="button" data-theme-set="dark" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Scuro</button>
+        </div>
+        <p class="px-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed tabular-nums">
+          Archivio 1939–2022 · <%= totalDraws.toLocaleString('it-IT') %> estrazioni
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 <%= viewportLock ? 'lg:h-screen lg:overflow-hidden' : '' %>">
+      <!-- Slim single-row Top Bar -->
+      <header class="sticky top-0 z-30 h-14 shrink-0 bg-white/90 dark:bg-[#121721]/90 backdrop-blur border-b border-slate-200/90 dark:border-slate-800/90">
+        <div class="h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0" aria-label="Apri menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="flex items-center gap-2 text-sm min-w-0">
+              <a href="/" class="lg:hidden font-display font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0">Lotto 90</a>
+              <span class="lg:hidden text-slate-300 dark:text-slate-600" aria-hidden="true">/</span>
+              <span class="font-medium text-slate-700 dark:text-slate-200 truncate"><%= title %></span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="mobile-ruota-name" class="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              Ruota <span class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span>
+            </span>
+            <div id="nav-auth-slot">
+              <noscript>
+                <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
+              </noscript>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <script>
+        (function () {
+          // Highlight active theme button synchronously
+          var pref = document.documentElement.dataset.themePref || 'auto';
+          var tBtns = document.querySelectorAll('.theme-btn');
+          for (var i = 0; i < tBtns.length; i++) {
+            var active = tBtns[i].getAttribute('data-theme-set') === pref;
+            if (active) {
+              tBtns[i].classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+              tBtns[i].classList.remove('text-slate-600', 'dark:text-slate-400');
+            }
           }
 
-          if (slot) {
-            var wrap = document.createElement('div');
-            wrap.className = 'relative';
-            wrap.id = 'account-menu-wrap';
+          var slot = document.getElementById('nav-auth-slot');
+          var usersLink = document.getElementById('nav-users-link');
+          var updateLink = document.getElementById('nav-update-link');
+          var cached = null;
+          try {
+            cached = JSON.parse(localStorage.getItem('lotto_ui_cache') || 'null');
+          } catch (e) {
+            cached = null;
+          }
 
-            var btn = document.createElement('button');
-            btn.id = 'account-menu-btn';
-            btn.type = 'button';
-            btn.className = 'inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-900 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer';
+          if (cached && cached.signedIn) {
+            if (cached.isAdmin) {
+              if (usersLink) { usersLink.classList.remove('hidden'); usersLink.classList.add('flex'); }
+              if (updateLink) { updateLink.classList.remove('hidden'); updateLink.classList.add('flex'); }
+            }
+            var wheelPaths = {
+              '/': 1, '/index.php': 1,
+              '/archivio': 1, '/archivio.php': 1,
+              '/ruota': 1, '/ruota.php': 1,
+              '/frequenze1': 1, '/frequenze1.php': 1,
+              '/frequenze2': 1, '/frequenze2.php': 1,
+              '/frequenze3': 1, '/frequenze3.php': 1,
+              '/frequenze4': 1, '/frequenze4.php': 1,
+              '/frequenze5': 1, '/frequenze5.php': 1,
+              '/verifica': 1, '/verifica.php': 1
+            };
+            if (cached.selectedRuotaNome && !wheelPaths[window.location.pathname]) {
+              var navRuota = document.getElementById('nav-ruota-name');
+              var mobRuota = document.getElementById('mobile-ruota-name');
+              if (navRuota) navRuota.textContent = cached.selectedRuotaNome;
+              if (mobRuota) {
+                var inner = mobRuota.querySelector('span');
+                if (inner) inner.textContent = cached.selectedRuotaNome;
+              }
+            }
 
-            var nameSpan = document.createElement('span');
-            nameSpan.className = 'truncate max-w-[140px]';
-            nameSpan.textContent = cached.displayName || 'Profilo';
-            btn.appendChild(nameSpan);
+            if (slot) {
+              var wrap = document.createElement('div');
+              wrap.className = 'relative';
+              wrap.id = 'account-menu-wrap';
 
-            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('class', 'w-3.5 h-3.5 text-slate-500 shrink-0');
-            svg.setAttribute('viewBox', '0 0 20 20');
-            svg.setAttribute('fill', 'currentColor');
-            svg.setAttribute('aria-hidden', 'true');
-            var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            path.setAttribute('fill-rule', 'evenodd');
-            path.setAttribute('d', 'M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z');
-            path.setAttribute('clip-rule', 'evenodd');
-            svg.appendChild(path);
-            btn.appendChild(svg);
+              var btn = document.createElement('button');
+              btn.id = 'account-menu-btn';
+              btn.type = 'button';
+              btn.className = 'inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700/80 whitespace-nowrap shrink-0 cursor-pointer';
 
-            wrap.appendChild(btn);
+              var nameSpan = document.createElement('span');
+              nameSpan.className = 'truncate max-w-[120px] sm:max-w-[150px]';
+              nameSpan.textContent = cached.displayName || 'Profilo';
+              btn.appendChild(nameSpan);
+
+              var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              svg.setAttribute('class', 'w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0');
+              svg.setAttribute('viewBox', '0 0 20 20');
+              svg.setAttribute('fill', 'currentColor');
+              svg.setAttribute('aria-hidden', 'true');
+              var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              path.setAttribute('fill-rule', 'evenodd');
+              path.setAttribute('d', 'M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z');
+              path.setAttribute('clip-rule', 'evenodd');
+              svg.appendChild(path);
+              btn.appendChild(svg);
+
+              wrap.appendChild(btn);
+              slot.textContent = '';
+              slot.appendChild(wrap);
+            }
+          } else if (slot) {
+            var loginLink = document.createElement('a');
+            loginLink.href = '/login';
+            loginLink.className = 'inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-medium hover:bg-red-800 dark:hover:bg-red-700 whitespace-nowrap shrink-0';
+            loginLink.textContent = 'Accedi';
             slot.textContent = '';
-            slot.appendChild(wrap);
+            slot.appendChild(loginLink);
           }
-        } else if (slot) {
-          var loginLink = document.createElement('a');
-          loginLink.href = '/login';
-          loginLink.className = 'inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0';
-          loginLink.textContent = 'Accedi';
-          slot.textContent = '';
-          slot.appendChild(loginLink);
-        }
-      })();
-    </script>
+        })();
+      </script>
 
-    <!-- Mobile navigation drawer -->
-    <div id="mobile-menu-panel" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-1">
-      <a href="/" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Home</a>
-      <a href="/archivio" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Archivio <span class="text-red-700 font-semibold">completo</span></a>
-      <a href="/ruota" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Ruota <span id="mobile-ruota-name" class="text-red-700 font-semibold"><%= nome %></span></a>
-      <a href="/frequenze1" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Frequenze</a>
-      <a href="/verifica" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Verifica</a>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 <%= viewportLock ? 'py-4 flex flex-col min-h-0' : 'py-6' %>">
+      <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 <%= viewportLock ? 'py-4 flex flex-col lg:min-h-0' : 'py-6' %>">
