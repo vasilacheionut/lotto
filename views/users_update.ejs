@@ -34,7 +34,7 @@
         <option value="admin">Amministratore</option>
       </select>
     </div>
-    <p id="u-msg" class="text-xs font-medium"></p>
+    <p id="u-msg" class="text-xs font-medium break-words"></p>
     <div class="pt-2 flex justify-end gap-2">
       <a href="/users.php" class="h-10 px-4 inline-flex items-center rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Annulla</a>
       <button type="submit" class="h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 cursor-pointer">Salva</button>
@@ -87,8 +87,15 @@
       msg.className = 'text-xs font-medium text-emerald-700';
       msg.textContent = 'Utente aggiornato.';
     } catch (err) {
-      msg.className = 'text-xs font-medium text-red-700';
-      msg.textContent = err.message;
+      msg.className = 'text-xs font-medium text-red-700 break-words';
+      const raw = String(err?.message || '');
+      if (raw.includes('Missing or insufficient permissions') && selectedOpt.dataset.code === 'ALL') {
+        msg.textContent = 'Permesso negato da Firestore: pubblica le regole aggiornate di firestore.rules nella console Firebase per consentire il salvataggio di "Archivio completo (ALL, id 12)".';
+      } else {
+        msg.textContent = raw.includes('Missing or insufficient permissions')
+          ? 'Permesso negato da Firestore. Verifica le regole di sicurezza del progetto.'
+          : (raw || 'Errore durante il salvataggio.');
+      }
     }
   });
 </script>

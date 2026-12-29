@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
     <% if (ruota === 'ALL') { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Archivio <span class="text-red-700">completo</span></h1>
@@ -24,7 +24,7 @@
   </div>
 </div>
 
-<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+<div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1">
   <% for (const r of selectableRuote) { %>
     <a href="/ruota.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
       <%= r.nome %>
@@ -32,6 +32,6 @@
   <% } %>
 </div>
 
+<%- include('partials/pagination', { pagination, position: 'top' }) %>
 <%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: false, highlightNums: null }) %>
-<%- include('partials/pagination', { pagination }) %>
 <%- include('partials/footer') %>

@@ -74,8 +74,15 @@
       msgEl.className = 'text-xs font-medium text-emerald-700';
       msgEl.textContent = `Ruota preferita aggiornata (${checked.dataset.code}).`;
     } catch (err) {
-      msgEl.className = 'text-xs font-medium text-red-700';
-      msgEl.textContent = err.message || 'Errore durante il salvataggio.';
+      msgEl.className = 'text-xs font-medium text-red-700 break-words';
+      const raw = String(err?.message || '');
+      if (raw.includes('Missing or insufficient permissions') && checked.dataset.code === 'ALL') {
+        msgEl.textContent = 'Permesso negato da Firestore: pubblica le regole aggiornate di firestore.rules nella console Firebase per consentire il salvataggio di "Archivio completo (ALL, id 12)".';
+      } else {
+        msgEl.textContent = raw.includes('Missing or insufficient permissions')
+          ? 'Permesso negato da Firestore. Verifica le regole di sicurezza del progetto.'
+          : (raw || 'Errore durante il salvataggio.');
+      }
     } finally {
       saveBtn.disabled = false;
     }

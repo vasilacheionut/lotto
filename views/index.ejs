@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<div class="mb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div class="mb-4 shrink-0 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ultime estrazioni</h1>
     <p class="mt-1 text-sm text-slate-500 tabular-nums">
@@ -30,7 +30,7 @@
 </div>
 
 <!-- Quick wheel switch strip -->
-<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+<div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1">
   <% for (const r of selectableRuote) { %>
     <a href="/?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
       <%= r.nome %>
@@ -40,7 +40,7 @@
 
 <%- include('partials/draw_table', { rows, showId: false, showFound: false, highlightRuota: ruota !== 'ALL', highlightNums: null }) %>
 
-<div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+<div class="mt-3 shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
   <p>Legenda colonne: <span class="font-mono text-slate-700">vn</span> somma numeri · <span class="font-mono text-slate-700">vc</span> somma cifre · <span class="font-mono text-slate-700">d1–d5</span> distanza · <span class="font-mono text-slate-700">dp/di</span> pari/dispari · <span class="font-mono text-slate-700">v1–v5</span> valore cifre</p>
   <a href="/archivio.php" class="font-medium text-red-700 hover:underline">Apri archivio completo →</a>
 </div>

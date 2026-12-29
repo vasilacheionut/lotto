@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
     <% if (ruota === 'ALL') { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Verifica combinazione — Archivio <span class="text-red-700">completo</span></h1>
@@ -22,7 +22,7 @@
   </div>
 </div>
 
-<div class="mb-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+<div class="mb-4 shrink-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
   <form action="/verifica.php" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
     <input type="hidden" name="ruota" value="<%= ruota %>">
     <div>
@@ -63,15 +63,15 @@
 </div>
 
 <!-- User saved checks (loaded from Firestore when signed in) -->
-<section id="saved-checks-section" class="hidden mb-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+<section id="saved-checks-section" class="hidden mb-4 shrink-0 max-h-36 overflow-y-auto table-scroll rounded-lg border border-slate-200 bg-white p-4">
   <h2 class="text-sm font-semibold text-slate-900 mb-3">Verifiche salvate</h2>
   <div id="saved-checks-list" class="divide-y divide-slate-100"></div>
 </section>
 
-<%- include('partials/draw_table', { rows, showId: true, showFound: true, highlightRuota: false, highlightNums: numbers }) %>
 <% if (pagination && pagination.maxPages > 1) { %>
-  <%- include('partials/pagination', { pagination, extraQuery: 'ruota=' + encodeURIComponent(ruota) + '&verifica=' + encodeURIComponent(verifica) + '&verifica_min=' + verifica_min + '&verifica_max=' + verifica_max }) %>
+  <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(ruota) + '&verifica=' + encodeURIComponent(verifica) + '&verifica_min=' + verifica_min + '&verifica_max=' + verifica_max }) %>
 <% } %>
+<%- include('partials/draw_table', { rows, showId: true, showFound: true, highlightRuota: false, highlightNums: numbers }) %>
 
 <script type="module">
   import LottoApp from '/assets/firebase-client.js';

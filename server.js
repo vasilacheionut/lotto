@@ -103,6 +103,7 @@ app.use((req, res, next) => {
   res.locals.verifica = '';
   res.locals.verifica_min = 1;
   res.locals.verifica_max = 5;
+  res.locals.viewportLock = false;
   next();
 });
 
@@ -144,7 +145,7 @@ function computePagination(query, totalCount, maxOnPage = 1000, defaultLast = tr
 // ---------- Home ----------
 function handleHome(req, res) {
   const rows = store.getArchivioLatest(22);
-  res.render('index', { title: 'Home', rows });
+  res.render('index', { title: 'Home', rows, viewportLock: true });
 }
 app.get('/', handleHome);
 app.get('/index.php', handleHome);
@@ -155,7 +156,7 @@ function handleArchivio(req, res) {
   const totalCount = store.getArchivioCount();
   const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getArchivioPage(maxOnPage, pagination.selectedEnd);
-  res.render('archivio', { title: 'Archivio completo', rows, pagination });
+  res.render('archivio', { title: 'Archivio completo', rows, pagination, viewportLock: true });
 }
 app.get('/archivio', handleArchivio);
 app.get('/archivio.php', handleArchivio);
@@ -167,7 +168,7 @@ function handleRuota(req, res) {
   const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getRuotaPage(res.locals.ruota, maxOnPage, pagination.selectedEnd);
   const title = res.locals.ruota === 'ALL' ? 'Archivio completo' : `Ruota ${res.locals.nome}`;
-  res.render('ruota', { title, rows, pagination });
+  res.render('ruota', { title, rows, pagination, viewportLock: true });
 }
 app.get('/ruota', handleRuota);
 app.get('/ruota.php', handleRuota);
@@ -187,6 +188,7 @@ for (let k = 1; k <= 5; k++) {
       rows,
       totalCount: allRows.length,
       pagination,
+      viewportLock: true,
     });
   };
   app.get(`/frequenze${k}`, handler);
@@ -234,6 +236,7 @@ function handleVerifica(req, res) {
     totalMatches: rows.length,
     adjustedNotice,
     pagination,
+    viewportLock: true,
   });
 }
 app.all('/verifica', handleVerifica);

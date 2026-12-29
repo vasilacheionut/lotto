@@ -6,11 +6,6 @@
 }
 
 @layer base {
-  html {
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
-  }
-
   html,
   body {
     font-family: var(--font-sans);

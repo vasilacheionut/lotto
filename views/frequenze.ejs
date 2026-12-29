@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
     <% if (ruota === 'ALL') { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Frequenze <%= k %> — Archivio <span class="text-red-700">completo</span></h1>
@@ -23,7 +23,7 @@
   </div>
 </div>
 
-<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+<div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1">
   <% for (const r of selectableRuote) { %>
     <a href="/frequenze<%= k %>.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
       <%= r.nome %>
@@ -31,10 +31,14 @@
   <% } %>
 </div>
 
-<div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
-  <div class="overflow-x-auto table-scroll">
+<% if (pagination.maxPages > 1) { %>
+  <%- include('partials/pagination', { pagination, position: 'top' }) %>
+<% } %>
+
+<div class="rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col min-h-0">
+  <div class="overflow-auto table-scroll min-h-0">
     <table class="w-full text-sm text-center whitespace-nowrap border-collapse">
-      <thead class="bg-slate-900 text-slate-100">
+      <thead class="bg-slate-900 text-slate-100 sticky top-0 z-10">
         <tr>
           <th class="px-4 py-2.5 font-semibold border-r border-slate-800">#</th>
           <th class="px-4 py-2.5 font-semibold border-r border-slate-800">Ruota</th>
@@ -62,7 +66,4 @@
   </div>
 </div>
 
-<% if (pagination.maxPages > 1) { %>
-  <%- include('partials/pagination', { pagination }) %>
-<% } %>
 <%- include('partials/footer') %>
