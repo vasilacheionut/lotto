@@ -83,9 +83,24 @@ function handleFirestoreError(error, operationType, path) {
   throw new Error(JSON.stringify(errInfo));
 }
 
+const UI_CACHE_KEY = 'lotto_ui_cache';
+const RUOTA_SYNC_UID_KEY = 'lotto_ruota_synced_uid';
+const WHEEL_PATHS = new Set([
+  '/', '/index.php',
+  '/archivio', '/archivio.php',
+  '/ruota', '/ruota.php',
+  '/frequenze1', '/frequenze1.php',
+  '/frequenze2', '/frequenze2.php',
+  '/frequenze3', '/frequenze3.php',
+  '/frequenze4', '/frequenze4.php',
+  '/frequenze5', '/frequenze5.php',
+  '/verifica', '/verifica.php',
+]);
+
 async function testConnection() {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    // app_meta/status is publicly readable in firestore.rules, so this avoids permission-denied console noise
+    await getDocFromServer(doc(db, 'app_meta', 'status'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');
@@ -114,12 +129,136 @@ function ensureReady() {
 
 function setRuotaCookie(code) {
   if (!code) return;
-  document.cookie = `lotto_ruota=${encodeURIComponent(code)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+  const base = `lotto_ruota=${encodeURIComponent(code)}; path=/; max-age=${60 * 60 * 24 * 365}`;
+  document.cookie = location.protocol === 'https:' ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
 }
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
   return match ? decodeURIComponent(match[1]) : null;
+}
+
+function getRuotaByCode(code) {
+  return RUOTE_LIST.find((r) => r.ruota === code) || null;
+}
+
+function saveUiCache(user, profile, isAdmin) {
+  if (!user) return;
+  try {
+    const ruotaCode = profile?.selectedRuotaCode || 'BA';
+    const found = getRuotaByCode(ruotaCode);
+    const displayName = profile?.displayName || user.displayName || user.email || 'Profilo';
+    localStorage.setItem(
+      UI_CACHE_KEY,
+      JSON.stringify({
+        signedIn: true,
+        uid: user.uid,
+        displayName,
+        isAdmin: Boolean(isAdmin),
+        selectedRuotaCode: found ? found.ruota : 'BA',
+        selectedRuotaNome: found ? found.nome : 'Bari',
+      })
+    );
+  } catch {
+    // Ignore storage errors (private mode / partitioned iframe)
+  }
+}
+
+function clearUiCache() {
+  try {
+    localStorage.removeItem(UI_CACHE_KEY);
+    sessionStorage.removeItem(RUOTA_SYNC_UID_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearRuotaSyncGuards() {
+  try {
+    sessionStorage.removeItem(RUOTA_SYNC_UID_KEY);
+    const toDelete = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith('lotto_ruota_redir_')) toDelete.push(k);
+    }
+    toDelete.forEach((k) => sessionStorage.removeItem(k));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function appendActiveRuotaToNavLinks(code, force = false) {
+  if (!code || !getRuotaByCode(code)) return;
+  const selector = force
+    ? 'header a[href], footer a[href]'
+    : 'header a[href], footer a[href], main a[href="/ruota.php"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
+  const links = document.querySelectorAll(selector);
+  for (const a of links) {
+    const rawHref = a.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('http')) continue;
+    try {
+      const u = new URL(rawHref, window.location.origin);
+      if (!WHEEL_PATHS.has(u.pathname)) continue;
+      if (!force && u.searchParams.has('ruota')) continue;
+      u.searchParams.set('ruota', code);
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    } catch {
+      // Skip malformed links
+    }
+  }
+}
+
+function syncRuotaForPage(preferredCode, uid) {
+  const cleanCode = getRuotaByCode(preferredCode) ? preferredCode : null;
+  const url = new URL(window.location.href);
+  const ssrRuota = document.body?.dataset?.ssrRuota || '';
+
+  if (url.searchParams.has('ruota')) {
+    const explicit = url.searchParams.get('ruota').toUpperCase();
+    if (getRuotaByCode(explicit)) {
+      setRuotaCookie(explicit);
+      appendActiveRuotaToNavLinks(explicit);
+    }
+    try {
+      if (uid) sessionStorage.setItem(RUOTA_SYNC_UID_KEY, uid);
+    } catch {}
+    return false;
+  }
+
+  if (WHEEL_PATHS.has(url.pathname) && cleanCode && ssrRuota && ssrRuota !== cleanCode) {
+    let alreadySynced = false;
+    try {
+      alreadySynced = Boolean(uid && sessionStorage.getItem(RUOTA_SYNC_UID_KEY) === uid);
+    } catch {}
+
+    if (!alreadySynced) {
+      setRuotaCookie(cleanCode);
+      const guardKey = `lotto_ruota_redir_${url.pathname}_${cleanCode}`;
+      let guarded = false;
+      try {
+        guarded = Boolean(sessionStorage.getItem(guardKey));
+        if (uid) sessionStorage.setItem(RUOTA_SYNC_UID_KEY, uid);
+        if (!guarded) sessionStorage.setItem(guardKey, '1');
+      } catch {}
+
+      if (!guarded) {
+        url.searchParams.set('ruota', cleanCode);
+        window.location.replace(url.toString());
+        return true;
+      }
+    }
+  } else {
+    try {
+      if (uid) sessionStorage.setItem(RUOTA_SYNC_UID_KEY, uid);
+    } catch {}
+  }
+
+  if (WHEEL_PATHS.has(url.pathname) && ssrRuota) {
+    appendActiveRuotaToNavLinks(ssrRuota);
+  } else if (cleanCode) {
+    appendActiveRuotaToNavLinks(cleanCode);
+  }
+  return false;
 }
 
 function splitDisplayName(displayName, email) {
@@ -235,13 +374,47 @@ async function checkIsAdmin(fbUser, profile) {
   }
 }
 
+let globalMenuListenersAttached = false;
+
+function attachGlobalMenuListeners() {
+  if (globalMenuListenersAttached) return;
+  globalMenuListenersAttached = true;
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    const menuBtn = target.closest?.('#account-menu-btn');
+    if (menuBtn) {
+      e.stopPropagation();
+      document.getElementById('account-menu-panel')?.classList.toggle('hidden');
+      return;
+    }
+    const logoutBtn = target.closest?.('#account-logout-btn');
+    if (logoutBtn) {
+      e.preventDefault();
+      LottoApp.logout();
+      return;
+    }
+    if (!target.closest?.('#account-menu-wrap')) {
+      document.getElementById('account-menu-panel')?.classList.add('hidden');
+    }
+  });
+}
+
+function setWheelLabels(code) {
+  const found = getRuotaByCode(code);
+  if (!found) return;
+  const activeWheelEl = document.getElementById('nav-ruota-name');
+  const mobileWheelEl = document.getElementById('mobile-ruota-name');
+  if (activeWheelEl) activeWheelEl.textContent = found.nome;
+  if (mobileWheelEl) mobileWheelEl.textContent = found.nome;
+}
+
 function updateNavbarUI() {
   const { authReady, user, profile, isAdmin } = currentState;
   const authSlot = document.getElementById('nav-auth-slot');
   const usersNav = document.getElementById('nav-users-link');
-  const activeWheelEl = document.getElementById('nav-ruota-name');
   const adminUpdateLink = document.getElementById('menu-update-link');
-  const adminUpdateDivider = document.getElementById('menu-update-divider');
+  const isWheelPage = WHEEL_PATHS.has(window.location.pathname);
 
   if (usersNav) {
     usersNav.classList.toggle('hidden', !isAdmin);
@@ -249,16 +422,19 @@ function updateNavbarUI() {
   if (adminUpdateLink) {
     adminUpdateLink.classList.toggle('hidden', !isAdmin);
   }
-  if (adminUpdateDivider) {
-    adminUpdateDivider.classList.toggle('hidden', !isAdmin);
-  }
-  if (activeWheelEl && profile?.selectedRuotaCode) {
-    const found = RUOTE_LIST.find((r) => r.ruota === profile.selectedRuotaCode);
-    if (found) activeWheelEl.textContent = found.nome;
+
+  // Keep navbar wheel label strictly aligned with SSR page body on wheel pages
+  if (isWheelPage) {
+    const ssrRuota = document.body?.dataset?.ssrRuota;
+    if (ssrRuota) setWheelLabels(ssrRuota);
+  } else if (profile?.selectedRuotaCode) {
+    setWheelLabels(profile.selectedRuotaCode);
   }
 
   if (!authSlot) return;
   if (!authReady) return;
+
+  attachGlobalMenuListeners();
 
   if (user) {
     const name = profile?.displayName || user.displayName || user.email || 'Profilo';
@@ -280,20 +456,6 @@ function updateNavbarUI() {
         </div>
       </div>
     `;
-
-    const menuBtn = document.getElementById('account-menu-btn');
-    const menuPanel = document.getElementById('account-menu-panel');
-    const logoutBtn = document.getElementById('account-logout-btn');
-    menuBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      menuPanel?.classList.toggle('hidden');
-    });
-    document.addEventListener('click', () => {
-      menuPanel?.classList.add('hidden');
-    });
-    logoutBtn?.addEventListener('click', async () => {
-      await LottoApp.logout();
-    });
   } else {
     authSlot.innerHTML = `
       <a href="/login.php" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
@@ -304,7 +466,12 @@ function updateNavbarUI() {
 function attachAuthListener() {
   onAuthStateChanged(auth, async (fbUser) => {
     if (!fbUser) {
+      clearUiCache();
       currentState = { authReady: true, user: null, profile: null, isAdmin: false };
+      const ssrRuota = document.body?.dataset?.ssrRuota;
+      if (WHEEL_PATHS.has(window.location.pathname) && ssrRuota) {
+        appendActiveRuotaToNavLinks(ssrRuota);
+      }
       notifyListeners();
       return;
     }
@@ -313,16 +480,16 @@ function attachAuthListener() {
       const profile = await ensureUserDocuments(fbUser);
       const isAdmin = await checkIsAdmin(fbUser, profile);
       currentState = { authReady: true, user: fbUser, profile, isAdmin };
+      saveUiCache(fbUser, profile, isAdmin);
 
-      if (profile?.selectedRuotaCode) {
-        const cookieVal = getCookie('lotto_ruota');
-        if (cookieVal !== profile.selectedRuotaCode) {
-          setRuotaCookie(profile.selectedRuotaCode);
-        }
+      if (syncRuotaForPage(profile?.selectedRuotaCode, fbUser.uid)) {
+        return;
       }
     } catch (err) {
       console.error('Auth initialization error:', err);
-      currentState = { authReady: true, user: fbUser, profile: null, isAdmin: isVerifiedAdminToken(fbUser) };
+      const fallbackAdmin = isVerifiedAdminToken(fbUser);
+      currentState = { authReady: true, user: fbUser, profile: null, isAdmin: fallbackAdmin };
+      saveUiCache(fbUser, null, fallbackAdmin);
     }
     notifyListeners();
   });
@@ -358,8 +525,11 @@ const LottoApp = {
     await ensureReady();
     const cred = await signInWithPopup(auth, googleProvider);
     const profile = await ensureUserDocuments(cred.user);
+    const isAdmin = await checkIsAdmin(cred.user, profile);
+    clearRuotaSyncGuards();
+    saveUiCache(cred.user, profile, isAdmin);
     if (profile?.selectedRuotaCode) setRuotaCookie(profile.selectedRuotaCode);
-    return cred.user;
+    return { user: cred.user, profile };
   },
   async registerWithEmail(firstname, lastname, email, password) {
     await ensureReady();
@@ -372,20 +542,27 @@ const LottoApp = {
     const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     const displayName = `${cleanFirst} ${cleanLast}`.slice(0, 160);
     await updateProfile(cred.user, { displayName });
-    await ensureUserDocuments(cred.user, { firstname: cleanFirst, lastname: cleanLast, displayName });
+    const profile = await ensureUserDocuments(cred.user, { firstname: cleanFirst, lastname: cleanLast, displayName });
     sendEmailVerification(cred.user).catch(() => {});
+    clearRuotaSyncGuards();
+    saveUiCache(cred.user, profile, false);
     setRuotaCookie('BA');
-    return cred.user;
+    return { user: cred.user, profile };
   },
   async loginWithEmail(email, password) {
     await ensureReady();
     const cred = await signInWithEmailAndPassword(auth, String(email || '').trim(), password);
     const profile = await ensureUserDocuments(cred.user);
+    const isAdmin = await checkIsAdmin(cred.user, profile);
+    clearRuotaSyncGuards();
+    saveUiCache(cred.user, profile, isAdmin);
     if (profile?.selectedRuotaCode) setRuotaCookie(profile.selectedRuotaCode);
-    return cred.user;
+    return { user: cred.user, profile };
   },
   async logout() {
     await ensureReady();
+    clearUiCache();
+    clearRuotaSyncGuards();
     await signOut(auth);
     window.location.href = '/login.php';
   },
@@ -403,11 +580,15 @@ const LottoApp = {
       handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
     }
     setRuotaCookie(ruotaCode);
+    clearRuotaSyncGuards();
     currentState.profile = {
       ...currentState.profile,
       selectedRuotaId: Number(ruotaId),
       selectedRuotaCode: String(ruotaCode),
     };
+    saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
+    setWheelLabels(ruotaCode);
+    appendActiveRuotaToNavLinks(ruotaCode, true);
     notifyListeners();
   },
   async updateProfileInfo(firstname, lastname) {
@@ -428,6 +609,7 @@ const LottoApp = {
       handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
     }
     currentState.profile = { ...currentState.profile, firstname: fn, lastname: ln, displayName };
+    saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
     notifyListeners();
   },
   async updateAvatar(photoURL) {
@@ -584,6 +766,12 @@ const LottoApp = {
     }
   },
 };
+
+// Attach delegated listeners immediately so cached navbar button works right away
+attachGlobalMenuListeners();
+if (WHEEL_PATHS.has(window.location.pathname) && document.body?.dataset?.ssrRuota) {
+  appendActiveRuotaToNavLinks(document.body.dataset.ssrRuota);
+}
 
 ensureReady();
 window.LottoApp = LottoApp;

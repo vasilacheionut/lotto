@@ -1,5 +1,8 @@
 {
   "name": "Lotto 90 Italia",
   "description": "Lotto 90 Italia historical draw archive, wheel views, frequency analysis, and number verification.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

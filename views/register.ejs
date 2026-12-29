@@ -62,8 +62,11 @@
   const googleBtn = document.getElementById('google-register-btn');
   const submitBtn = document.getElementById('register-submit-btn');
 
-  LottoApp.onReady(({ user }) => {
-    if (user) window.location.href = '/';
+  LottoApp.onReady(({ user, profile }) => {
+    if (user) {
+      const code = profile?.selectedRuotaCode;
+      window.location.href = code ? `/?ruota=${encodeURIComponent(code)}` : '/';
+    }
   });
 
   function showError(msg) {
@@ -75,8 +78,9 @@
     errorBox.classList.add('hidden');
     googleBtn.disabled = true;
     try {
-      await LottoApp.signInWithGoogle();
-      window.location.href = '/';
+      const { profile } = await LottoApp.signInWithGoogle();
+      const code = profile?.selectedRuotaCode;
+      window.location.href = code ? `/?ruota=${encodeURIComponent(code)}` : '/';
     } catch (err) {
       showError(LottoApp.formatAuthError(err));
     } finally {
@@ -89,13 +93,14 @@
     errorBox.classList.add('hidden');
     submitBtn.disabled = true;
     try {
-      await LottoApp.registerWithEmail(
+      const { profile } = await LottoApp.registerWithEmail(
         document.getElementById('firstname').value,
         document.getElementById('lastname').value,
         document.getElementById('email').value,
         document.getElementById('password').value
       );
-      window.location.href = '/';
+      const code = profile?.selectedRuotaCode;
+      window.location.href = code ? `/?ruota=${encodeURIComponent(code)}` : '/';
     } catch (err) {
       showError(LottoApp.formatAuthError(err));
     } finally {

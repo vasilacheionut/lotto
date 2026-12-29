@@ -14,6 +14,7 @@
 
   <!-- Quick Verifica strip matching original header form functionality -->
   <form action="/verifica.php" method="post" class="flex flex-wrap items-center gap-2">
+    <input type="hidden" name="ruota" value="<%= ruota %>">
     <div class="inline-flex items-center rounded-md border border-slate-300 bg-white h-10 px-2 gap-1">
       <label for="verifica_min" class="sr-only">Minimo</label>
       <input type="number" id="verifica_min" name="verifica_min" value="<%= verifica_min %>" min="0" max="5" class="w-10 text-center text-sm font-mono tabular-nums focus:outline-none">

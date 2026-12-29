@@ -1,3 +1,4 @@
+<% const qs = typeof extraQuery === 'string' && extraQuery ? '&' + extraQuery : ''; %>
 <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
   <p class="text-xs text-slate-500 tabular-nums">
     Pagina <span class="font-semibold text-slate-700"><%= pagination.page %></span> di
@@ -9,14 +10,14 @@
   </p>
 
   <nav class="inline-flex items-center gap-1" aria-label="Paginazione">
-    <a href="?first" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">&laquo;</a>
-    <a href="?page=<%= pagination.page %>&previous" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">Precedente</a>
+    <a href="?first<%= qs %>" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">&laquo;</a>
+    <a href="?page=<%= pagination.page %>&previous<%= qs %>" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">Precedente</a>
     <% for (let i = pagination.start; i <= pagination.stop; i++) { %>
-      <a href="?page=<%= i %>" class="inline-flex items-center justify-center h-9 min-w-[36px] px-2.5 rounded-md border text-xs font-medium tabular-nums <%= pagination.page === i ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' %>">
+      <a href="?page=<%= i %><%= qs %>" class="inline-flex items-center justify-center h-9 min-w-[36px] px-2.5 rounded-md border text-xs font-medium tabular-nums <%= pagination.page === i ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' %>">
         <%= i %>
       </a>
     <% } %>
-    <a href="?page=<%= pagination.page %>&next" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">Successiva</a>
-    <a href="?last" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">&raquo;</a>
+    <a href="?page=<%= pagination.page %>&next<%= qs %>" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">Successiva</a>
+    <a href="?last<%= qs %>" class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">&raquo;</a>
   </nav>
 </div>

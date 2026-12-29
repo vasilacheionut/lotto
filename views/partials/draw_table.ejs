@@ -1,3 +1,9 @@
+<% if (rows.length === 0) { %>
+  <div class="rounded-lg border border-slate-200 bg-white px-6 py-12 text-center">
+    <p class="text-sm font-medium text-slate-700">Nessun risultato trovato per i criteri selezionati.</p>
+    <p class="mt-1 text-xs text-slate-500">Prova a ridurre il minimo di numeri estratti o ad inserire altri numeri compresi tra 1 e 90.</p>
+  </div>
+<% } else { %>
 <div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
   <div class="overflow-x-auto table-scroll">
     <table class="w-full text-xs text-center whitespace-nowrap border-collapse">
@@ -48,13 +54,6 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-200 font-mono tabular-nums">
-        <% if (rows.length === 0) { %>
-          <tr>
-            <td colspan="42" class="px-6 py-10 text-center font-sans text-sm text-slate-500">
-              Nessun risultato trovato per i criteri selezionati.
-            </td>
-          </tr>
-        <% } %>
         <% for (const key of rows) { const isSelected = highlightRuota && key.ruota === ruota; %>
           <tr class="<%= isSelected ? 'bg-red-50/80 hover:bg-red-100/70' : 'odd:bg-white even:bg-slate-50/60 hover:bg-slate-100/70' %>">
             <% if (showId) { %><td class="px-2.5 py-2 text-slate-500 border-r border-slate-200"><%= key.id %></td><% } %>
@@ -107,3 +106,4 @@
     </table>
   </div>
 </div>
+<% } %>

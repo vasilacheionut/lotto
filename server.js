@@ -14,8 +14,14 @@ app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Avoid 404 noise for favicon requests
-app.get('/favicon.ico', (req, res) => res.status(204).end());
+// Serve favicon if present to avoid 404 noise
+app.get('/favicon.ico', (req, res) => {
+  const icoPath = path.join(__dirname, 'public', 'favicon.ico');
+  if (fs.existsSync(icoPath)) {
+    return res.sendFile(icoPath);
+  }
+  return res.status(204).end();
+});
 
 // Serve public Firebase web config for the browser SDK
 app.get('/firebase-applet-config.json', (req, res) => {
@@ -48,6 +54,16 @@ function parseCookies(cookieHeader) {
   return map;
 }
 
+function isHttpsRequest(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return req.secure || proto === 'https';
+}
+
+function buildRuotaCookieHeader(req, code) {
+  const base = `lotto_ruota=${encodeURIComponent(code)}; Path=/; Max-Age=${60 * 60 * 24 * 365}`;
+  return isHttpsRequest(req) ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
+}
+
 const allRuote = store.getAllRuote();
 const validRuotaCodes = new Set(allRuote.map((r) => r.ruota));
 
@@ -55,12 +71,19 @@ const validRuotaCodes = new Set(allRuote.map((r) => r.ruota));
 app.use((req, res, next) => {
   const cookies = parseCookies(req.headers.cookie);
   const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
+  const bodyCode = req.body && typeof req.body.ruota === 'string' ? req.body.ruota.toUpperCase() : null;
   const cookieCode = typeof cookies.lotto_ruota === 'string' ? cookies.lotto_ruota.toUpperCase() : null;
 
   let activeCode = 'BA';
-  if (queryCode && validRuotaCodes.has(queryCode)) {
-    activeCode = queryCode;
-    res.setHeader('Set-Cookie', `lotto_ruota=${encodeURIComponent(activeCode)}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`);
+  const explicitCode = queryCode && validRuotaCodes.has(queryCode)
+    ? queryCode
+    : bodyCode && validRuotaCodes.has(bodyCode)
+      ? bodyCode
+      : null;
+
+  if (explicitCode) {
+    activeCode = explicitCode;
+    res.setHeader('Set-Cookie', buildRuotaCookieHeader(req, activeCode));
   } else if (cookieCode && validRuotaCodes.has(cookieCode)) {
     activeCode = cookieCode;
   }
@@ -74,7 +97,7 @@ app.use((req, res, next) => {
   res.locals.ruotaId = selectedRuota.id;
   res.locals.activePath = req.path;
   res.locals.verifica = '';
-  res.locals.verifica_min = 3;
+  res.locals.verifica_min = 1;
   res.locals.verifica_max = 5;
   next();
 });
@@ -169,18 +192,43 @@ for (let k = 1; k <= 5; k++) {
 function handleVerifica(req, res) {
   const input = req.method === 'POST' ? req.body : req.query;
   const verifica = String(input.verifica || '').trim();
-  const verifica_min = input.verifica_min !== undefined ? Math.max(0, Math.min(5, Number(input.verifica_min))) : 3;
-  const verifica_max = input.verifica_max !== undefined ? Math.max(0, Math.min(5, Number(input.verifica_max))) : 5;
+  const parsedMin = input.verifica_min !== undefined && input.verifica_min !== '' ? Number(input.verifica_min) : 1;
+  const parsedMax = input.verifica_max !== undefined && input.verifica_max !== '' ? Number(input.verifica_max) : 5;
+  let verifica_min = Number.isNaN(parsedMin) ? 1 : Math.max(0, Math.min(5, Math.trunc(parsedMin)));
+  let verifica_max = Number.isNaN(parsedMax) ? 5 : Math.max(0, Math.min(5, Math.trunc(parsedMax)));
+  if (verifica_min > verifica_max) {
+    const tmp = verifica_min;
+    verifica_min = verifica_max;
+    verifica_max = tmp;
+  }
 
-  const { rows, numbers } = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
+  let { rows, numbers } = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
+  let adjustedNotice = '';
+
+  if (numbers.length > 0 && verifica_min > numbers.length) {
+    const prevMin = verifica_min;
+    verifica_min = numbers.length;
+    if (verifica_max < verifica_min) verifica_max = Math.min(5, numbers.length);
+    const retry = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
+    rows = retry.rows;
+    adjustedNotice = `Minimo regolato automaticamente da ${prevMin} a ${verifica_min} perché hai inserito ${numbers.length} ${numbers.length === 1 ? 'numero' : 'numeri'}.`;
+  }
+
+  const maxOnPage = 100;
+  const pagination = computePagination(req.query, rows.length, maxOnPage, false);
+  const offset = (pagination.page - 1) * maxOnPage;
+  const pagedRows = rows.slice(offset, offset + maxOnPage);
+
   res.render('verifica', {
     title: 'Verifica',
-    rows,
+    rows: pagedRows,
     numbers,
     verifica,
     verifica_min,
     verifica_max,
     totalMatches: rows.length,
+    adjustedNotice,
+    pagination,
   });
 }
 app.all('/verifica', handleVerifica);
