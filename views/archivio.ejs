@@ -2,17 +2,23 @@
 
 <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Archivio completo</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Archivio <span class="text-red-700">completo</span></h1>
     <p class="mt-1 text-sm text-slate-500 tabular-nums">
-      Tutte le ruote · Evidenziata: <span class="font-semibold text-red-700"><%= nome %> (<%= ruota %>)</span> · <%= pagination.totalCount.toLocaleString('it-IT') %> estrazioni
+      <% if (ruota === 'ALL') { %>
+        Tutte le ruote · <%= pagination.totalCount.toLocaleString('it-IT') %> estrazioni
+      <% } else { %>
+        Tutte le ruote · Evidenziata: <span class="font-semibold text-red-700"><%= nome %> (<%= ruota %>)</span> · <%= pagination.totalCount.toLocaleString('it-IT') %> estrazioni
+      <% } %>
     </p>
   </div>
   <div class="flex items-center gap-2">
-    <a href="/ruota.php" class="h-9 px-3.5 inline-flex items-center rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Solo <%= nome %></a>
+    <% if (ruota !== 'ALL') { %>
+      <a href="/ruota.php" class="h-9 px-3.5 inline-flex items-center rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Solo <%= nome %></a>
+    <% } %>
     <a href="/verifica.php" class="h-9 px-3.5 inline-flex items-center rounded-md bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">Verifica numeri</a>
   </div>
 </div>
 
-<%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: true, highlightNums: null }) %>
+<%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: ruota !== 'ALL', highlightNums: null }) %>
 <%- include('partials/pagination', { pagination }) %>
 <%- include('partials/footer') %>

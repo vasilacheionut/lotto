@@ -65,7 +65,9 @@ function buildRuotaCookieHeader(req, code) {
 }
 
 const allRuote = store.getAllRuote();
-const validRuotaCodes = new Set(allRuote.map((r) => r.ruota));
+const archivioOption = store.getArchivioOption();
+const selectableRuote = store.getSelectableRuote();
+const validRuotaCodes = new Set(selectableRuote.map((r) => r.ruota));
 
 // Shared template locals
 app.use((req, res, next) => {
@@ -88,9 +90,11 @@ app.use((req, res, next) => {
     activeCode = cookieCode;
   }
 
-  const selectedRuota = allRuote.find((r) => r.ruota === activeCode) || allRuote[0];
+  const selectedRuota = selectableRuote.find((r) => r.ruota === activeCode) || allRuote[0];
 
   res.locals.allRuote = allRuote;
+  res.locals.archivioOption = archivioOption;
+  res.locals.selectableRuote = selectableRuote;
   res.locals.totalDraws = store.getArchivioCount();
   res.locals.ruota = selectedRuota.ruota;
   res.locals.nome = selectedRuota.nome;
@@ -151,7 +155,7 @@ function handleArchivio(req, res) {
   const totalCount = store.getArchivioCount();
   const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getArchivioPage(maxOnPage, pagination.selectedEnd);
-  res.render('archivio', { title: 'Archivio', rows, pagination });
+  res.render('archivio', { title: 'Archivio completo', rows, pagination });
 }
 app.get('/archivio', handleArchivio);
 app.get('/archivio.php', handleArchivio);
@@ -162,7 +166,8 @@ function handleRuota(req, res) {
   const totalCount = store.getRuotaCount(res.locals.ruota);
   const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getRuotaPage(res.locals.ruota, maxOnPage, pagination.selectedEnd);
-  res.render('ruota', { title: `Ruota ${res.locals.nome}`, rows, pagination });
+  const title = res.locals.ruota === 'ALL' ? 'Archivio completo' : `Ruota ${res.locals.nome}`;
+  res.render('ruota', { title, rows, pagination });
 }
 app.get('/ruota', handleRuota);
 app.get('/ruota.php', handleRuota);

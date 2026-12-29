@@ -33,12 +33,12 @@
         },
         "selectedRuotaId": {
           "type": "integer",
-          "description": "Preferred wheel ID (1 to 11)."
+          "description": "Preferred wheel ID (1 to 11, or 12 for Archivio completo)."
         },
         "selectedRuotaCode": {
           "type": "string",
-          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE"],
-          "description": "Preferred wheel two-letter code."
+          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE", "ALL"],
+          "description": "Preferred wheel two-letter code or ALL for Archivio completo."
         },
         "role": {
           "type": "string",
@@ -140,7 +140,7 @@
         },
         "ruotaCode": {
           "type": "string",
-          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE"]
+          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE", "ALL"]
         },
         "numbersText": {
           "type": "string",

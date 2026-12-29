@@ -16,37 +16,25 @@
 
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900" data-ssr-ruota="<%= ruota %>" data-ssr-ruota-nome="<%= nome %>">
   <header class="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+    <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-6">
       <!-- Zone 1: Brand wordmark -->
-      <a href="/" class="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-        Lotto 90 Italia
-      </a>
+      <div class="flex items-center justify-start">
+        <a href="/" class="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+          Lotto 90 Italia
+        </a>
+      </div>
 
       <!-- Zone 2: Clean single-line navigation -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600" aria-label="Navigazione principale">
+      <nav class="hidden md:flex items-center justify-center gap-6 text-sm font-medium text-slate-600" aria-label="Navigazione principale">
         <a href="/archivio.php" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/archivio.php' || activePath === '/archivio' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Archivio
+          Archivio <span class="text-red-700 font-semibold">completo</span>
         </a>
         <a href="/ruota.php" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/ruota.php' || activePath === '/ruota' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-          Ruota <span id="nav-ruota-name" class="text-red-700 font-semibold"><%= nome %></span>
+          Ruota <span id="nav-ruota-name" class="text-red-700 font-semibold"><%= ruota === 'ALL' ? 'Tutte' : nome %></span>
         </a>
-
-        <div class="relative" id="freq-menu-wrap">
-          <button id="freq-menu-btn" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:text-slate-900 cursor-pointer <%= activePath.startsWith('/frequenze') ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
-            <span>Frequenze</span>
-            <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-            </svg>
-          </button>
-          <div id="freq-menu-panel" class="hidden absolute left-0 mt-3 w-44 rounded-lg border border-slate-200 bg-white shadow-lg py-1 z-50">
-            <a href="/frequenze1.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Frequenze 1</a>
-            <a href="/frequenze2.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Frequenze 2</a>
-            <a href="/frequenze3.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Frequenze 3</a>
-            <a href="/frequenze4.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Frequenze 4</a>
-            <a href="/frequenze5.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Frequenze 5</a>
-          </div>
-        </div>
-
+        <a href="/frequenze1.php" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath.startsWith('/frequenze') ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
+          Frequenze
+        </a>
         <a href="/verifica.php" class="whitespace-nowrap shrink-0 hover:text-slate-900 <%= activePath === '/verifica.php' || activePath === '/verifica' ? 'text-slate-900 underline decoration-red-700 decoration-2 underline-offset-8' : '' %>">
           Verifica
         </a>
@@ -56,7 +44,7 @@
       </nav>
 
       <!-- Zone 3: Single primary action / Account dropdown -->
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center justify-end gap-3 shrink-0">
         <div id="nav-auth-slot">
           <noscript>
             <a href="/login.php" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
@@ -128,16 +116,10 @@
     <!-- Mobile navigation drawer -->
     <div id="mobile-menu-panel" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-1">
       <a href="/" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Home</a>
-      <a href="/archivio.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Archivio</a>
-      <a href="/ruota.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Ruota <span id="mobile-ruota-name"><%= nome %></span></a>
+      <a href="/archivio.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Archivio <span class="text-red-700 font-semibold">completo</span></a>
+      <a href="/ruota.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Ruota <span id="mobile-ruota-name" class="text-red-700 font-semibold"><%= ruota === 'ALL' ? 'Tutte' : nome %></span></a>
+      <a href="/frequenze1.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Frequenze</a>
       <a href="/verifica.php" class="block py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Verifica</a>
-      <div class="pt-1 border-t border-slate-100 grid grid-cols-5 gap-1">
-        <a href="/frequenze1.php" class="py-1.5 text-center text-xs font-medium text-slate-600 rounded border border-slate-200 hover:bg-slate-50">F1</a>
-        <a href="/frequenze2.php" class="py-1.5 text-center text-xs font-medium text-slate-600 rounded border border-slate-200 hover:bg-slate-50">F2</a>
-        <a href="/frequenze3.php" class="py-1.5 text-center text-xs font-medium text-slate-600 rounded border border-slate-200 hover:bg-slate-50">F3</a>
-        <a href="/frequenze4.php" class="py-1.5 text-center text-xs font-medium text-slate-600 rounded border border-slate-200 hover:bg-slate-50">F4</a>
-        <a href="/frequenze5.php" class="py-1.5 text-center text-xs font-medium text-slate-600 rounded border border-slate-200 hover:bg-slate-50">F5</a>
-      </div>
     </div>
   </header>
 

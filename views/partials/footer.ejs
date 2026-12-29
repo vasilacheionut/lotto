@@ -12,20 +12,11 @@
   </footer>
 
   <script>
-    const freqBtn = document.getElementById('freq-menu-btn');
-    const freqPanel = document.getElementById('freq-menu-panel');
     const mobileBtn = document.getElementById('mobile-menu-btn');
     const mobilePanel = document.getElementById('mobile-menu-panel');
 
-    freqBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      freqPanel?.classList.toggle('hidden');
-    });
     mobileBtn?.addEventListener('click', () => {
       mobilePanel?.classList.toggle('hidden');
-    });
-    document.addEventListener('click', () => {
-      freqPanel?.classList.add('hidden');
     });
   </script>
   <script type="module" src="/assets/firebase-client.js"></script>
