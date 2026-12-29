@@ -23,7 +23,7 @@
 </div>
 
 <div class="mb-4 shrink-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-  <form action="/verifica.php" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
+  <form action="/verifica" method="post" class="flex flex-col md:flex-row md:items-end gap-4">
     <input type="hidden" name="ruota" value="<%= filterRuota %>">
     <div>
       <label for="verifica_min" class="block text-xs font-medium text-slate-600 mb-1.5">Minimo estratti</label>
@@ -55,7 +55,7 @@
 
   <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
     <% for (const r of selectableRuote) { %>
-      <a href="/verifica.php?ruota=<%= r.ruota %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900' %>">
+      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900' %>">
         <%= r.nome %>
       </a>
     <% } %>
@@ -97,24 +97,34 @@
       }
       savedSection.classList.remove('hidden');
       savedList.innerHTML = items.map((item) => {
-        const safeText = String(item.numbersText || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const url = `/verifica.php?ruota=${encodeURIComponent(item.ruotaCode)}&verifica=${encodeURIComponent(item.numbersText)}&verifica_min=${item.minMatch}&verifica_max=${item.maxMatch}`;
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeText = esc(item.numbersText || '');
+        const safeId = esc(item.id || '');
+        const url = `/verifica?ruota=${encodeURIComponent(item.ruotaCode)}&verifica=${encodeURIComponent(item.numbersText)}&verifica_min=${encodeURIComponent(item.minMatch)}&verifica_max=${encodeURIComponent(item.maxMatch)}`;
         return `
           <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
               <a href="${url}" class="font-mono font-semibold text-slate-900 hover:text-red-700">${safeText}</a>
               <span class="text-slate-400">·</span>
-              <span class="text-xs text-slate-500">${item.ruotaCode === 'ALL' ? 'Archivio completo' : item.ruotaCode} · ${item.minMatch}–${item.maxMatch} estratti · ${item.matchCount} risultati</span>
+              <span class="text-xs text-slate-500">${item.ruotaCode === 'ALL' ? 'Archivio completo' : esc(item.ruotaCode)} · ${esc(item.minMatch)}–${esc(item.maxMatch)} estratti · ${esc(item.matchCount)} risultati</span>
             </div>
-            <button data-del-id="${item.id}" type="button" class="text-xs font-medium text-red-700 hover:underline shrink-0 cursor-pointer">Elimina</button>
+            <button data-del-id="${safeId}" type="button" class="text-xs font-medium text-red-700 hover:underline shrink-0 cursor-pointer">Elimina</button>
           </div>
         `;
       }).join('');
 
       savedList.querySelectorAll('[data-del-id]').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          await LottoApp.deleteSavedCheck(btn.dataset.delId);
-          await renderSavedChecks();
+          btn.disabled = true;
+          try {
+            await LottoApp.deleteSavedCheck(btn.dataset.delId);
+            await renderSavedChecks();
+          } catch (err) {
+            saveMsg.classList.remove('hidden', 'text-emerald-700');
+            saveMsg.classList.add('text-red-700', 'break-words');
+            saveMsg.textContent = err?.message || 'Errore durante l\'eliminazione.';
+            btn.disabled = false;
+          }
         });
       });
     } catch (e) {

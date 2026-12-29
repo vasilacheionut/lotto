@@ -34,7 +34,11 @@
   LottoApp.onReady(async ({ user, isAdmin }) => {
     const meta = await LottoApp.getAppMeta();
     if (meta?.lastRebuildAt?.toDate) {
-      metaEl.textContent = `Ultimo aggiornamento: ${meta.lastRebuildAt.toDate().toLocaleString('it-IT')}`;
+      const text = `Ultimo aggiornamento: ${meta.lastRebuildAt.toDate().toLocaleString('it-IT')}`;
+      metaEl.textContent = text;
+      try {
+        localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${meta.lastRebuildAt.toDate().toLocaleString('it-IT')}`);
+      } catch {}
     }
 
     if (!user || !isAdmin) {
@@ -47,6 +51,7 @@
 
   btn.addEventListener('click', async () => {
     btn.disabled = true;
+    statusEl.className = 'text-sm text-slate-600';
     statusEl.textContent = 'Rigenerazione in corso...';
     logsEl.classList.add('hidden');
     try {
@@ -54,11 +59,17 @@
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Errore server.');
       await LottoApp.updateAppMeta(data.totalDraws, data.wheelsCount);
+      const formatted = new Date().toLocaleString('it-IT');
+      statusEl.className = 'text-sm text-emerald-700';
       statusEl.textContent = `Completato: ${data.wheelsCount} ruote e ${data.totalDraws.toLocaleString('it-IT')} estrazioni elaborate.`;
       logsEl.textContent = (data.logs || []).join('\n');
       logsEl.classList.remove('hidden');
-      metaEl.textContent = `Ultimo aggiornamento: ${new Date().toLocaleString('it-IT')}`;
+      metaEl.textContent = `Ultimo aggiornamento: ${formatted}`;
+      try {
+        localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${formatted}`);
+      } catch {}
     } catch (err) {
+      statusEl.className = 'text-sm text-red-700 break-words';
       statusEl.textContent = err.message || 'Errore durante la rigenerazione.';
     } finally {
       btn.disabled = false;

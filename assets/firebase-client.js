@@ -191,7 +191,7 @@ function appendActiveRuotaToNavLinks(code, force = false) {
   if (!code || !getRuotaByCode(code)) return;
   const selector = force
     ? 'header a[href], footer a[href]'
-    : 'header a[href], footer a[href], main a[href="/ruota.php"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
+    : 'header a[href], footer a[href], main a[href="/ruota"], main a[href="/verifica"], main a[href="/frequenze1"], main a[href="/ruota.php"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
   const links = document.querySelectorAll(selector);
   for (const a of links) {
     const rawHref = a.getAttribute('href');
@@ -222,6 +222,19 @@ function syncRuotaForPage(preferredCode, uid) {
     try {
       if (uid) sessionStorage.setItem(RUOTA_SYNC_UID_KEY, uid);
     } catch {}
+    return false;
+  }
+
+  // Always repair missing/stale cookie on non-wheel pages (e.g. /configura, /profilo, /users, /update)
+  if (!WHEEL_PATHS.has(url.pathname) && cleanCode) {
+    if (getCookie('lotto_ruota') !== cleanCode) {
+      setRuotaCookie(cleanCode);
+    }
+    try {
+      if (uid) sessionStorage.setItem(RUOTA_SYNC_UID_KEY, uid);
+    } catch {}
+    setWheelLabels(cleanCode);
+    appendActiveRuotaToNavLinks(cleanCode);
     return false;
   }
 
@@ -448,9 +461,9 @@ function updateNavbarUI() {
           </svg>
         </button>
         <div id="account-menu-panel" class="hidden absolute right-0 mt-2 w-52 rounded-lg border border-slate-200 bg-white shadow-lg py-1 z-50">
-          <a href="/configura.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Configura Ruota</a>
-          <a href="/profilo.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Mio profilo</a>
-          <a id="menu-update-link" href="/update.php" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Aggiorna</a>
+          <a href="/configura" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Configura Ruota</a>
+          <a href="/profilo" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Mio profilo</a>
+          <a id="menu-update-link" href="/update" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Aggiorna</a>
           <div class="my-1 border-t border-slate-100"></div>
           <button id="account-logout-btn" type="button" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 cursor-pointer">Esci</button>
         </div>
@@ -458,7 +471,7 @@ function updateNavbarUI() {
     `;
   } else {
     authSlot.innerHTML = `
-      <a href="/login.php" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
+      <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
     `;
   }
 }
@@ -564,7 +577,7 @@ const LottoApp = {
     clearUiCache();
     clearRuotaSyncGuards();
     await signOut(auth);
-    window.location.href = '/login.php';
+    window.location.href = '/login';
   },
   async updatePreferredRuota(ruotaId, ruotaCode) {
     if (!currentState.user) throw new Error('Devi accedere per salvare la ruota.');

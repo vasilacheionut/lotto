@@ -16,7 +16,7 @@
 
   <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 gap-1" role="tablist" aria-label="Tipo di frequenza">
     <% for (let i = 1; i <= 5; i++) { %>
-      <a href="/frequenze<%= i %>.php?ruota=<%= filterRuota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' %>">
+      <a href="/frequenze<%= i %>?ruota=<%= encodeURIComponent(filterRuota) %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' %>">
         <%= i %> <%= i === 1 ? 'numero' : 'num.' %>
       </a>
     <% } %>
@@ -25,14 +25,14 @@
 
 <div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1">
   <% for (const r of selectableRuote) { %>
-    <a href="/frequenze<%= k %>.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+    <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(r.ruota) %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
       <%= r.nome %>
     </a>
   <% } %>
 </div>
 
 <% if (pagination.maxPages > 1) { %>
-  <%- include('partials/pagination', { pagination, position: 'top' }) %>
+  <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) }) %>
 <% } %>
 
 <div class="rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col min-h-0">

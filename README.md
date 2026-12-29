@@ -1,139 +1,132 @@
 # Lotto 90 Italia
 
-Aplicație PHP pentru consultarea și analiza istoricului extragerilor Lotteria 90 Italia.
+Aplicație web **Node.js + Express + EJS + Tailwind CSS v4** cu autentificare și persistență prin **Firebase (Auth & Firestore)** pentru consultarea și analiza istoricului extragerilor Lotteria 90 Italia (1939–2022).
 
-Proiectul permite vizualizarea extragerilor, filtrarea rezultatelor pe ruote, calcularea frecvențelor pentru combinații de 1-5 numere, verificarea numerelor extrase și configurarea ruotei preferate pentru utilizatori autentificați.
-
-> Proiectul este informativ și nu oferă garanții sau predicții pentru jocurile de noroc.
+> Proiectul are scop strict informativ și statistic. Nu oferă garanții sau predicții pentru jocurile de noroc.
 
 ## Funcționalități
 
-- istoric complet al extragerilor pe ruote;
-- filtrare și paginare a rezultatelor;
-- statistici și frecvențe pentru combinații de 1, 2, 3, 4 și 5 numere;
-- verificarea câte numere apar în intervalul configurat;
-- ruote: Bari, Cagliari, Firenze, Genova, Milano, Napoli, Nazionale, Palermo, Roma, Torino și Venezia;
-- înregistrare, autentificare și profil utilizator;
-- panou de administrare pentru utilizatorii cu rol de administrator;
-- calcularea și regenerarea tabelelor derivate de frecvență.
+- **Arhivă completă (`Archivio completo`)**: 67.243 de extrageri istorice cu paginare în partea superioară a tabelului și evidențierea ruotei preferate.
+- **Sortare crescătoare și indicatori derivați**: pentru fiecare extragere, numerele `N1–N5` sunt sortate crescător înainte de calcularea coloanelor derivate (`vn`, `vc`, `d1–d5`, `dp`/`di`, `v1–v5`, `c1_1–c1_9`, `c2_0–c2_9`).
+- **Vizualizare pe ruotă (`Ruota`)**: cele 11 ruote reale — Bari (`BA`), Cagliari (`CA`), Firenze (`FI`), Genova (`GE`), Milano (`MI`), Napoli (`NA`), Nazionale (`RN`), Palermo (`PA`), Roma (`RM`), Torino (`TO`) și Venezia (`VE`).
+- **Analiza frecvențelor (`Frequenze 1–5`)**: combinații unice de 1, 2, 3, 4 și 5 numere ordonate după frecvență și ultima apariție, cu filtru per ruotă sau pentru `Archivio completo` (`ALL`).
+- **Verificator de combinații (`Verifica`)**: caută aparițiile numerelor introduse într-un interval configurabil (`min`–`max`), atât pe fiecare ruotă reală, cât și pe `Archivio completo`. Pentru ruotele individuale, utilizatorii autentificați își pot salva și șterge verificările în Firestore.
+- **Configurare ruotă preferată (`Configura Ruota`)**: selectarea uneia dintre cele 11 ruote reale (`BA`–`VE`), sincronizată între Firestore, cookie (`lotto_ruota`) și cache-ul local al interfeței pentru a evita salturile vizuale la încărcare.
+- **Cont utilizator & administrare**: autentificare Google sau Email/Password prin Firebase Auth, editare profil, schimbare parolă, gestionare utilizatori (`Users`) și regenerarea cache-ului tabelelor de frecvență (`Aggiorna`).
+- **Interfață fără scroll vertical extern pe desktop**: paginile cu tabele folosesc `viewportLock`, cu antet de tabel lipit sus (`sticky`) și scroll intern doar în interiorul tabelului.
 
 ## Tehnologii
 
-- PHP 7.3+;
-- MySQL sau MariaDB;
-- mysqli;
-- HTML5, CSS și Bootstrap 4;
-- Font Awesome.
-
-Nu este necesar Composer și proiectul nu folosește un framework PHP.
+- **Backend**: Node.js, Express 4, EJS
+- **Stiluri**: Tailwind CSS v4 CLI (`@tailwindcss/cli`, `tailwindcss`)
+- **Date istorice**: seturi JSON locale (`data/storico.json`, `data/ruote.json`, `data/numeri_lotto.json`) procesate în memorie cu cache leneș (`lazy cache`) pentru frecvențe
+- **Autentificare & DB**: Firebase Web SDK v11.4.0 (CDN ESM) — Firebase Authentication și Cloud Firestore
+- **Calitate cod**: `node --check` și ESLint (`@firebase/eslint-plugin-security-rules`) pentru `firestore.rules`
 
 ## Cerințe
 
-- PHP cu extensia `mysqli`;
-- MySQL sau MariaDB;
-- un server web Apache/Nginx;
-- acces local la proiect.
+- Node.js 18+ (sau Bun)
+- Un proiect Firebase cu Authentication și Cloud Firestore configurate (datele publice ale aplicației web se află în `firebase-applet-config.json`).
 
-## Configurare
-
-### 1. Clonare
+## Instalare și pornire
 
 ```bash
-git clone https://github.com/vasilacheionut/lotto.git
-cd lotto
+# 1. Instalează dependențele
+npm install
+
+# 2. Configurează portul (opțional, implicit 3000)
+cp .env.example .env
+
+# 3. Compilează CSS-ul Tailwind și verifică sintaxa
+npm run build
+
+# 4. Pornește serverul
+npm start
 ```
 
-### 2. Configurarea bazei de date Lotto
+Deschide apoi `http://localhost:3000`.
 
-Configurarea implicită din [`config.php`](config.php) folosește:
+### Scripturi disponibile
 
-```php
-SERVERNAME = localhost
-USERNAME   = root
-PASSWORD   = ''
-DBNAME     = lotto_90_Italia
+| Comandă | Descriere |
+| --- | --- |
+| `npm run dev` | Pornește serverul Express (`node server.js`). |
+| `npm start` | Pornește serverul în mod producție (`node server.js`). |
+| `npm run build:css` | Compilează `./assets/style.css` în `./assets/app.css` (minificat). |
+| `npm run build` | Rulează `build:css` și verifică sintaxa fișierelor JS principale. |
+| `npm run lint` | Verifică sintaxa JS și validează `firestore.rules` cu ESLint. |
+
+## Configurare mediu și Firebase
+
+### Variabile de mediu (`.env.example`)
+
+```env
+PORT=3000
 ```
 
-Modifică aceste valori dacă MySQL rulează cu alte credențiale.
+### Firebase (`firebase-applet-config.json`)
 
-Crează baza și importă dump-urile în ordinea acestora:
+Clientul web încarcă configurația publică de la `/firebase-applet-config.json` și se conectează explicit la baza Firestore specificată în `firestoreDatabaseId`.
 
-```bash
-mysql -u root -p < SQL_lotto_90_Italia/_db_00_schema.sql
+Colecțiile utilizate în Firestore (definite în `firebase-blueprint.json` și protejate de `firestore.rules`):
 
-cd SQL_lotto_90_Italia
-for file in \
-  _db_01_istoric.sql \
-  _db_02_iistoric_filtrat_5.sql \
-  _db_03_iistoric_filtrat_4.sql \
-  _db_04_iistoric_filtrat_3.sql \
-  _db_05_iistoric_filtrat_2.sql \
-  _db_06_iistoric_filtrat_1.sql \
-  _db_07_numere_lotto.sql \
-  _db_08_lista_ruote.sql \
-  _db_09_update.sql \
-  _db_10_ruota_selectata.sql \
-  _rt_01_ruota_aparitii_5.sql \
-  _rt_02_ruota_aparitii_4.sql \
-  _rt_03_ruota_aparitii_3.sql \
-  _rt_04_ruota_aparitii_2.sql \
-  _rt_05_ruota_aparitii_1.sql \
-  _rt_06_ruota_selectata_arhiva.sql \
-  distanta_valoare_cifre.sql
-do
-  mysql -u root -p lotto_90_Italia < "$file"
-done
-```
+- `users/{uid}` — profilul utilizatorului (`firstname`, `lastname`, `displayName`, `photoURL`, `selectedRuotaId` `1–11`, `selectedRuotaCode` `BA–VE`, `role`).
+- `users/{uid}/private/info` — date private (adresa de email).
+- `users/{uid}/saved_checks/{checkId}` — verificările salvate pentru ruotele individuale (`BA–VE`).
+- `admins/{uid}` — documente de rol pentru administratori.
+- `app_meta/status` — data ultimei regenerări a tabelelor de frecvență (`lastRebuildAt`, `totalDraws`, `wheelsCount`).
 
-Fișierul combinat `SQL_lotto_90_Italia/database.sql` începe cu o referință la `lotto90all` și nu este sincronizat cu numele bazei configurate în aplicație. Folosește fișierele individuale de mai sus sau adaptează numele bazei înainte de import.
+## Rute principale
 
-### 3. Configurarea utilizatorilor
+Toate paginile au rute curate; alias-urile `.php` din versiunea anterioară sunt păstrate în `server.js` pentru compatibilitate cu bookmark-urile vechi.
 
-[`model/usersapp.sql`](model/usersapp.sql) creează o bază separată numită `usersapp`. Pentru o instalare care păstrează toate tabelele într-o singură bază, importați structura și datele utilizatorilor în baza `lotto_90_Italia` și păstrați `USE lotto_90_Italia` în loc de `USE usersapp`.
-
-Administratorul implicit din dump are parola stocată ca hash SHA-256; se recomandă schimbarea parolei și a credențialelor înainte de utilizarea în producție.
-
-### 4. Pornire
-
-Din directorul proiectului:
-
-```bash
-php -S 127.0.0.1:8080
-```
-
-Apoi deschide `http://127.0.0.1:8080`.
-
-Poți utiliza și Apache/XAMPP/WAMP prin plasarea proiectului în directorul public al serverului web.
-
-## Utilizare
-
-- pagina principală afișează ultimele înregistrări din arhivă;
-- `Archivio` permite navigarea paginată în istoricul extragerilor;
-- `Ruota` afișează datele pentru ruota selectată;
-- secțiunea `Frequenze` oferă combinații de 1-5 numere;
-- `Verifica` verifică câte numere dintr-o combinație apar într-o extragere;
-- utilizatorii autentificați își pot selecta ruota preferată din `Configura Ruota`;
-- utilizatorii cu rol de administrator pot accesa managementul utilizatorilor și regenerarea datelor din `Aggiorna`.
+| Rută | Alias compatibilitate | Descriere |
+| --- | --- | --- |
+| `/` | `/index.php` | Ultimele 22 de extrageri + căutare rapidă `Verifica`. |
+| `/archivio` | `/archivio.php` | Arhiva completă paginată (67.243 extrageri). |
+| `/ruota` | `/ruota.php` | Extragerile pentru ruota selectată (`?ruota=BA..VE`). |
+| `/frequenze1` – `/frequenze5` | `/frequenze*.php` | Frecvențe pentru combinații de 1–5 numere (`?ruota=BA..VE\|ALL`). |
+| `/verifica` | `/verifica.php` | Verificarea numerelor (`GET`/`POST`, suportă `ALL`). |
+| `/configura` | `/configura.php` | Alegerea ruotei preferate (`BA–VE`). |
+| `/profilo` | `/profilo.php` | Profilul utilizatorului și schimbarea parolei. |
+| `/login` | `/login.php` | Autentificare Google / Email. |
+| `/register` | `/register.php`, `/registrati.php` | Creare cont nou. |
+| `/users` | `/users.php` | Administrare utilizatori (rol `admin`). |
+| `/users_update` | `/users_update.php` | Editare utilizator (rol `admin`). |
+| `/update` | `/update.php` | Regenerare cache frecvențe (rol `admin`). |
+| `POST /api/rebuild` | — | Endpoint cu limită de rată care reconstruiește cache-ul de frecvențe. |
 
 ## Structura proiectului
 
 ```text
 lotto/
-├── assets/                 CSS personalizat
-├── database/               clasa de conexiune MySQLi
-├── model/                  modelele și operațiile de bază de date
-├── profiles/               imagini de profil
-├── SQL_lotto_90_Italia/    dump-uri SQL și scripturi de generare
-├── config.php              configurarea aplicației
-├── header.php              layout și navigare
-├── index.php               pagina principală
-└── *.php                   paginile aplicației
+├── assets/
+│   ├── style.css              # Sursa Tailwind CSS v4 și reguli pentru scrollbar
+│   ├── app.css                # CSS compilat (generat prin npm run build:css)
+│   └── firebase-client.js     # Client Firebase Auth/Firestore + sincronizare ruotă
+├── data/
+│   ├── numeri_lotto.json      # Metadata pentru numerele 1–90 (cifre, distanță, valoare)
+│   ├── ruote.json             # Lista celor 11 ruote reale (BA–VE)
+│   └── storico.json           # Arhiva istorică (67.243 extrageri, 1939–2022)
+├── lib/
+│   └── store.js               # Încărcare JSON, enrichDraw, verificare și cache frecvențe
+├── profiles/                  # Imagini locale pentru profil
+├── public/                    # Resurse statice (favicon)
+├── views/
+│   ├── partials/              # Header, footer, tabel extrageri, paginare
+│   └── *.ejs                  # Template-urile paginilor
+├── .env.example               # Exemplu variabile de mediu
+├── eslint.config.mjs          # Configurare ESLint pentru regulile Firestore
+├── firebase-applet-config.json
+├── firebase-blueprint.json    # Schema colecțiilor Firestore
+├── firestore.rules            # Regulile de securitate Firestore
+├── package.json
+└── server.js                  # Server Express + rute SSR + /api/rebuild
 ```
 
-## Note de dezvoltare
+## Note tehnice
 
-- proiectul folosește șabloane PHP incluse direct, fără sistem de routing;
-- șabloanele Bootstrap și Font Awesome sunt încărcate din CDN;
-- conexiunile și interogările sunt centralizate în `database/database.php`;
-- utilizarea unor interogări dinamice cu date din utilizatori necesită verificări suplimentare și parametri prepared statements înainte de expunerea publică;
-- parolele sunt tratate cu SHA-256 în implementarea curentă; pentru medii noi se recomandă `password_hash()` și `password_verify()`.
+- Cookie-ul `lotto_ruota` folosește `SameSite=None; Secure` pe HTTPS pentru a funcționa corect și în iframe-uri.
+- Paginile non-tabel (`/configura`, `/profilo`, `/users`, `/update`) hidratează eticheta ruotei și radio button-ul preferat sincron din `localStorage` (`lotto_ui_cache`) și repară automat cookie-ul `lotto_ruota` după autentificare.
+- `Archivio completo` (`ALL`) este disponibil doar ca filtru de analiză locală în `Frequenze` și `Verifica`; ruota preferată salvată în cont rămâne una dintre cele 11 ruote reale (`BA–VE`), aliniat cu regulile Firestore.
+- Dataset-ul istoric este static (1939–2022). Pentru actualizări viitoare de date, înlocuiește `data/storico.json` și execută regenerarea cache-ului din pagina `/update`.

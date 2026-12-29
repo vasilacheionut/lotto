@@ -10,19 +10,19 @@
     </p>
   </div>
   <div class="flex items-center gap-2">
-    <a href="/frequenze1.php" class="h-9 px-3.5 inline-flex items-center rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Frequenze</a>
-    <a href="/configura.php" class="h-9 px-3.5 inline-flex items-center rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Cambia ruota</a>
+    <a href="/frequenze1?ruota=<%= encodeURIComponent(ruota) %>" class="h-9 px-3.5 inline-flex items-center rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Frequenze</a>
+    <a href="/configura" class="h-9 px-3.5 inline-flex items-center rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">Cambia ruota</a>
   </div>
 </div>
 
 <div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1">
   <% for (const r of allRuote) { %>
-    <a href="/ruota.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+    <a href="/ruota?ruota=<%= encodeURIComponent(r.ruota) %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
       <%= r.nome %>
     </a>
   <% } %>
 </div>
 
-<%- include('partials/pagination', { pagination, position: 'top' }) %>
+<%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(ruota) }) %>
 <%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: false, highlightNums: null }) %>
 <%- include('partials/footer') %>

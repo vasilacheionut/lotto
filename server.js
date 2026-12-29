@@ -278,8 +278,8 @@ app.get('/register', handleRegister);
 app.get('/register.php', handleRegister);
 app.get('/registrati.php', handleRegister);
 
-app.get('/logout', (req, res) => res.redirect('/login.php'));
-app.get('/logout.php', (req, res) => res.redirect('/login.php'));
+app.get('/logout', (req, res) => res.redirect('/login'));
+app.get('/logout.php', (req, res) => res.redirect('/login'));
 
 // ---------- Profilo (Firestore) ----------
 function handleProfilo(req, res) {

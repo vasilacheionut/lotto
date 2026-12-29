@@ -7,8 +7,10 @@
 
 <div id="users-denied" class="hidden rounded-lg border border-slate-200 bg-white p-6 text-center">
   <p class="text-sm text-slate-600 mb-4">Questa sezione è riservata agli amministratori.</p>
-  <a href="/login.php" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800">Accedi</a>
+  <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800">Accedi</a>
 </div>
+
+<p id="users-error" class="hidden mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 break-words"></p>
 
 <div id="users-table-wrap" class="hidden rounded-lg border border-slate-200 bg-white overflow-hidden">
   <div class="overflow-x-auto table-scroll">
@@ -36,13 +38,30 @@
   const denied = document.getElementById('users-denied');
   const wrap = document.getElementById('users-table-wrap');
   const tbody = document.getElementById('users-tbody');
+  const errorBox = document.getElementById('users-error');
 
   function esc(val) {
     return String(val ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.remove('hidden');
+  }
+
   async function loadUsers(currentUid) {
-    const items = await LottoApp.listUsersForAdmin();
+    errorBox.classList.add('hidden');
+    let items;
+    try {
+      items = await LottoApp.listUsersForAdmin();
+    } catch (err) {
+      showError(String(err?.message || '').includes('Missing or insufficient permissions')
+        ? 'Permesso negato da Firestore durante il caricamento degli utenti.'
+        : (err?.message || 'Errore durante il caricamento degli utenti.'));
+      tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Impossibile caricare gli utenti.</td></tr>';
+      return;
+    }
+
     if (!items.length) {
       tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Nessun utente trovato.</td></tr>';
       return;
@@ -57,16 +76,35 @@
         <td class="px-4 py-2.5 font-mono text-xs text-slate-700">${esc(u.selectedRuotaCode)}</td>
         <td class="px-4 py-2.5 text-xs font-medium ${u.role === 'admin' ? 'text-red-700' : 'text-slate-600'}">${u.role === 'admin' ? 'Admin' : 'Utente'}</td>
         <td class="px-4 py-2.5 text-right space-x-3">
-          <a href="/users_update.php?id=${encodeURIComponent(u.id)}" class="text-xs font-medium text-slate-700 hover:text-slate-900 hover:underline">Modifica</a>
+          <a href="/users_update?id=${encodeURIComponent(u.id)}" class="text-xs font-medium text-slate-700 hover:text-slate-900 hover:underline">Modifica</a>
           ${u.id !== currentUid ? `<button data-del-uid="${esc(u.id)}" type="button" class="text-xs font-medium text-red-700 hover:underline cursor-pointer">Elimina</button>` : ''}
         </td>
       </tr>
     `).join('');
 
     tbody.querySelectorAll('[data-del-uid]').forEach((btn) => {
+      let timer = null;
       btn.addEventListener('click', async () => {
-        await LottoApp.deleteUserAdmin(btn.dataset.delUid);
-        await loadUsers(currentUid);
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = '1';
+          btn.textContent = 'Conferma?';
+          timer = setTimeout(() => {
+            delete btn.dataset.armed;
+            btn.textContent = 'Elimina';
+          }, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        btn.disabled = true;
+        try {
+          await LottoApp.deleteUserAdmin(btn.dataset.delUid);
+          await loadUsers(currentUid);
+        } catch (err) {
+          showError(err?.message || 'Errore durante l\'eliminazione dell\'utente.');
+          btn.disabled = false;
+          delete btn.dataset.armed;
+          btn.textContent = 'Elimina';
+        }
       });
     });
   }
