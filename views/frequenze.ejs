@@ -1,29 +1,56 @@
 <%- include('partials/header') %>
 
-<div class="container">
-  <div class="table-responsive">
-    <table class="table table-hover table-bordered table-sm text-center">
-      <thead class="thead-dark">
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Frequenze <%= k %> — <%= nome %></h1>
+    <p class="mt-1 text-sm text-slate-500 tabular-nums">
+      Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %>
+      <span aria-hidden="true"> · </span>
+      <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche ordinate per frequenza
+    </p>
+  </div>
+
+  <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 gap-1" role="tablist" aria-label="Tipo di frequenza">
+    <% for (let i = 1; i <= 5; i++) { %>
+      <a href="/frequenze<%= i %>.php" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' %>">
+        <%= i %> <%= i === 1 ? 'numero' : 'num.' %>
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+  <% for (const r of allRuote) { %>
+    <a href="/frequenze<%= k %>.php?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+      <%= r.nome %>
+    </a>
+  <% } %>
+</div>
+
+<div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
+  <div class="overflow-x-auto table-scroll">
+    <table class="w-full text-sm text-center whitespace-nowrap border-collapse">
+      <thead class="bg-slate-900 text-slate-100">
         <tr>
-          <th scope="col">#</th>
-          <th scope="col">Ruota</th>
-          <th scope="col">Data</th>
+          <th class="px-4 py-2.5 font-semibold border-r border-slate-800">#</th>
+          <th class="px-4 py-2.5 font-semibold border-r border-slate-800">Ruota</th>
+          <th class="px-4 py-2.5 font-semibold border-r border-slate-800">Ultima data</th>
           <% for (let i = 1; i <= k; i++) { %>
-            <th scope="col">N<%= i %></th>
+            <th class="px-4 py-2.5 font-semibold">N<%= i %></th>
           <% } %>
-          <th scope="col">Frequenza</th>
+          <th class="px-4 py-2.5 font-semibold border-l border-slate-800">Frequenza</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="divide-y divide-slate-200 font-mono tabular-nums">
         <% for (const key of rows) { %>
-          <tr>
-            <td><%= key.id %></td>
-            <td><%= key.ruota %></td>
-            <td><%= key.data %></td>
+          <tr class="odd:bg-white even:bg-slate-50/60 hover:bg-slate-100/70">
+            <td class="px-4 py-2 text-slate-500 border-r border-slate-200"><%= key.id %></td>
+            <td class="px-4 py-2 font-semibold text-slate-900 border-r border-slate-200"><%= key.ruota %></td>
+            <td class="px-4 py-2 text-slate-600 border-r border-slate-200"><%= key.data %></td>
             <% for (let i = 1; i <= k; i++) { %>
-              <td><%= key['n' + i] %></td>
+              <td class="px-4 py-2 font-semibold text-slate-900"><%= key['n' + i] %></td>
             <% } %>
-            <td><%= key.frequenza %></td>
+            <td class="px-4 py-2 font-bold text-red-700 border-l border-slate-200"><%= key.frequenza %></td>
           </tr>
         <% } %>
       </tbody>

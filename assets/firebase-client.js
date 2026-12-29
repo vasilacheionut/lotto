@@ -1,0 +1,590 @@
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  signOut,
+  updateProfile,
+  sendEmailVerification,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  getDocs,
+  getDocFromServer,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  addDoc,
+  collection,
+  query,
+  where,
+  limit,
+  orderBy,
+  writeBatch,
+  serverTimestamp,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+const ADMIN_BOOTSTRAP_EMAIL = 'writecenter.info@gmail.com';
+const RUOTE_LIST = [
+  { id: 1, ruota: 'BA', nome: 'Bari' },
+  { id: 2, ruota: 'CA', nome: 'Cagliari' },
+  { id: 3, ruota: 'FI', nome: 'Firenze' },
+  { id: 4, ruota: 'GE', nome: 'Genova' },
+  { id: 5, ruota: 'MI', nome: 'Milano' },
+  { id: 6, ruota: 'NA', nome: 'Napoli' },
+  { id: 7, ruota: 'RN', nome: 'Nazionale' },
+  { id: 8, ruota: 'PA', nome: 'Palermo' },
+  { id: 9, ruota: 'RM', nome: 'Roma' },
+  { id: 10, ruota: 'TO', nome: 'Torino' },
+  { id: 11, ruota: 'VE', nome: 'Venezia' },
+];
+
+const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+};
+
+let db = null;
+let auth = null;
+const googleProvider = new GoogleAuthProvider();
+let initPromise = null;
+
+function handleFirestoreError(error, operationType, path) {
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth?.currentUser?.uid ?? null,
+      email: auth?.currentUser?.email ?? null,
+      emailVerified: auth?.currentUser?.emailVerified ?? null,
+      isAnonymous: auth?.currentUser?.isAnonymous ?? null,
+      tenantId: auth?.currentUser?.tenantId ?? null,
+      providerInfo:
+        auth?.currentUser?.providerData?.map((p) => ({
+          providerId: p.providerId,
+          email: p.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+
+function ensureReady() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      const cfg = await fetch('/firebase-applet-config.json').then((r) => r.json());
+      const app = getApps().length ? getApp() : initializeApp(cfg);
+      // CRITICAL: Always pass cfg.firestoreDatabaseId explicitly
+      db = getFirestore(app, cfg.firestoreDatabaseId);
+      auth = getAuth(app);
+      testConnection();
+      attachAuthListener();
+    })().catch((err) => {
+      console.error('Firebase init failed:', err);
+      currentState = { authReady: true, user: null, profile: null, isAdmin: false };
+      notifyListeners();
+    });
+  }
+  return initPromise;
+}
+
+function setRuotaCookie(code) {
+  if (!code) return;
+  document.cookie = `lotto_ruota=${encodeURIComponent(code)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+}
+
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function splitDisplayName(displayName, email) {
+  const raw = String(displayName || '').trim();
+  if (raw) {
+    const parts = raw.split(/\s+/);
+    const firstname = parts[0].slice(0, 80);
+    const lastname = parts.slice(1).join(' ').slice(0, 80);
+    return { firstname, lastname, displayName: `${firstname}${lastname ? ' ' + lastname : ''}`.slice(0, 160) };
+  }
+  const fallback = String(email || 'Utente').split('@')[0].slice(0, 80) || 'Utente';
+  return { firstname: fallback, lastname: '', displayName: fallback };
+}
+
+function isVerifiedAdminToken(user) {
+  return Boolean(
+    user &&
+      user.email &&
+      user.email.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL &&
+      user.emailVerified === true
+  );
+}
+
+let currentState = {
+  authReady: false,
+  user: null,
+  profile: null,
+  isAdmin: false,
+};
+
+const listeners = new Set();
+
+function notifyListeners() {
+  for (const fn of listeners) {
+    try {
+      fn({ ...currentState });
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  updateNavbarUI();
+}
+
+async function ensureUserDocuments(fbUser, overrides = {}) {
+  const uid = fbUser.uid;
+  const userRef = doc(db, 'users', uid);
+  const privateRef = doc(db, 'users', uid, 'private', 'info');
+
+  let snap;
+  try {
+    snap = await getDoc(userRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `users/${uid}`);
+  }
+
+  if (snap.exists()) {
+    return snap.data();
+  }
+
+  const parsed = splitDisplayName(
+    overrides.displayName || fbUser.displayName,
+    fbUser.email
+  );
+  const firstname = String(overrides.firstname || parsed.firstname).trim().slice(0, 80) || 'Utente';
+  const lastname = String(overrides.lastname ?? parsed.lastname).trim().slice(0, 80);
+  const displayName = `${firstname}${lastname ? ' ' + lastname : ''}`.slice(0, 160);
+  const email = String(fbUser.email || '').trim().slice(0, 254);
+  const photoURL = String(fbUser.photoURL || '/profiles/no-image-available.png').slice(0, 512);
+
+  const batch = writeBatch(db);
+  batch.set(userRef, {
+    uid,
+    firstname,
+    lastname,
+    displayName,
+    photoURL,
+    selectedRuotaId: 1,
+    selectedRuotaCode: 'BA',
+    role: 'user',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  batch.set(privateRef, {
+    uid,
+    email,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
+  }
+
+  try {
+    const fresh = await getDoc(userRef);
+    return fresh.exists() ? fresh.data() : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `users/${uid}`);
+  }
+}
+
+async function checkIsAdmin(fbUser, profile) {
+  if (!fbUser) return false;
+  if (isVerifiedAdminToken(fbUser)) return true;
+  if (profile && profile.role === 'admin') return true;
+  try {
+    const adminSnap = await getDoc(doc(db, 'admins', fbUser.uid));
+    return adminSnap.exists();
+  } catch {
+    return false;
+  }
+}
+
+function updateNavbarUI() {
+  const { authReady, user, profile, isAdmin } = currentState;
+  const authSlot = document.getElementById('nav-auth-slot');
+  const usersNav = document.getElementById('nav-users-link');
+  const activeWheelEl = document.getElementById('nav-ruota-name');
+  const adminUpdateLink = document.getElementById('menu-update-link');
+  const adminUpdateDivider = document.getElementById('menu-update-divider');
+
+  if (usersNav) {
+    usersNav.classList.toggle('hidden', !isAdmin);
+  }
+  if (adminUpdateLink) {
+    adminUpdateLink.classList.toggle('hidden', !isAdmin);
+  }
+  if (adminUpdateDivider) {
+    adminUpdateDivider.classList.toggle('hidden', !isAdmin);
+  }
+  if (activeWheelEl && profile?.selectedRuotaCode) {
+    const found = RUOTE_LIST.find((r) => r.ruota === profile.selectedRuotaCode);
+    if (found) activeWheelEl.textContent = found.nome;
+  }
+
+  if (!authSlot) return;
+  if (!authReady) return;
+
+  if (user) {
+    const name = profile?.displayName || user.displayName || user.email || 'Profilo';
+    const safeName = name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    authSlot.innerHTML = `
+      <div class="relative" id="account-menu-wrap">
+        <button id="account-menu-btn" type="button" class="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-900 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer">
+          <span class="truncate max-w-[140px]">${safeName}</span>
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </button>
+        <div id="account-menu-panel" class="hidden absolute right-0 mt-2 w-52 rounded-lg border border-slate-200 bg-white shadow-lg py-1 z-50">
+          <a href="/configura.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Configura Ruota</a>
+          <a href="/profilo.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Mio profilo</a>
+          <a id="menu-update-link" href="/update.php" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900">Aggiorna</a>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="account-logout-btn" type="button" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 cursor-pointer">Esci</button>
+        </div>
+      </div>
+    `;
+
+    const menuBtn = document.getElementById('account-menu-btn');
+    const menuPanel = document.getElementById('account-menu-panel');
+    const logoutBtn = document.getElementById('account-logout-btn');
+    menuBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menuPanel?.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => {
+      menuPanel?.classList.add('hidden');
+    });
+    logoutBtn?.addEventListener('click', async () => {
+      await LottoApp.logout();
+    });
+  } else {
+    authSlot.innerHTML = `
+      <a href="/login.php" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 whitespace-nowrap shrink-0">Accedi</a>
+    `;
+  }
+}
+
+function attachAuthListener() {
+  onAuthStateChanged(auth, async (fbUser) => {
+    if (!fbUser) {
+      currentState = { authReady: true, user: null, profile: null, isAdmin: false };
+      notifyListeners();
+      return;
+    }
+
+    try {
+      const profile = await ensureUserDocuments(fbUser);
+      const isAdmin = await checkIsAdmin(fbUser, profile);
+      currentState = { authReady: true, user: fbUser, profile, isAdmin };
+
+      if (profile?.selectedRuotaCode) {
+        const cookieVal = getCookie('lotto_ruota');
+        if (cookieVal !== profile.selectedRuotaCode) {
+          setRuotaCookie(profile.selectedRuotaCode);
+        }
+      }
+    } catch (err) {
+      console.error('Auth initialization error:', err);
+      currentState = { authReady: true, user: fbUser, profile: null, isAdmin: isVerifiedAdminToken(fbUser) };
+    }
+    notifyListeners();
+  });
+}
+
+const LottoApp = {
+  ruote: RUOTE_LIST,
+  onReady(fn) {
+    listeners.add(fn);
+    if (currentState.authReady) {
+      fn({ ...currentState });
+    }
+    return () => listeners.delete(fn);
+  },
+  getState() {
+    return { ...currentState };
+  },
+  formatAuthError(err) {
+    const code = err?.code || '';
+    if (code === 'auth/operation-not-allowed') {
+      return 'Provider Email/Password non ancora attivato nella console Firebase. Usa "Continua con Google" oppure attivalo in Firebase Console > Authentication > Sign-in method.';
+    }
+    if (code === 'auth/email-already-in-use') return 'Questa email è già registrata.';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      return 'Email o password non corretti.';
+    }
+    if (code === 'auth/weak-password') return 'La password deve avere almeno 6 caratteri.';
+    if (code === 'auth/invalid-email') return 'Indirizzo email non valido.';
+    if (code === 'auth/popup-closed-by-user') return 'Finestra di accesso chiusa prima del completamento.';
+    return err?.message || 'Errore di autenticazione.';
+  },
+  async signInWithGoogle() {
+    await ensureReady();
+    const cred = await signInWithPopup(auth, googleProvider);
+    const profile = await ensureUserDocuments(cred.user);
+    if (profile?.selectedRuotaCode) setRuotaCookie(profile.selectedRuotaCode);
+    return cred.user;
+  },
+  async registerWithEmail(firstname, lastname, email, password) {
+    await ensureReady();
+    const cleanFirst = String(firstname || '').trim().slice(0, 80);
+    const cleanLast = String(lastname || '').trim().slice(0, 80);
+    const cleanEmail = String(email || '').trim();
+    if (!cleanFirst || !cleanLast || !cleanEmail || !password) {
+      throw new Error('Compila tutti i campi richiesti.');
+    }
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    const displayName = `${cleanFirst} ${cleanLast}`.slice(0, 160);
+    await updateProfile(cred.user, { displayName });
+    await ensureUserDocuments(cred.user, { firstname: cleanFirst, lastname: cleanLast, displayName });
+    sendEmailVerification(cred.user).catch(() => {});
+    setRuotaCookie('BA');
+    return cred.user;
+  },
+  async loginWithEmail(email, password) {
+    await ensureReady();
+    const cred = await signInWithEmailAndPassword(auth, String(email || '').trim(), password);
+    const profile = await ensureUserDocuments(cred.user);
+    if (profile?.selectedRuotaCode) setRuotaCookie(profile.selectedRuotaCode);
+    return cred.user;
+  },
+  async logout() {
+    await ensureReady();
+    await signOut(auth);
+    window.location.href = '/login.php';
+  },
+  async updatePreferredRuota(ruotaId, ruotaCode) {
+    if (!currentState.user) throw new Error('Devi accedere per salvare la ruota.');
+    const uid = currentState.user.uid;
+    const ref = doc(db, 'users', uid);
+    try {
+      await updateDoc(ref, {
+        selectedRuotaId: Number(ruotaId),
+        selectedRuotaCode: String(ruotaCode),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+    }
+    setRuotaCookie(ruotaCode);
+    currentState.profile = {
+      ...currentState.profile,
+      selectedRuotaId: Number(ruotaId),
+      selectedRuotaCode: String(ruotaCode),
+    };
+    notifyListeners();
+  },
+  async updateProfileInfo(firstname, lastname) {
+    if (!currentState.user) throw new Error('Non autenticato.');
+    const uid = currentState.user.uid;
+    const fn = String(firstname || '').trim().slice(0, 80);
+    const ln = String(lastname || '').trim().slice(0, 80);
+    if (!fn) throw new Error('Il nome è obbligatorio.');
+    const displayName = `${fn}${ln ? ' ' + ln : ''}`.slice(0, 160);
+    try {
+      await updateDoc(doc(db, 'users', uid), {
+        firstname: fn,
+        lastname: ln,
+        displayName,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+    }
+    currentState.profile = { ...currentState.profile, firstname: fn, lastname: ln, displayName };
+    notifyListeners();
+  },
+  async updateAvatar(photoURL) {
+    if (!currentState.user) throw new Error('Non autenticato.');
+    const uid = currentState.user.uid;
+    const safeUrl = String(photoURL || '/profiles/no-image-available.png').slice(0, 512);
+    try {
+      await updateDoc(doc(db, 'users', uid), {
+        photoURL: safeUrl,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+    }
+    currentState.profile = { ...currentState.profile, photoURL: safeUrl };
+    notifyListeners();
+  },
+  async changePassword(oldPassword, newPassword) {
+    const user = currentState.user;
+    if (!user || !user.email) throw new Error('Non autenticato.');
+    const isPasswordProvider = user.providerData?.some((p) => p.providerId === 'password');
+    if (!isPasswordProvider) {
+      throw new Error('Questo account utilizza Google Sign-In. Gestisci la password dal tuo account Google.');
+    }
+    const cred = EmailAuthProvider.credential(user.email, oldPassword);
+    await reauthenticateWithCredential(user, cred);
+    await updatePassword(user, newPassword);
+  },
+  async saveCheck(ruotaCode, numbersText, numbers, minMatch, maxMatch, matchCount) {
+    if (!currentState.user) throw new Error('Accedi per salvare la verifica.');
+    const uid = currentState.user.uid;
+    const boundedNums = numbers.slice(0, 10).map((n) => parseInt(n, 10)).filter((n) => n >= 1 && n <= 90);
+    if (boundedNums.length === 0) throw new Error('Inserisci almeno un numero tra 1 e 90.');
+    const path = `users/${uid}/saved_checks`;
+    try {
+      await addDoc(collection(db, path), {
+        userId: uid,
+        ruotaCode: String(ruotaCode),
+        numbersText: String(numbersText).slice(0, 64),
+        numbers: boundedNums,
+        minMatch: Math.max(0, Math.min(5, Number(minMatch))),
+        maxMatch: Math.max(0, Math.min(5, Number(maxMatch))),
+        matchCount: Math.max(0, Number(matchCount) || 0),
+        createdAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
+  },
+  async listSavedChecks() {
+    if (!currentState.user) return [];
+    const uid = currentState.user.uid;
+    const path = `users/${uid}/saved_checks`;
+    try {
+      const q = query(
+        collection(db, path),
+        where('userId', '==', uid),
+        orderBy('createdAt', 'desc'),
+        limit(25)
+      );
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch (error) {
+      // Fallback without orderBy if composite index is not created yet
+      try {
+        const q2 = query(collection(db, path), where('userId', '==', uid), limit(25));
+        const snap = await getDocs(q2);
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (innerErr) {
+        handleFirestoreError(innerErr, OperationType.LIST, path);
+      }
+    }
+  },
+  async deleteSavedCheck(checkId) {
+    if (!currentState.user) return;
+    const uid = currentState.user.uid;
+    const path = `users/${uid}/saved_checks/${checkId}`;
+    try {
+      await deleteDoc(doc(db, 'users', uid, 'saved_checks', checkId));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  },
+  async listUsersForAdmin() {
+    if (!currentState.isAdmin) throw new Error('Accesso riservato agli amministratori.');
+    let snap;
+    try {
+      snap = await getDocs(query(collection(db, 'users'), limit(100)));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, 'users');
+    }
+    const items = [];
+    for (const d of snap.docs) {
+      const data = d.data();
+      let email = '—';
+      try {
+        const priv = await getDoc(doc(db, 'users', d.id, 'private', 'info'));
+        if (priv.exists()) email = priv.data().email || '—';
+      } catch {
+        email = '—';
+      }
+      items.push({ id: d.id, ...data, email });
+    }
+    return items;
+  },
+  async updateUserAdmin(uid, updates) {
+    if (!currentState.isAdmin) throw new Error('Accesso riservato agli amministratori.');
+    const payload = { updatedAt: serverTimestamp() };
+    if (updates.firstname !== undefined) payload.firstname = String(updates.firstname).trim().slice(0, 80);
+    if (updates.lastname !== undefined) payload.lastname = String(updates.lastname).trim().slice(0, 80);
+    if (updates.displayName !== undefined) payload.displayName = String(updates.displayName).trim().slice(0, 160);
+    if (updates.selectedRuotaId !== undefined) payload.selectedRuotaId = Number(updates.selectedRuotaId);
+    if (updates.selectedRuotaCode !== undefined) payload.selectedRuotaCode = String(updates.selectedRuotaCode);
+    if (updates.role !== undefined) payload.role = updates.role === 'admin' ? 'admin' : 'user';
+    try {
+      await updateDoc(doc(db, 'users', uid), payload);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+    }
+  },
+  async deleteUserAdmin(uid) {
+    if (!currentState.isAdmin) throw new Error('Accesso riservato agli amministratori.');
+    try {
+      await deleteDoc(doc(db, 'users', uid, 'private', 'info')).catch(() => {});
+      await deleteDoc(doc(db, 'users', uid));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `users/${uid}`);
+    }
+  },
+  async getAppMeta() {
+    await ensureReady();
+    if (!db) return null;
+    try {
+      const snap = await getDoc(doc(db, 'app_meta', 'status'));
+      return snap.exists() ? snap.data() : null;
+    } catch {
+      return null;
+    }
+  },
+  async updateAppMeta(totalDraws, wheelsCount) {
+    await ensureReady();
+    if (!currentState.user || !currentState.isAdmin) {
+      throw new Error('Accesso riservato agli amministratori.');
+    }
+    try {
+      await setDoc(doc(db, 'app_meta', 'status'), {
+        lastRebuildAt: serverTimestamp(),
+        lastRebuildBy: currentState.user.uid,
+        totalDraws: Number(totalDraws),
+        wheelsCount: Number(wheelsCount),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'app_meta/status');
+    }
+  },
+};
+
+ensureReady();
+window.LottoApp = LottoApp;
+export default LottoApp;

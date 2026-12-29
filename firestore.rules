@@ -1,0 +1,204 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'writecenter.info@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidRuotaCode(code) {
+      return code is string && code in ['BA', 'CA', 'FI', 'GE', 'MI', 'NA', 'RN', 'PA', 'RM', 'TO', 'VE'];
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data, expectedUid) {
+      return data.keys().hasAll([
+          'uid', 'firstname', 'lastname', 'displayName', 'photoURL',
+          'selectedRuotaId', 'selectedRuotaCode', 'role', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'firstname', 'lastname', 'displayName', 'photoURL',
+          'selectedRuotaId', 'selectedRuotaCode', 'role', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == expectedUid
+        && data.firstname is string && data.firstname.size() >= 1 && data.firstname.size() <= 80
+        && data.lastname is string && data.lastname.size() <= 80
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 512
+        && data.selectedRuotaId is int && data.selectedRuotaId >= 1 && data.selectedRuotaId <= 11
+        && isValidRuotaCode(data.selectedRuotaCode)
+        && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == expectedUid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppMeta(data) {
+      return data.keys().hasAll(['lastRebuildAt', 'lastRebuildBy', 'totalDraws', 'wheelsCount'])
+        && data.keys().hasOnly(['lastRebuildAt', 'lastRebuildBy', 'totalDraws', 'wheelsCount'])
+        && data.lastRebuildAt is timestamp
+        && isValidId(data.lastRebuildBy)
+        && data.lastRebuildBy == request.auth.uid
+        && data.totalDraws is int && data.totalDraws >= 0 && data.totalDraws <= 1000000
+        && data.wheelsCount is int && data.wheelsCount >= 1 && data.wheelsCount <= 20;
+    }
+
+    function isValidSavedCheck(data, expectedUserId) {
+      return data.keys().hasAll(['userId', 'ruotaCode', 'numbersText', 'numbers', 'minMatch', 'maxMatch', 'matchCount', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'ruotaCode', 'numbersText', 'numbers', 'minMatch', 'maxMatch', 'matchCount', 'createdAt'])
+        && isValidId(data.userId)
+        && data.userId == expectedUserId
+        && isValidRuotaCode(data.ruotaCode)
+        && data.numbersText is string && data.numbersText.size() >= 1 && data.numbersText.size() <= 64
+        && data.numbers is list && data.numbers.size() >= 1 && data.numbers.size() <= 10 && data.numbers[0] is int
+        && data.minMatch is int && data.minMatch >= 0 && data.minMatch <= 5
+        && data.maxMatch is int && data.maxMatch >= 0 && data.maxMatch <= 5 && data.maxMatch >= data.minMatch
+        && data.matchCount is int && data.matchCount >= 0 && data.matchCount <= 100000
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().role == 'user'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(userId)/private/info);
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['selectedRuotaId', 'selectedRuotaCode', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['firstname', 'lastname', 'displayName', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['photoURL', 'updatedAt'])
+            )
+          )
+          || (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['firstname', 'lastname', 'displayName', 'selectedRuotaId', 'selectedRuotaCode', 'role', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'info' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && request.auth.uid == userId
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(docId) && docId == 'info' && (isOwner(userId) || isAdmin());
+      }
+
+      match /saved_checks/{checkId} {
+        allow get: if isValidId(userId) && isValidId(checkId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(checkId)
+          && request.auth.uid == userId
+          && isValidSavedCheck(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(checkId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list, create, update, delete: if false;
+    }
+
+    match /app_meta/{metaId} {
+      allow get: if isValidId(metaId) && metaId == 'status';
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(metaId)
+        && metaId == 'status'
+        && isValidAppMeta(incoming())
+        && incoming().lastRebuildAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(metaId)
+        && metaId == 'status'
+        && isValidAppMeta(incoming())
+        && incoming().lastRebuildAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastRebuildAt', 'lastRebuildBy', 'totalDraws', 'wheelsCount']);
+      allow delete: if false;
+    }
+  }
+}

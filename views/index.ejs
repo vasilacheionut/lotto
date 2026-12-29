@@ -1,98 +1,47 @@
 <%- include('partials/header') %>
 
-<div class="table-responsive text-uppercase">
-  <table class="table table-hover table-bordered text-nowrap table-sm text-center">
-    <thead class="thead-dark">
-      <tr>
-        <th scope="col">Ruota</th>
-        <th scope="col">Data</th>
-        <th scope="col">N1</th>
-        <th scope="col">N2</th>
-        <th scope="col">N3</th>
-        <th scope="col">N4</th>
-        <th scope="col">N5</th>
-        <th scope="col">vn</th>
-        <th scope="col">vc</th>
-        <th scope="col">d1</th>
-        <th scope="col">d2</th>
-        <th scope="col">d3</th>
-        <th scope="col">d4</th>
-        <th scope="col">d5</th>
-        <th scope="col">dp</th>
-        <th scope="col">di</th>
-        <th scope="col">v1</th>
-        <th scope="col">v2</th>
-        <th scope="col">v3</th>
-        <th scope="col">v4</th>
-        <th scope="col">v5</th>
-        <th scope="col">c1_1</th>
-        <th scope="col">c1_2</th>
-        <th scope="col">c1_3</th>
-        <th scope="col">c1_4</th>
-        <th scope="col">c1_5</th>
-        <th scope="col">c1_6</th>
-        <th scope="col">c1_7</th>
-        <th scope="col">c1_8</th>
-        <th scope="col">c1_9</th>
-        <th scope="col">c2_0</th>
-        <th scope="col">c2_1</th>
-        <th scope="col">c2_2</th>
-        <th scope="col">c2_3</th>
-        <th scope="col">c2_4</th>
-        <th scope="col">c2_5</th>
-        <th scope="col">c2_6</th>
-        <th scope="col">c2_7</th>
-        <th scope="col">c2_8</th>
-        <th scope="col">c2_9</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% for (const key of rows) { %>
-        <tr class="<%= key.ruota === ruota ? 'table-danger' : '' %>">
-          <td><%= key.ruota %></td>
-          <td><%= key.data %></td>
-          <td><%= key.n1 %></td>
-          <td><%= key.n2 %></td>
-          <td><%= key.n3 %></td>
-          <td><%= key.n4 %></td>
-          <td><%= key.n5 %></td>
-          <td><%= key.vn %></td>
-          <td><%= key.vc %></td>
-          <td><%= key.d1 %></td>
-          <td><%= key.d2 %></td>
-          <td><%= key.d3 %></td>
-          <td><%= key.d4 %></td>
-          <td><%= key.d5 %></td>
-          <td><%= key.dp %></td>
-          <td><%= key.di %></td>
-          <td><%= key.v1 %></td>
-          <td><%= key.v2 %></td>
-          <td><%= key.v3 %></td>
-          <td><%= key.v4 %></td>
-          <td><%= key.v5 %></td>
-          <td><%= key.c1_1 %></td>
-          <td><%= key.c1_2 %></td>
-          <td><%= key.c1_3 %></td>
-          <td><%= key.c1_4 %></td>
-          <td><%= key.c1_5 %></td>
-          <td><%= key.c1_6 %></td>
-          <td><%= key.c1_7 %></td>
-          <td><%= key.c1_8 %></td>
-          <td><%= key.c1_9 %></td>
-          <td><%= key.c2_0 %></td>
-          <td><%= key.c2_1 %></td>
-          <td><%= key.c2_2 %></td>
-          <td><%= key.c2_3 %></td>
-          <td><%= key.c2_4 %></td>
-          <td><%= key.c2_5 %></td>
-          <td><%= key.c2_6 %></td>
-          <td><%= key.c2_7 %></td>
-          <td><%= key.c2_8 %></td>
-          <td><%= key.c2_9 %></td>
-        </tr>
-      <% } %>
-    </tbody>
-  </table>
+<div class="mb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ultime estrazioni</h1>
+    <p class="mt-1 text-sm text-slate-500 tabular-nums">
+      Ruota selezionata: <span class="font-semibold text-red-700"><%= nome %> (<%= ruota %>)</span>
+      <span aria-hidden="true"> · </span>
+      <%= totalDraws.toLocaleString('it-IT') %> estrazioni storiche
+      <span aria-hidden="true"> · </span>
+      1939–2022
+    </p>
+  </div>
+
+  <!-- Quick Verifica strip matching original header form functionality -->
+  <form action="/verifica.php" method="post" class="flex flex-wrap items-center gap-2">
+    <div class="inline-flex items-center rounded-md border border-slate-300 bg-white h-10 px-2 gap-1">
+      <label for="verifica_min" class="sr-only">Minimo</label>
+      <input type="number" id="verifica_min" name="verifica_min" value="<%= verifica_min %>" min="0" max="5" class="w-10 text-center text-sm font-mono tabular-nums focus:outline-none">
+      <span class="text-slate-400">/</span>
+      <label for="verifica_max" class="sr-only">Massimo</label>
+      <input type="number" id="verifica_max" name="verifica_max" value="<%= verifica_max %>" min="0" max="5" class="w-10 text-center text-sm font-mono tabular-nums focus:outline-none">
+    </div>
+    <input type="text" id="verifica" name="verifica" placeholder="Es. 1, 2, 3, 4, 5 (<%= nome %>)" value="<%= verifica %>" class="h-10 w-56 sm:w-64 rounded-md border border-slate-300 bg-white px-3 text-sm font-mono placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:border-red-700">
+    <button type="submit" class="h-10 px-4 rounded-md bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+      Verifica
+    </button>
+  </form>
+</div>
+
+<!-- Quick wheel switch strip -->
+<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+  <% for (const r of allRuote) { %>
+    <a href="/?ruota=<%= r.ruota %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === ruota ? 'border-red-700 bg-red-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+      <%= r.nome %>
+    </a>
+  <% } %>
+</div>
+
+<%- include('partials/draw_table', { rows, showId: false, showFound: false, highlightRuota: true, highlightNums: null }) %>
+
+<div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+  <p>Legenda colonne: <span class="font-mono text-slate-700">vn</span> somma numeri · <span class="font-mono text-slate-700">vc</span> somma cifre · <span class="font-mono text-slate-700">d1–d5</span> distanza · <span class="font-mono text-slate-700">dp/di</span> pari/dispari · <span class="font-mono text-slate-700">v1–v5</span> valore cifre</p>
+  <a href="/archivio.php" class="font-medium text-red-700 hover:underline">Apri archivio completo →</a>
 </div>
 
 <%- include('partials/footer') %>

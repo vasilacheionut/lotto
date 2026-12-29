@@ -1,12 +1,96 @@
 <%- include('partials/header') %>
 
-<div class="container">
-  <div class="row">
-    <div>
-      <h1>Qui edita users!</h1>
-      <h4>Da portare da projecto users</h4>
-    </div>
+<div class="max-w-lg mx-auto">
+  <div class="mb-6">
+    <a href="/users.php" class="text-xs font-medium text-slate-500 hover:text-slate-900">← Torna a Users</a>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Modifica utente</h1>
   </div>
+
+  <div id="edit-denied" class="hidden rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+    Accesso riservato agli amministratori.
+  </div>
+
+  <form id="edit-user-form" class="hidden rounded-lg border border-slate-200 bg-white p-6 space-y-4">
+    <div>
+      <label for="u-first" class="block text-xs font-medium text-slate-700 mb-1.5">Cognome</label>
+      <input type="text" id="u-first" maxlength="80" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+    </div>
+    <div>
+      <label for="u-last" class="block text-xs font-medium text-slate-700 mb-1.5">Nome</label>
+      <input type="text" id="u-last" maxlength="80" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+    </div>
+    <div>
+      <label for="u-ruota" class="block text-xs font-medium text-slate-700 mb-1.5">Ruota preferita</label>
+      <select id="u-ruota" class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:border-red-700">
+        <% for (const r of allRuote) { %>
+          <option value="<%= r.id %>" data-code="<%= r.ruota %>"><%= r.nome %> (<%= r.ruota %>)</option>
+        <% } %>
+      </select>
+    </div>
+    <div>
+      <label for="u-role" class="block text-xs font-medium text-slate-700 mb-1.5">Ruolo</label>
+      <select id="u-role" class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:border-red-700">
+        <option value="user">Utente</option>
+        <option value="admin">Amministratore</option>
+      </select>
+    </div>
+    <p id="u-msg" class="text-xs font-medium"></p>
+    <div class="pt-2 flex justify-end gap-2">
+      <a href="/users.php" class="h-10 px-4 inline-flex items-center rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">Annulla</a>
+      <button type="submit" class="h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 cursor-pointer">Salva</button>
+    </div>
+  </form>
 </div>
+
+<script type="module">
+  import LottoApp from '/assets/firebase-client.js';
+
+  const targetUid = <%- JSON.stringify(targetUid || '') %>;
+  const denied = document.getElementById('edit-denied');
+  const form = document.getElementById('edit-user-form');
+  const msg = document.getElementById('u-msg');
+
+  LottoApp.onReady(async ({ user, isAdmin }) => {
+    if (!user || !isAdmin || !targetUid) {
+      denied.classList.remove('hidden');
+      return;
+    }
+    const items = await LottoApp.listUsersForAdmin();
+    const target = items.find((u) => u.id === targetUid);
+    if (!target) {
+      denied.textContent = 'Utente non trovato.';
+      denied.classList.remove('hidden');
+      return;
+    }
+    form.classList.remove('hidden');
+    document.getElementById('u-first').value = target.firstname || '';
+    document.getElementById('u-last').value = target.lastname || '';
+    document.getElementById('u-ruota').value = String(target.selectedRuotaId || 1);
+    document.getElementById('u-role').value = target.role === 'admin' ? 'admin' : 'user';
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fn = document.getElementById('u-first').value.trim();
+    const ln = document.getElementById('u-last').value.trim();
+    const ruotaSel = document.getElementById('u-ruota');
+    const selectedOpt = ruotaSel.options[ruotaSel.selectedIndex];
+    try {
+      await LottoApp.updateUserAdmin(targetUid, {
+        firstname: fn,
+        lastname: ln,
+        displayName: `${fn}${ln ? ' ' + ln : ''}`,
+        selectedRuotaId: Number(ruotaSel.value),
+        selectedRuotaCode: selectedOpt.dataset.code,
+        role: document.getElementById('u-role').value,
+      });
+      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.textContent = 'Utente aggiornato.';
+    } catch (err) {
+      msg.className = 'text-xs font-medium text-red-700';
+      msg.textContent = err.message;
+    }
+  });
+</script>
 
 <%- include('partials/footer') %>

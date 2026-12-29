@@ -1,6 +1,6 @@
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
-const session = require('express-session');
 const store = require('./lib/store');
 
 const app = express();
@@ -13,64 +13,79 @@ app.set('trust proxy', 1);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'lotto-90-italia-session-secret',
-    resave: false,
-    saveUninitialized: false,
-    proxy: true,
-    cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      maxAge: 1000 * 60 * 60 * 24,
-    },
-  })
-);
-
-// Support cross-site session cookies when served over HTTPS inside preview iframe
-app.use((req, res, next) => {
-  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
-    req.session.cookie.secure = true;
-    req.session.cookie.sameSite = 'none';
-  }
-  next();
-});
 
 // Avoid 404 noise for favicon requests
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-// Static assets preserved from original repo
+// Serve public Firebase web config for the browser SDK
+app.get('/firebase-applet-config.json', (req, res) => {
+  const cfgPath = path.join(__dirname, 'firebase-applet-config.json');
+  if (!fs.existsSync(cfgPath)) {
+    return res.status(404).json({ error: 'Firebase configuration missing' });
+  }
+  res.setHeader('Content-Type', 'application/json');
+  res.sendFile(cfgPath);
+});
+
+// Static assets
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.use('/profiles', express.static(path.join(__dirname, 'profiles')));
 
-// Shared template locals mirroring header.php behavior
-app.use((req, res, next) => {
-  const sessionUser = req.session.userId ? store.findUserById(req.session.userId) : null;
-  const selection = store.getSelectionForUser(sessionUser ? sessionUser.id : 1);
-  const selectedRuota = store.getRuotaById(selection ? selection.ruote_id : 1);
+function parseCookies(cookieHeader) {
+  const map = {};
+  if (!cookieHeader) return map;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    try {
+      map[key] = decodeURIComponent(val);
+    } catch {
+      map[key] = val;
+    }
+  }
+  return map;
+}
 
-  res.locals.user = sessionUser;
-  res.locals.selection = selection;
+const allRuote = store.getAllRuote();
+const validRuotaCodes = new Set(allRuote.map((r) => r.ruota));
+
+// Shared template locals
+app.use((req, res, next) => {
+  const cookies = parseCookies(req.headers.cookie);
+  const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
+  const cookieCode = typeof cookies.lotto_ruota === 'string' ? cookies.lotto_ruota.toUpperCase() : null;
+
+  let activeCode = 'BA';
+  if (queryCode && validRuotaCodes.has(queryCode)) {
+    activeCode = queryCode;
+    res.setHeader('Set-Cookie', `lotto_ruota=${encodeURIComponent(activeCode)}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`);
+  } else if (cookieCode && validRuotaCodes.has(cookieCode)) {
+    activeCode = cookieCode;
+  }
+
+  const selectedRuota = allRuote.find((r) => r.ruota === activeCode) || allRuote[0];
+
+  res.locals.allRuote = allRuote;
+  res.locals.totalDraws = store.getArchivioCount();
   res.locals.ruota = selectedRuota.ruota;
   res.locals.nome = selectedRuota.nome;
+  res.locals.ruotaId = selectedRuota.id;
+  res.locals.activePath = req.path;
   res.locals.verifica = '';
   res.locals.verifica_min = 3;
   res.locals.verifica_max = 5;
   next();
 });
 
-function computePagination(query, totalCount, maxOnPage = 1000) {
-  const exactMaxPages = totalCount / maxOnPage;
-  const maxPages = Math.max(1, Math.ceil(exactMaxPages));
-  let page = query.page !== undefined ? parseFloat(query.page) : maxPages;
-  if (Number.isNaN(page)) page = maxPages;
+function computePagination(query, totalCount, maxOnPage = 1000, defaultLast = true) {
+  const maxPages = Math.max(1, Math.ceil(totalCount / maxOnPage));
+  let page = query.page !== undefined ? parseInt(query.page, 10) : defaultLast ? maxPages : 1;
+  if (Number.isNaN(page)) page = defaultLast ? maxPages : 1;
 
-  if (query.page !== undefined && query.previous !== undefined) {
-    page = Math.trunc(page) - 1;
-  }
-  if (query.page !== undefined && query.next !== undefined) {
-    page = Math.trunc(page) + 1;
-  }
+  if (query.previous !== undefined) page -= 1;
+  if (query.next !== undefined) page += 1;
   if (query.first !== undefined) page = 1;
   if (query.last !== undefined) page = maxPages;
 
@@ -78,29 +93,30 @@ function computePagination(query, totalCount, maxOnPage = 1000) {
   if (page > maxPages) page = maxPages;
 
   const pagesNr = 4;
-  let start = Math.trunc(page);
+  let start = page;
   let stop = start + pagesNr;
   if (stop >= maxPages) {
     stop = maxPages;
     start = Math.max(1, stop - pagesNr);
   }
-  if (Math.trunc(page) <= 1) {
+  if (page <= 1) {
     start = 1;
     stop = Math.min(maxPages, start + pagesNr);
   }
 
   return {
-    page: Math.trunc(page),
+    page,
     maxPages,
     start,
     stop,
-    selectedEnd: Math.min(totalCount, Math.trunc(page) * maxOnPage),
+    totalCount,
+    selectedEnd: Math.min(totalCount, page * maxOnPage),
   };
 }
 
 // ---------- Home ----------
 function handleHome(req, res) {
-  const rows = store.getArchivioLatest(11);
+  const rows = store.getArchivioLatest(22);
   res.render('index', { title: 'Home', rows });
 }
 app.get('/', handleHome);
@@ -108,9 +124,9 @@ app.get('/index.php', handleHome);
 
 // ---------- Archivio ----------
 function handleArchivio(req, res) {
-  const maxOnPage = 1000;
+  const maxOnPage = 100;
   const totalCount = store.getArchivioCount();
-  const pagination = computePagination(req.query, totalCount, maxOnPage);
+  const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getArchivioPage(maxOnPage, pagination.selectedEnd);
   res.render('archivio', { title: 'Archivio', rows, pagination });
 }
@@ -119,11 +135,11 @@ app.get('/archivio.php', handleArchivio);
 
 // ---------- Ruota ----------
 function handleRuota(req, res) {
-  const maxOnPage = 1000;
+  const maxOnPage = 100;
   const totalCount = store.getRuotaCount(res.locals.ruota);
-  const pagination = computePagination(req.query, totalCount, maxOnPage);
+  const pagination = computePagination(req.query, totalCount, maxOnPage, true);
   const rows = store.getRuotaPage(res.locals.ruota, maxOnPage, pagination.selectedEnd);
-  res.render('ruota', { title: 'Ruota', rows, pagination });
+  res.render('ruota', { title: `Ruota ${res.locals.nome}`, rows, pagination });
 }
 app.get('/ruota', handleRuota);
 app.get('/ruota.php', handleRuota);
@@ -132,38 +148,17 @@ app.get('/ruota.php', handleRuota);
 for (let k = 1; k <= 5; k++) {
   const handler = (req, res) => {
     const allRows = store.buildFrequenze(res.locals.ruota, k);
-    const maxOnPage = 1000;
-    const totalCount = allRows.length;
-    const maxPages = Math.max(1, Math.ceil(totalCount / maxOnPage));
-    let page = req.query.page !== undefined ? parseInt(req.query.page, 10) : 1;
-    if (Number.isNaN(page) || page < 1) page = 1;
-    if (req.query.previous !== undefined) page = Math.max(1, page - 1);
-    if (req.query.next !== undefined) page = Math.min(maxPages, page + 1);
-    if (req.query.first !== undefined) page = 1;
-    if (req.query.last !== undefined) page = maxPages;
-    if (page > maxPages) page = maxPages;
-
-    const pagesNr = 4;
-    let start = page;
-    let stop = start + pagesNr;
-    if (stop >= maxPages) {
-      stop = maxPages;
-      start = Math.max(1, stop - pagesNr);
-    }
-    if (page <= 1) {
-      start = 1;
-      stop = Math.min(maxPages, start + pagesNr);
-    }
-
-    const offset = (page - 1) * maxOnPage;
+    const maxOnPage = 100;
+    const pagination = computePagination(req.query, allRows.length, maxOnPage, false);
+    const offset = (pagination.page - 1) * maxOnPage;
     const rows = allRows.slice(offset, offset + maxOnPage);
 
     res.render('frequenze', {
       title: `Frequenze ${k}`,
       k,
       rows,
-      totalCount,
-      pagination: { page, maxPages, start, stop },
+      totalCount: allRows.length,
+      pagination,
     });
   };
   app.get(`/frequenze${k}`, handler);
@@ -173,193 +168,91 @@ for (let k = 1; k <= 5; k++) {
 // ---------- Verifica ----------
 function handleVerifica(req, res) {
   const input = req.method === 'POST' ? req.body : req.query;
-  const verifica = String(input.verifica || '');
-  const verifica_min = input.verifica_min !== undefined ? Number(input.verifica_min) : 3;
-  const verifica_max = input.verifica_max !== undefined ? Number(input.verifica_max) : 5;
+  const verifica = String(input.verifica || '').trim();
+  const verifica_min = input.verifica_min !== undefined ? Math.max(0, Math.min(5, Number(input.verifica_min))) : 3;
+  const verifica_max = input.verifica_max !== undefined ? Math.max(0, Math.min(5, Number(input.verifica_max))) : 5;
 
-  const { rows } = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
+  const { rows, numbers } = store.verificaRuota(res.locals.ruota, verifica, verifica_min, verifica_max);
   res.render('verifica', {
     title: 'Verifica',
     rows,
+    numbers,
     verifica,
     verifica_min,
     verifica_max,
+    totalMatches: rows.length,
   });
 }
 app.all('/verifica', handleVerifica);
 app.all('/verifica.php', handleVerifica);
 
-// ---------- Configura Ruota ----------
-function handleConfiguraGet(req, res) {
-  if (!res.locals.user) {
-    return res.redirect('/login.php');
-  }
-  const ruote = store.getAllRuote();
-  res.render('configura', { title: 'Configura', ruote });
+// ---------- Configura Ruota (persisted in Firestore) ----------
+function handleConfigura(req, res) {
+  res.render('configura', { title: 'Configura Ruota' });
 }
-function handleConfiguraPost(req, res) {
-  if (!res.locals.user) {
-    return res.redirect('/login.php');
-  }
-  const ruoteId = req.body.ruota_id;
-  if (ruoteId) {
-    store.setSelectionForUser(res.locals.user.id, ruoteId);
-  }
-  res.redirect('/configura.php');
-}
-app.get('/configura', handleConfiguraGet);
-app.get('/configura.php', handleConfiguraGet);
-app.post('/configura', handleConfiguraPost);
-app.post('/configura.php', handleConfiguraPost);
+app.get('/configura', handleConfigura);
+app.get('/configura.php', handleConfigura);
 
-// ---------- Auth: Login / Register / Logout ----------
-function handleLoginGet(req, res) {
-  if (res.locals.user) return res.redirect('/index.php');
-  res.render('login', { title: 'Login', username: '', loginError: '' });
+// ---------- Auth views (Firebase Auth) ----------
+function handleLogin(req, res) {
+  res.render('login', { title: 'Accedi' });
 }
-function handleLoginPost(req, res) {
-  const username = String(req.body.username || '').trim();
-  const password = String(req.body.password || '');
-  const authUser = store.authenticateUser(username, password);
-  if (authUser) {
-    req.session.userId = authUser.id;
-    return res.redirect('/index.php');
-  }
-  res.render('login', {
-    title: 'Login',
-    username,
-    loginError: 'Incorrect username or password.',
-  });
-}
-app.get('/login', handleLoginGet);
-app.get('/login.php', handleLoginGet);
-app.post('/login', handleLoginPost);
-app.post('/login.php', handleLoginPost);
+app.get('/login', handleLogin);
+app.get('/login.php', handleLogin);
 
-function handleRegisterGet(req, res) {
-  if (res.locals.user) return res.redirect('/index.php');
-  res.render('register', {
-    title: 'register',
-    firstname: '',
-    lastname: '',
-    email: '',
-    validFirstname: '',
-    validLastname: '',
-    validEmail: '',
-    validPassword: '',
-    registerError: '',
-  });
+function handleRegister(req, res) {
+  res.render('register', { title: 'Registrazione' });
 }
-function handleRegisterPost(req, res) {
-  const firstname = String(req.body.firstname || '').trim();
-  const lastname = String(req.body.lastname || '').trim();
-  const email = String(req.body.email || '').trim();
-  const password = String(req.body.password || '');
+app.get('/register', handleRegister);
+app.get('/register.php', handleRegister);
+app.get('/registrati.php', handleRegister);
 
-  const ok = store.registerUser(firstname, lastname, email, password);
-  if (ok) {
-    return res.redirect('/login.php');
-  }
-  res.render('register', {
-    title: 'register',
-    firstname,
-    lastname,
-    email,
-    validFirstname: firstname ? 'is-valid' : 'is-invalid',
-    validLastname: lastname ? 'is-valid' : 'is-invalid',
-    validEmail: email ? 'is-valid' : 'is-invalid',
-    validPassword: password ? 'is-valid' : 'is-invalid',
-    registerError: 'User exists...',
-  });
-}
-app.get('/register', handleRegisterGet);
-app.get('/register.php', handleRegisterGet);
-app.get('/registrati.php', handleRegisterGet);
-app.post('/register', handleRegisterPost);
-app.post('/register.php', handleRegisterPost);
-app.post('/registrati.php', handleRegisterPost);
+app.get('/logout', (req, res) => res.redirect('/login.php'));
+app.get('/logout.php', (req, res) => res.redirect('/login.php'));
 
-function handleLogout(req, res) {
-  req.session.destroy(() => {
-    res.redirect('/login.php');
-  });
+// ---------- Profilo (Firestore) ----------
+function handleProfilo(req, res) {
+  res.render('profilo', { title: 'Mio Profilo' });
 }
-app.get('/logout', handleLogout);
-app.get('/logout.php', handleLogout);
+app.get('/profilo', handleProfilo);
+app.get('/profilo.php', handleProfilo);
 
-// ---------- Profilo ----------
-function handleProfiloGet(req, res) {
-  if (!res.locals.user) return res.redirect('/login.php');
-  res.render('profilo', { title: 'profilo', message: '' });
-}
-function handleProfiloPost(req, res) {
-  if (!res.locals.user) return res.redirect('/login.php');
-  let message = '';
-  if (req.body.update_image !== undefined) {
-    store.updateUserImage(res.locals.user.id, req.body.file);
-    message = 'Immagine aggiornata.';
-  } else if (req.body.save_user !== undefined) {
-    const ok = store.updateUserPassword(res.locals.user.id, req.body.oldPassword, req.body.newPassword);
-    message = ok ? 'Password aggiornata.' : 'Vecchia password non corretta.';
-  }
-  res.locals.user = store.findUserById(res.locals.user.id);
-  res.render('profilo', { title: 'profilo', message });
-}
-app.get('/profilo', handleProfiloGet);
-app.get('/profilo.php', handleProfiloGet);
-app.post('/profilo', handleProfiloPost);
-app.post('/profilo.php', handleProfiloPost);
-
-// ---------- Users Admin ----------
+// ---------- Admin: Users (Firestore) ----------
 function handleUsers(req, res) {
-  if (!res.locals.user || res.locals.user.role !== 2) {
-    return res.redirect('/login.php');
-  }
-  const rows = req.query.id
-    ? [store.findUserById(req.query.id)].filter(Boolean)
-    : store.findAllUsers();
-  res.render('users', { title: 'Users', rows });
+  res.render('users', { title: 'Users' });
 }
 app.get('/users', handleUsers);
 app.get('/users.php', handleUsers);
 
 function handleUsersUpdate(req, res) {
-  if (!res.locals.user || res.locals.user.role !== 2) {
-    return res.redirect('/index.php');
-  }
-  res.render('users_update', { title: 'Update User' });
+  const targetUid = typeof req.query.id === 'string' ? req.query.id : '';
+  res.render('users_update', { title: 'Modifica Utente', targetUid });
 }
 app.get('/users_update', handleUsersUpdate);
 app.get('/users_update.php', handleUsersUpdate);
 
-function handleUsersDelete(req, res) {
-  if (!res.locals.user || res.locals.user.role !== 2) {
-    return res.redirect('/index.php');
-  }
-  const id = req.query.id;
-  if (id && Number(id) !== res.locals.user.id) {
-    store.deleteUser(id);
-  }
-  res.redirect('/users.php');
+// ---------- Admin: Update / Rebuild derived frequency tables ----------
+function handleUpdate(req, res) {
+  res.render('update', { title: 'Aggiorna' });
 }
-app.get('/users_delete', handleUsersDelete);
-app.get('/users_delete.php', handleUsersDelete);
+app.get('/update', handleUpdate);
+app.get('/update.php', handleUpdate);
 
-// ---------- Update (Rebuild derived frequency tables) ----------
-function handleUpdateGet(req, res) {
-  res.render('update', { title: 'Update', logs: null });
-}
-function handleUpdatePost(req, res) {
-  if (!res.locals.user || res.locals.user.role !== 2) {
-    return res.redirect('/index.php');
+let lastRebuildMs = 0;
+app.post('/api/rebuild', (req, res) => {
+  const now = Date.now();
+  if (now - lastRebuildMs < 3000) {
+    return res.status(429).json({ error: 'Attendi qualche secondo prima di rigenerare di nuovo.' });
   }
+  lastRebuildMs = now;
   const logs = store.rebuildAllTables();
-  res.render('update', { title: 'Update', logs });
-}
-app.get('/update', handleUpdateGet);
-app.get('/update.php', handleUpdateGet);
-app.post('/update', handleUpdatePost);
-app.post('/update.php', handleUpdatePost);
+  res.json({
+    ok: true,
+    totalDraws: store.getArchivioCount(),
+    wheelsCount: allRuote.length,
+    logs,
+  });
+});
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -370,7 +263,7 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(PORT, HOST, () => {
   console.log(`Server ready at http://localhost:${PORT} (bound to http://${HOST}:${PORT})`);
-  console.log(`Loaded ${store.getArchivioCount()} historical draws across ${store.getAllRuote().length} ruote.`);
+  console.log(`Loaded ${store.getArchivioCount()} historical draws across ${allRuote.length} ruote.`);
 });
 
 server.on('error', (err) => {

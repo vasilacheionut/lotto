@@ -1,0 +1,109 @@
+<div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
+  <div class="overflow-x-auto table-scroll">
+    <table class="w-full text-xs text-center whitespace-nowrap border-collapse">
+      <thead class="bg-slate-900 text-slate-100 sticky top-0">
+        <tr>
+          <% if (showId) { %><th class="px-2.5 py-2.5 font-semibold border-r border-slate-800">#</th><% } %>
+          <th class="px-2.5 py-2.5 font-semibold border-r border-slate-800">Ruota</th>
+          <th class="px-3 py-2.5 font-semibold border-r border-slate-800">Data</th>
+          <th class="px-2.5 py-2.5 font-semibold">N1</th>
+          <th class="px-2.5 py-2.5 font-semibold">N2</th>
+          <th class="px-2.5 py-2.5 font-semibold">N3</th>
+          <th class="px-2.5 py-2.5 font-semibold">N4</th>
+          <th class="px-2.5 py-2.5 font-semibold border-r border-slate-800">N5</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">vn</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300 border-r border-slate-800">vc</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">d1</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">d2</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">d3</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">d4</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">d5</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">dp</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300 border-r border-slate-800">di</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">v1</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">v2</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">v3</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300">v4</th>
+          <th class="px-2 py-2.5 font-medium text-slate-300 border-r border-slate-800">v5</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_1</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_2</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_3</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_4</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_5</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_6</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_7</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c1_8</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400 border-r border-slate-800">c1_9</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_0</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_1</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_2</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_3</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_4</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_5</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_6</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_7</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_8</th>
+          <th class="px-1.5 py-2.5 font-medium text-slate-400">c2_9</th>
+          <% if (showFound) { %><th class="px-2.5 py-2.5 font-semibold border-l border-slate-800 text-amber-300">Found</th><% } %>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 font-mono tabular-nums">
+        <% if (rows.length === 0) { %>
+          <tr>
+            <td colspan="42" class="px-6 py-10 text-center font-sans text-sm text-slate-500">
+              Nessun risultato trovato per i criteri selezionati.
+            </td>
+          </tr>
+        <% } %>
+        <% for (const key of rows) { const isSelected = highlightRuota && key.ruota === ruota; %>
+          <tr class="<%= isSelected ? 'bg-red-50/80 hover:bg-red-100/70' : 'odd:bg-white even:bg-slate-50/60 hover:bg-slate-100/70' %>">
+            <% if (showId) { %><td class="px-2.5 py-2 text-slate-500 border-r border-slate-200"><%= key.id %></td><% } %>
+            <td class="px-2.5 py-2 font-semibold <%= isSelected ? 'text-red-800' : 'text-slate-900' %> border-r border-slate-200"><%= key.ruota %></td>
+            <td class="px-3 py-2 text-slate-600 border-r border-slate-200"><%= key.data %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n1)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n1 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n2)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n2 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n3)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n3 %></td>
+            <td class="px-2.5 py-2 font-semibold <%= (highlightNums && highlightNums.includes(key.n4)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n4 %></td>
+            <td class="px-2.5 py-2 font-semibold border-r border-slate-200 <%= (highlightNums && highlightNums.includes(key.n5)) ? 'bg-amber-100 text-amber-900' : 'text-slate-900' %>"><%= key.n5 %></td>
+            <td class="px-2 py-2 text-slate-700"><%= key.vn %></td>
+            <td class="px-2 py-2 text-slate-700 border-r border-slate-200"><%= key.vc %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.d1 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.d2 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.d3 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.d4 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.d5 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.dp %></td>
+            <td class="px-2 py-2 text-slate-600 border-r border-slate-200"><%= key.di %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.v1 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.v2 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.v3 %></td>
+            <td class="px-2 py-2 text-slate-600"><%= key.v4 %></td>
+            <td class="px-2 py-2 text-slate-600 border-r border-slate-200"><%= key.v5 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_1 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_1 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_2 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_2 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_3 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_3 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_4 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_4 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_5 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_5 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_6 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_6 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_7 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_7 %></td>
+            <td class="px-1.5 py-2 <%= key.c1_8 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_8 %></td>
+            <td class="px-1.5 py-2 border-r border-slate-200 <%= key.c1_9 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c1_9 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_0 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_0 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_1 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_1 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_2 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_2 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_3 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_3 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_4 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_4 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_5 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_5 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_6 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_6 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_7 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_7 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_8 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_8 %></td>
+            <td class="px-1.5 py-2 <%= key.c2_9 ? 'text-slate-900 font-medium' : 'text-slate-300' %>"><%= key.c2_9 %></td>
+            <% if (showFound) { %>
+              <td class="px-2.5 py-2 font-bold text-red-700 border-l border-slate-200"><%= key.Found %></td>
+            <% } %>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

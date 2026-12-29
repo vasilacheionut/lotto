@@ -1,57 +1,163 @@
 <%- include('partials/header') %>
 
-<% if (message) { %>
-  <div class="alert alert-info" role="alert"><%= message %></div>
-<% } %>
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Mio profilo</h1>
+    <p class="mt-1 text-sm text-slate-500">Gestisci i dati del tuo account, la foto profilo e la password.</p>
+  </div>
 
-<div class="row down-space">
-  <div class="col-md-2">
-    <div class="profilo-img">
-      <img class="w100" src="/<%= user.image %>" alt="<%= user.displayname %>" />
-      <form action="/profilo.php" method="post">
-        <div class="btn btn-sm btn-block btn-primary">
-          Cambia Foto
-          <input type="file" name="file" />
+  <div id="profilo-auth-wall" class="hidden rounded-lg border border-slate-200 bg-white p-6 text-center">
+    <p class="text-sm text-slate-600 mb-4">Accedi per visualizzare e modificare il tuo profilo.</p>
+    <a href="/login.php" class="inline-flex items-center justify-center h-10 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800">Accedi</a>
+  </div>
+
+  <div id="profilo-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Avatar column -->
+    <div class="rounded-lg border border-slate-200 bg-white p-6">
+      <div class="flex flex-col items-center text-center">
+        <div class="w-24 h-24 rounded-full overflow-hidden border border-slate-200 bg-slate-100">
+          <img id="profilo-avatar" src="/profiles/no-image-available.png" alt="Avatar profilo" referrerpolicy="no-referrer" class="w-full h-full object-cover">
         </div>
-        <button type="submit" name="update_image" value="1" class="btn form-control btn-info text-center">
-          <i class="fas fa-save"> Salva Imagine</i>
+        <h2 id="profilo-displayname" class="mt-3 text-base font-semibold text-slate-900">—</h2>
+        <p id="profilo-email" class="text-xs text-slate-500 break-all">—</p>
+        <p id="profilo-role" class="mt-1 text-xs text-slate-500">—</p>
+      </div>
+
+      <form id="avatar-form" class="mt-5 pt-5 border-t border-slate-100 space-y-3">
+        <label for="avatar-select" class="block text-xs font-medium text-slate-700">Foto profilo</label>
+        <select id="avatar-select" class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:border-red-700">
+          <option value="/profiles/no-image-available.png">Predefinita</option>
+          <option value="/profiles/vasilacheionut.jpeg">Ritratto locale</option>
+        </select>
+        <button type="submit" class="w-full h-9 px-4 rounded-md bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer">
+          Salva immagine
         </button>
+        <p id="avatar-msg" class="text-xs font-medium"></p>
       </form>
     </div>
-  </div>
-  <div class="col-md-5">
-    <div class="profilo-head">
-      <h5><%= user.displayname %></h5>
-      <h6>Email: <a href="mailto:<%= user.email %>"><%= user.email %></a></h6>
-      <p>Hash Password : <span><%= user.password %></span></p>
-    </div>
-  </div>
-  <div class="col-md-5">
-    <div class="table">
-      <form action="/profilo.php" method="post">
-        <table class="table table-hover table-bordered text-center">
-          <thead class="thead-dark">
-            <tr>
-              <th scope="col">Vechia Password</th>
-              <th scope="col">Nuova Password</th>
-              <th scope="col">#</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><input type="password" class="form-control text-center" id="oldPassword" name="oldPassword" placeholder="Vechia Password" value=""></td>
-              <td><input type="password" class="form-control text-center" id="newPassword" name="newPassword" placeholder="Nuova Password" value=""></td>
-              <td>
-                <button type="submit" name="save_user" value="1" class="btn input-block-level form-control btn-info text-center">
-                  <i class="fas fa-save"></i>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </form>
+
+    <!-- Details + Password -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="rounded-lg border border-slate-200 bg-white p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-4">Informazioni personali</h2>
+        <form id="info-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="p-firstname" class="block text-xs font-medium text-slate-700 mb-1.5">Cognome</label>
+            <input type="text" id="p-firstname" maxlength="80" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+          </div>
+          <div>
+            <label for="p-lastname" class="block text-xs font-medium text-slate-700 mb-1.5">Nome</label>
+            <input type="text" id="p-lastname" maxlength="80" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-1">
+            <p id="info-msg" class="text-xs font-medium"></p>
+            <button type="submit" class="h-9 px-5 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800 cursor-pointer">
+              Salva dati
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="rounded-lg border border-slate-200 bg-white p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-4">Cambia password</h2>
+        <form id="pw-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="oldPassword" class="block text-xs font-medium text-slate-700 mb-1.5">Vecchia password</label>
+            <input type="password" id="oldPassword" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+          </div>
+          <div>
+            <label for="newPassword" class="block text-xs font-medium text-slate-700 mb-1.5">Nuova password</label>
+            <input type="password" id="newPassword" minlength="6" required class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:border-red-700">
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-1">
+            <p id="pw-msg" class="text-xs font-medium"></p>
+            <button type="submit" class="h-9 px-5 rounded-md bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 cursor-pointer">
+              Aggiorna password
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>
+
+<script type="module">
+  import LottoApp from '/assets/firebase-client.js';
+
+  const authWall = document.getElementById('profilo-auth-wall');
+  const content = document.getElementById('profilo-content');
+  const avatarImg = document.getElementById('profilo-avatar');
+  const displayNameEl = document.getElementById('profilo-displayname');
+  const emailEl = document.getElementById('profilo-email');
+  const roleEl = document.getElementById('profilo-role');
+  const fnInput = document.getElementById('p-firstname');
+  const lnInput = document.getElementById('p-lastname');
+  const avatarSelect = document.getElementById('avatar-select');
+
+  LottoApp.onReady(({ user, profile, isAdmin }) => {
+    if (!user) {
+      content.classList.add('hidden');
+      authWall.classList.remove('hidden');
+      return;
+    }
+    authWall.classList.add('hidden');
+    content.classList.remove('hidden');
+
+    const img = profile?.photoURL || user.photoURL || '/profiles/no-image-available.png';
+    avatarImg.src = img;
+    displayNameEl.textContent = profile?.displayName || user.displayName || 'Utente';
+    emailEl.textContent = user.email || '—';
+    roleEl.textContent = `Ruolo: ${isAdmin ? 'Amministratore' : 'Utente'} · Ruota: ${profile?.selectedRuotaCode || 'BA'}`;
+    fnInput.value = profile?.firstname || '';
+    lnInput.value = profile?.lastname || '';
+    if (['/profiles/no-image-available.png', '/profiles/vasilacheionut.jpeg'].includes(img)) {
+      avatarSelect.value = img;
+    }
+  });
+
+  document.getElementById('avatar-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('avatar-msg');
+    try {
+      await LottoApp.updateAvatar(avatarSelect.value);
+      avatarImg.src = avatarSelect.value;
+      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.textContent = 'Immagine aggiornata.';
+    } catch (err) {
+      msg.className = 'text-xs font-medium text-red-700';
+      msg.textContent = err.message;
+    }
+  });
+
+  document.getElementById('info-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('info-msg');
+    try {
+      await LottoApp.updateProfileInfo(fnInput.value, lnInput.value);
+      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.textContent = 'Profilo salvato.';
+    } catch (err) {
+      msg.className = 'text-xs font-medium text-red-700';
+      msg.textContent = err.message;
+    }
+  });
+
+  document.getElementById('pw-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('pw-msg');
+    try {
+      await LottoApp.changePassword(
+        document.getElementById('oldPassword').value,
+        document.getElementById('newPassword').value
+      );
+      msg.className = 'text-xs font-medium text-emerald-700';
+      msg.textContent = 'Password aggiornata con successo.';
+      e.target.reset();
+    } catch (err) {
+      msg.className = 'text-xs font-medium text-red-700';
+      msg.textContent = LottoApp.formatAuthError(err);
+    }
+  });
+</script>
 
 <%- include('partials/footer') %>

@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly scoped account profile and preferred Italian Lotto wheel for a registered user. Email PII is stored separately in UserPrivateInfo.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "firstname": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "User first name (Cognome/Nome)."
+        },
+        "lastname": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "User last name."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Combined display name shown in the navigation bar and profile."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Profile avatar path or HTTPS URL."
+        },
+        "selectedRuotaId": {
+          "type": "integer",
+          "description": "Preferred wheel ID (1 to 11)."
+        },
+        "selectedRuotaCode": {
+          "type": "string",
+          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE"],
+          "description": "Preferred wheel two-letter code."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Authorization role. Self-registration is restricted to user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "firstname", "lastname", "displayName", "photoURL", "selectedRuotaId", "selectedRuotaCode", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the user's email address, readable strictly by the owner or verified admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted server-managed role record granting admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "grantedAt"]
+    },
+    "AppMeta": {
+      "title": "AppMeta",
+      "description": "Tracks the latest frequency table rebuild timestamp and archive counts.",
+      "type": "object",
+      "properties": {
+        "lastRebuildAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastRebuildBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "totalDraws": {
+          "type": "integer"
+        },
+        "wheelsCount": {
+          "type": "integer"
+        }
+      },
+      "required": ["lastRebuildAt", "lastRebuildBy", "totalDraws", "wheelsCount"]
+    },
+    "SavedCheck": {
+      "title": "SavedCheck",
+      "description": "A user-saved Verifica combination check for quick recall across sessions.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ruotaCode": {
+          "type": "string",
+          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE"]
+        },
+        "numbersText": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "numbers": {
+          "type": "array",
+          "description": "Bounded array of 1 to 10 integers between 1 and 90."
+        },
+        "minMatch": {
+          "type": "integer"
+        },
+        "maxMatch": {
+          "type": "integer"
+        },
+        "matchCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "ruotaCode", "numbersText", "numbers", "minMatch", "maxMatch", "matchCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document storing name, avatar, and selected Lotto wheel."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII subcollection (docId: info) holding the user email address."
+    },
+    "/users/{userId}/saved_checks/{checkId}": {
+      "schema": { "$ref": "#/entities/SavedCheck" },
+      "description": "Per-user saved Verifica number combinations."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records (read-only from clients)."
+    },
+    "/app_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/AppMeta" },
+      "description": "Public rebuild status metadata (docId: status), writable only by verified admins."
+    }
+  }
+}

@@ -1,42 +1,48 @@
-body {
-    background-color: #ededed;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.table-responsive {
-    background-color: #fff;
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
-#login .container #login-row #login-column #login-box {
-    margin-top: 120px;
-    max-width: 600px;
-    height: 320px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-#register .container #login-row #login-column #login-box {
-    margin-top: 60px;
-    max-width: 600px;
-    height: 320px;
+.table-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
 }
 
-.up-space {
-    margin-top: 20px;
+.table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
 }
 
-.down-space {
-    margin-bottom: 20px;
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
-img.w100 {
-    width: -webkit-fill-available;
-}
-
-
-.archivio-scroll {
-    min-height: 550px;
-    height: 550px;    
-    overflow: scroll;    
-}
-
-.text-uppercase{
-    text-transform: uppercase;
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

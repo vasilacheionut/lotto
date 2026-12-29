@@ -1,33 +1,86 @@
 <%- include('partials/header') %>
 
-<div class="table-responsive">
-  <table class="table table-hover table-bordered table-sm">
-    <thead class="thead-dark">
-      <tr>
-        <th scope="col">#</th>
-        <th scope="col">First Name</th>
-        <th scope="col">Last Name</th>
-        <th scope="col">Display Name</th>
-        <th scope="col">Email</th>
-        <th scope="col">Hash Password</th>
-        <th scope="col" colspan="2"></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% for (const key of rows) { %>
-        <tr>
-          <td scope="row"><%= key.id %></td>
-          <td><%= key.firstname %></td>
-          <td><%= key.lastname %></td>
-          <td><%= key.displayname %></td>
-          <td><a href="mailto:<%= key.email %>"><%= key.email %></a></td>
-          <td><%= key.password %></td>
-          <td><a href="/users_update.php?id=<%= key.id %>" class="text-info"><i class="fas fa-pencil-alt"></i></a></td>
-          <td><a href="/users_delete.php?id=<%= key.id %>" class="text-danger"><i class="fas fa-trash"></i></a></td>
-        </tr>
-      <% } %>
-    </tbody>
-  </table>
+<div class="mb-6">
+  <h1 class="text-2xl font-bold tracking-tight text-slate-900">Gestione utenti</h1>
+  <p class="mt-1 text-sm text-slate-500">Pannello amministratore · Account registrati nel database Firestore.</p>
 </div>
+
+<div id="users-denied" class="hidden rounded-lg border border-slate-200 bg-white p-6 text-center">
+  <p class="text-sm text-slate-600 mb-4">Questa sezione è riservata agli amministratori.</p>
+  <a href="/login.php" class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-red-700 text-white text-sm font-medium hover:bg-red-800">Accedi</a>
+</div>
+
+<div id="users-table-wrap" class="hidden rounded-lg border border-slate-200 bg-white overflow-hidden">
+  <div class="overflow-x-auto table-scroll">
+    <table class="w-full text-sm text-left whitespace-nowrap border-collapse">
+      <thead class="bg-slate-900 text-slate-100">
+        <tr>
+          <th class="px-4 py-2.5 font-semibold">UID</th>
+          <th class="px-4 py-2.5 font-semibold">Cognome</th>
+          <th class="px-4 py-2.5 font-semibold">Nome</th>
+          <th class="px-4 py-2.5 font-semibold">Nome visualizzato</th>
+          <th class="px-4 py-2.5 font-semibold">Email</th>
+          <th class="px-4 py-2.5 font-semibold">Ruota</th>
+          <th class="px-4 py-2.5 font-semibold">Ruolo</th>
+          <th class="px-4 py-2.5 font-semibold text-right">Azioni</th>
+        </tr>
+      </thead>
+      <tbody id="users-tbody" class="divide-y divide-slate-200"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+  import LottoApp from '/assets/firebase-client.js';
+
+  const denied = document.getElementById('users-denied');
+  const wrap = document.getElementById('users-table-wrap');
+  const tbody = document.getElementById('users-tbody');
+
+  function esc(val) {
+    return String(val ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function loadUsers(currentUid) {
+    const items = await LottoApp.listUsersForAdmin();
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Nessun utente trovato.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = items.map((u) => `
+      <tr class="odd:bg-white even:bg-slate-50/60 hover:bg-slate-100/70">
+        <td class="px-4 py-2.5 font-mono text-xs text-slate-500">${esc(u.id).slice(0, 12)}…</td>
+        <td class="px-4 py-2.5 text-slate-900">${esc(u.firstname)}</td>
+        <td class="px-4 py-2.5 text-slate-900">${esc(u.lastname)}</td>
+        <td class="px-4 py-2.5 font-medium text-slate-900">${esc(u.displayName)}</td>
+        <td class="px-4 py-2.5 text-slate-600">${esc(u.email)}</td>
+        <td class="px-4 py-2.5 font-mono text-xs text-slate-700">${esc(u.selectedRuotaCode)}</td>
+        <td class="px-4 py-2.5 text-xs font-medium ${u.role === 'admin' ? 'text-red-700' : 'text-slate-600'}">${u.role === 'admin' ? 'Admin' : 'Utente'}</td>
+        <td class="px-4 py-2.5 text-right space-x-3">
+          <a href="/users_update.php?id=${encodeURIComponent(u.id)}" class="text-xs font-medium text-slate-700 hover:text-slate-900 hover:underline">Modifica</a>
+          ${u.id !== currentUid ? `<button data-del-uid="${esc(u.id)}" type="button" class="text-xs font-medium text-red-700 hover:underline cursor-pointer">Elimina</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-del-uid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await LottoApp.deleteUserAdmin(btn.dataset.delUid);
+        await loadUsers(currentUid);
+      });
+    });
+  }
+
+  LottoApp.onReady(async ({ user, isAdmin }) => {
+    if (!user || !isAdmin) {
+      wrap.classList.add('hidden');
+      denied.classList.remove('hidden');
+      return;
+    }
+    denied.classList.add('hidden');
+    wrap.classList.remove('hidden');
+    await loadUsers(user.uid);
+  });
+</script>
 
 <%- include('partials/footer') %>
