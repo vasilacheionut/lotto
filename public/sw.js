@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'lotto90-v3';
+const CACHE_VERSION = 'lotto90-v4';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
@@ -14,6 +14,7 @@ const PRECACHE_STATIC = [
   '/assets/app.css',
   '/assets/pwa.js',
   '/assets/offline-engine.js',
+  '/assets/matrice.js',
 ];
 
 const PRECACHE_DATA = [
@@ -29,6 +30,7 @@ const PRECACHE_PAGES = [
   '/frequenze1',
   '/verifica',
   '/legenda',
+  '/matrice',
   '/configura',
 ];
 
@@ -99,6 +101,7 @@ function getShellPath(pathname) {
   if (/^\/frequenze[1-5]$/.test(clean)) return '/frequenze1';
   if (clean === '/verifica') return '/verifica';
   if (clean === '/legenda') return '/legenda';
+  if (clean === '/matrice') return '/matrice';
   if (clean === '/configura') return '/configura';
   return clean;
 }

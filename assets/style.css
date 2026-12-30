@@ -277,6 +277,92 @@
   background-color: #f87171;
 }
 
+/* Matrice: consistent thick offset outlines across all ball sections */
+.m-ring-now {
+  outline: 3px solid #334155;
+  outline-offset: 2px;
+}
+.dark .m-ring-now {
+  outline: 3px solid #f8fafc;
+  outline-offset: 2px;
+}
+
+.m-ring-gen {
+  outline: 3px solid #eab308;
+  outline-offset: 2px;
+}
+
+.m-ring-hit {
+  outline: 3px solid #10b981;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.22);
+}
+
+/* Combined rings when a ball is both Acum/Gen and Hit */
+.m-ring-now.m-ring-gen {
+  box-shadow: 0 0 0 2px #334155, 0 0 0 5px #eab308;
+  outline: none;
+}
+.dark .m-ring-now.m-ring-gen {
+  box-shadow: 0 0 0 2px #f8fafc, 0 0 0 5px #eab308;
+  outline: none;
+}
+.m-ring-hit.m-ring-gen {
+  outline: 3px solid #10b981;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #eab308;
+}
+
+.m-ring-filter {
+  box-shadow: 0 0 0 2px #0ea5e9;
+}
+
+.m-cell-hot {
+  background-color: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.dark .m-cell-hot {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.m-cell-cold {
+  background-color: rgba(56, 189, 248, 0.10);
+  border-color: rgba(14, 165, 233, 0.45);
+}
+.dark .m-cell-cold {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.m-cell-hit {
+  background-color: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.60);
+}
+.dark .m-cell-hit {
+  background-color: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.m-amber-divider {
+  border-top: 2px solid #f59e0b;
+}
+
+.m-jump-active {
+  background-color: #b91c1c;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+.dark .m-jump-active {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+section[id^="sec-"] {
+  scroll-margin-top: 9.5rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

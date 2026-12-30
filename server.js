@@ -12,7 +12,7 @@ const PAGE_SIZE = 90; // Server-side pagination: 90 rows/page (all 90 numbers on
 // Compute static asset version once at startup for safe long-term caching
 function getAssetVersion() {
   let maxMtime = 0;
-  for (const rel of ['assets/app.css', 'assets/firebase-client.js', 'assets/pwa.js', 'assets/offline-engine.js']) {
+  for (const rel of ['assets/app.css', 'assets/firebase-client.js', 'assets/pwa.js', 'assets/offline-engine.js', 'assets/matrice.js']) {
     try {
       const st = fs.statSync(path.join(__dirname, rel));
       if (st.mtimeMs > maxMtime) maxMtime = st.mtimeMs;
@@ -400,6 +400,21 @@ function handleLegenda(req, res) {
 }
 app.get('/legenda', handleLegenda);
 app.get('/legenda.php', handleLegenda);
+
+// ---------- Matrice avanzata (1..90, ML1-ML4, VA 1-9, Cifre L4, Margini, Tipare) ----------
+function handleMatrice(req, res) {
+  const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
+  const isAll = !queryCode || queryCode === 'ALL';
+  const filterRuota = isAll ? 'ALL' : res.locals.ruota;
+  const filterNome = isAll ? archivioOption.nome : res.locals.nome;
+  res.render('matrice', {
+    title: 'Matrice',
+    filterRuota,
+    filterNome,
+  });
+}
+app.get('/matrice', handleMatrice);
+app.get('/matrice.php', handleMatrice);
 
 // ---------- Configura Ruota (persisted in Firestore) ----------
 function handleConfigura(req, res) {
