@@ -8,6 +8,16 @@
   <meta property="og:title" content="Lotto 90 Italia">
   <meta property="og:description" content="Lotto 90 Italia historical draw archive, wheel views, frequency analysis, and number verification.">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lotto 90">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -137,8 +147,16 @@
         </div>
       </div>
 
-      <!-- Theme Switcher (Auto / Chiaro / Scuro) + Archive info -->
+      <!-- Install PWA + Theme Switcher (Auto / Chiaro / Scuro) + Archive info -->
       <div class="shrink-0">
+        <div class="px-3 pb-2.5">
+          <button type="button" data-pwa-install class="hidden w-full items-center justify-center gap-2 h-9 px-3 rounded-lg bg-red-700 hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 text-white text-xs font-semibold shadow-sm cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
+            </svg>
+            <span>Installa app</span>
+          </button>
+        </div>
         <div class="px-3 pb-3">
           <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema interfaccia">
             <button type="button" data-theme-set="auto" aria-pressed="false" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Auto</button>
@@ -172,7 +190,13 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <button type="button" data-pwa-install class="hidden items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer" title="Installa Lotto 90 Italia come app">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
+              </svg>
+              <span class="hidden sm:inline">Installa</span>
+            </button>
             <a id="mobile-ruota-name" href="/configura" class="hidden sm:inline-flex items-center gap-1 pr-3 border-r border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap" title="Configura ruota preferita">
               Ruota <span class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span>
             </a>

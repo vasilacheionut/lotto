@@ -12,7 +12,7 @@ const PAGE_SIZE = 90; // Server-side pagination: 90 rows/page (all 90 numbers on
 // Compute static asset version once at startup for safe long-term caching
 function getAssetVersion() {
   let maxMtime = 0;
-  for (const rel of ['assets/app.css', 'assets/firebase-client.js']) {
+  for (const rel of ['assets/app.css', 'assets/firebase-client.js', 'assets/pwa.js']) {
     try {
       const st = fs.statSync(path.join(__dirname, rel));
       if (st.mtimeMs > maxMtime) maxMtime = st.mtimeMs;
@@ -45,6 +45,47 @@ app.get('/favicon.ico', (req, res) => {
   }
   return res.status(204).end();
 });
+
+// PWA manifest, service worker, offline page, and root icons
+app.get(['/manifest.webmanifest', '/manifest.json'], (req, res) => {
+  const manifestPath = path.join(__dirname, 'public', 'manifest.webmanifest');
+  if (!fs.existsSync(manifestPath)) return res.status(404).end();
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.sendFile(manifestPath);
+});
+
+app.get('/sw.js', (req, res) => {
+  const swPath = path.join(__dirname, 'public', 'sw.js');
+  if (!fs.existsSync(swPath)) return res.status(404).end();
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.setHeader('Service-Worker-Allowed', '/');
+  return res.sendFile(swPath);
+});
+
+app.get('/offline.html', (req, res) => {
+  const offlinePath = path.join(__dirname, 'public', 'offline.html');
+  if (!fs.existsSync(offlinePath)) return res.status(404).end();
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.sendFile(offlinePath);
+});
+
+for (const iconFile of [
+  'icon.svg',
+  'pwa-192x192.png',
+  'pwa-512x512.png',
+  'pwa-maskable-512x512.png',
+  'apple-touch-icon.png',
+]) {
+  app.get(`/${iconFile}`, (req, res) => {
+    const filePath = path.join(__dirname, 'public', iconFile);
+    if (!fs.existsSync(filePath)) return res.status(404).end();
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    return res.sendFile(filePath);
+  });
+}
 
 // Serve public Firebase web config with ETag + moderate cache
 app.get('/firebase-applet-config.json', (req, res) => {

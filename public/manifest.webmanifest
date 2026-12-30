@@ -1,0 +1,60 @@
+{
+  "id": "/",
+  "name": "Lotto 90 Italia",
+  "short_name": "Lotto 90",
+  "description": "Archivio storico Lotto 90 Italia (1939–2022), ruote, frequenze 1–5 e verifica combinazioni.",
+  "lang": "it",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e14",
+  "theme_color": "#b91c1c",
+  "categories": ["utilities", "education"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Archivio completo",
+      "short_name": "Archivio",
+      "url": "/archivio",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Frequenze 1",
+      "short_name": "Frequenze",
+      "url": "/frequenze1",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Verifica numeri",
+      "short_name": "Verifica",
+      "url": "/verifica",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Legenda 1–90",
+      "short_name": "Legenda",
+      "url": "/legenda",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
