@@ -12,7 +12,7 @@ const PAGE_SIZE = 90; // Server-side pagination: 90 rows/page (all 90 numbers on
 // Compute static asset version once at startup for safe long-term caching
 function getAssetVersion() {
   let maxMtime = 0;
-  for (const rel of ['assets/app.css', 'assets/firebase-client.js', 'assets/pwa.js']) {
+  for (const rel of ['assets/app.css', 'assets/firebase-client.js', 'assets/pwa.js', 'assets/offline-engine.js']) {
     try {
       const st = fs.statSync(path.join(__dirname, rel));
       if (st.mtimeMs > maxMtime) maxMtime = st.mtimeMs;
@@ -83,6 +83,17 @@ for (const iconFile of [
     const filePath = path.join(__dirname, 'public', iconFile);
     if (!fs.existsSync(filePath)) return res.status(404).end();
     res.setHeader('Cache-Control', 'public, max-age=604800');
+    return res.sendFile(filePath);
+  });
+}
+
+// Serve static Lotto 90 datasets for full offline PWA support (gzipped ~756 KB total)
+for (const dataFile of ['storico.json', 'numeri_lotto.json', 'ruote.json']) {
+  app.get(`/data/${dataFile}`, (req, res) => {
+    const filePath = path.join(__dirname, 'data', dataFile);
+    if (!fs.existsSync(filePath)) return res.status(404).end();
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.sendFile(filePath);
   });
 }

@@ -138,11 +138,12 @@
   </div>
 
   <!-- Offline connectivity banner -->
-  <div id="pwa-offline-banner" class="hidden fixed bottom-4 left-4 z-[60] items-center gap-2 rounded-xl bg-amber-600 dark:bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white shadow-lg" role="status" aria-live="polite">
-    <span class="w-2 h-2 rounded-full bg-white animate-pulse shrink-0"></span>
-    <span>Modalità offline — dati in cache</span>
+  <div id="pwa-offline-banner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] items-center gap-2 rounded-full bg-amber-600/95 dark:bg-amber-500/95 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg pointer-events-none whitespace-nowrap" role="status" aria-live="polite">
+    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0"></span>
+    <span>Modalità offline — archivio locale</span>
   </div>
 
+  <script src="/assets/offline-engine.js?v=<%= assetVersion %>" defer></script>
   <script src="/assets/pwa.js?v=<%= assetVersion %>" defer></script>
   <script type="module" src="/assets/firebase-client.js"></script>
 </body>
