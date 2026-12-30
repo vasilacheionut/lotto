@@ -11,6 +11,10 @@
       Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %>
       <span aria-hidden="true"> · </span>
       <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche ordinate per frequenza
+      <% if (filterRuota === 'ALL') { %>
+        <span aria-hidden="true"> · </span>
+        Ruota e ultima estrazione da Archivio completo (frequenza sommata su 11 ruote)
+      <% } %>
     </p>
   </div>
 
@@ -36,6 +40,7 @@
 <% } %>
 
 <% const maxFreq = rows.length ? Math.max(1, rows[0].frequenza) : 1; %>
+<% const archivioPageSize = (typeof pageSize === 'number' && pageSize > 0) ? pageSize : 50; %>
 <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] overflow-hidden flex flex-col lg:min-h-0">
   <div class="overflow-auto table-scroll lg:min-h-0">
     <table class="w-full text-sm text-center whitespace-nowrap border-collapse">
@@ -47,18 +52,40 @@
           <% for (let i = 1; i <= k; i++) { %>
             <th class="px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white">N<%= i %></th>
           <% } %>
-          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-right w-44">Frequenza</th>
+          <% if (filterRuota === 'ALL') { %>
+            <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80">Ultima estrazione</th>
+          <% } %>
+          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-right w-44"><%= filterRuota === 'ALL' ? 'Frequenza totale' : 'Frequenza' %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono tabular-nums text-xs sm:text-sm">
         <% for (const key of rows) { %>
           <% const pct = Math.max(4, Math.round((key.frequenza / maxFreq) * 100)); %>
-          <tr class="odd:bg-white dark:odd:bg-[#121721] even:bg-slate-50/55 dark:even:bg-[#151b27]/70 hover:bg-slate-100/70 dark:hover:bg-slate-800/50">
+          <% const isPreferredWheel = filterRuota === 'ALL' && key.ruota === ruota; %>
+          <% const comboNums = new Set(); for (let i = 1; i <= k; i++) { comboNums.add(key['n' + i]); } %>
+          <% const drawPage = key.drawId ? Math.ceil(key.drawId / archivioPageSize) : 1; %>
+          <tr class="<%= isPreferredWheel ? 'bg-red-50/70 dark:bg-red-950/30 hover:bg-red-50 dark:hover:bg-red-950/45' : 'odd:bg-white dark:odd:bg-[#121721] even:bg-slate-50/55 dark:even:bg-[#151b27]/70 hover:bg-slate-100/70 dark:hover:bg-slate-800/50' %>">
             <td class="px-4 py-2 text-slate-400 dark:text-slate-500 border-r border-slate-100 dark:border-slate-800/70"><%= key.id %></td>
-            <td class="px-4 py-2 font-semibold text-slate-900 dark:text-slate-100 border-r border-slate-100 dark:border-slate-800/70"><%= key.ruota %></td>
+            <td class="px-4 py-2 font-semibold border-r border-slate-100 dark:border-slate-800/70 <%= isPreferredWheel ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-100' %>"><%= key.ruota %></td>
             <td class="px-4 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-100 dark:border-slate-800/70"><%= key.data %></td>
             <% for (let i = 1; i <= k; i++) { %>
               <td class="px-4 py-2 font-semibold text-slate-900 dark:text-white"><%= key['n' + i] %></td>
+            <% } %>
+            <% if (filterRuota === 'ALL') { %>
+              <td class="px-4 py-2 border-l border-slate-100 dark:border-slate-800/70">
+                <div class="inline-flex items-center justify-center gap-2">
+                  <% if (key.drawId) { %>
+                    <a href="/archivio?page=<%= drawPage %>" title="Apri in Archivio completo" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">#<%= key.drawId %></a>
+                  <% } %>
+                  <% if (key.drawNums && key.drawNums.length) { %>
+                    <span class="inline-flex items-center gap-1">
+                      <% for (const num of key.drawNums) { %>
+                        <span class="inline-flex items-center justify-center min-w-[1.6rem] px-1 py-0.5 rounded text-xs <%= comboNums.has(num) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200 font-bold' : 'text-slate-600 dark:text-slate-300 font-medium' %>"><%= num %></span>
+                      <% } %>
+                    </span>
+                  <% } %>
+                </div>
+              </td>
             <% } %>
             <td class="px-4 py-2 border-l border-slate-100 dark:border-slate-800/70">
               <div class="flex items-center justify-end gap-2.5">

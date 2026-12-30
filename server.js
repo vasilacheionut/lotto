@@ -241,6 +241,7 @@ for (let k = 1; k <= 5; k++) {
         filterNome,
         totalCount,
         pagination,
+        pageSize: PAGE_SIZE,
         viewportLock: true,
       });
     } catch (err) {
