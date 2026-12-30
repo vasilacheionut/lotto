@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'lotto90-v5';
+const CACHE_VERSION = 'lotto90-v6';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;

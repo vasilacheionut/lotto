@@ -529,13 +529,23 @@
     var rows = [];
     for (var i = start; i < pag.selectedEnd; i++) rows.push(enrichDraw(s, s.draws[i]));
 
+    var archQuickVerifica =
+      '<div class="mb-3 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">Verifica rapida su tutto l\'archivio (11 ruote) o apri le ricerche salvate:</p>' +
+      '<form id="archivio-verifica-form" data-quick-verifica="1" action="/verifica" method="get" class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto">' +
+      '<input type="hidden" name="ruota" value="ALL"><input type="hidden" name="verifica_min" value="1"><input type="hidden" name="verifica_max" value="5">' +
+      '<input type="text" name="verifica" placeholder="Verifica es. 9, 11, 27 (Tutte)" class="h-9 flex-1 sm:flex-none sm:w-52 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-xs sm:text-sm font-mono text-slate-900 dark:text-slate-100">' +
+      '<button type="submit" class="h-9 px-3.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">Verifica</button>' +
+      '<a href="/verifica?ruota=ALL#saved-checks-section" class="h-9 px-2.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">Salvati</a>' +
+      '</form></div>';
+
     main.innerHTML =
       '<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">' +
       '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>' +
       '<p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">Tutte le ruote · Evidenziata: <span class="font-semibold text-red-700 dark:text-red-400">' + esc(info.nome) + ' (' + esc(code) + ')</span> · ' + fmtInt(s.total) + ' estrazioni</p></div>' +
       '<div class="flex flex-wrap items-center gap-2">' + densityControls('Tutte') +
-      '<a href="/ruota" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">Solo ' + esc(info.nome) + '</a>' +
-      '<a href="/verifica" class="h-9 px-3.5 inline-flex items-center rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white text-xs font-semibold whitespace-nowrap">Verifica numeri</a></div></div>' +
+      '<a href="/ruota" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">Solo ' + esc(info.nome) + '</a></div></div>' +
+      archQuickVerifica +
       renderPagination(pag, '', 'top') +
       renderDrawTable(rows, { showId: true, showFound: false, highlightRuota: true, ruotaCode: code }) +
       '<div class="mt-2.5 shrink-0">' + renderParityStrip() + '</div>';
@@ -558,6 +568,14 @@
         (act ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300') + '">' + esc(r.nome) + '</a>';
     }).join('');
 
+    var ruotaQuickVerifica =
+      '<form id="ruota-verifica-form" data-quick-verifica="1" action="/verifica" method="get" class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto">' +
+      '<input type="hidden" name="ruota" value="' + esc(code) + '"><input type="hidden" name="verifica_min" value="1"><input type="hidden" name="verifica_max" value="5">' +
+      '<input type="text" name="verifica" placeholder="Verifica es. 9, 11, 27 (' + esc(code) + ')" class="h-9 flex-1 sm:flex-none sm:w-52 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-xs sm:text-sm font-mono text-slate-900 dark:text-slate-100">' +
+      '<button type="submit" class="h-9 px-3.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">Verifica</button>' +
+      '<a href="/verifica?ruota=' + encodeURIComponent(code) + '#saved-checks-section" class="h-9 px-2.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">Salvati</a>' +
+      '</form>';
+
     main.innerHTML =
       '<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">' +
       '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Ruota <span class="text-red-700 dark:text-red-400">' + esc(info.nome) + '</span></h1>' +
@@ -565,7 +583,9 @@
       '<div class="flex flex-wrap items-center gap-2">' + densityControls('Tutte') +
       '<a href="/frequenze1?ruota=' + encodeURIComponent(code) + '" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">Frequenze</a>' +
       '<a href="/configura" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">Cambia ruota</a></div></div>' +
-      '<div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll">' + chips + '</div>' +
+      '<div class="mb-3 shrink-0 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+      '<div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 table-scroll">' + chips + '</div>' +
+      ruotaQuickVerifica + '</div>' +
       renderPagination(pag, 'ruota=' + encodeURIComponent(code), 'top') +
       renderDrawTable(rows, { showId: true, showFound: false, highlightRuota: false, accentRuotaText: true, ruotaCode: code }) +
       '<div class="mt-2.5 shrink-0">' + renderParityStrip() + '</div>';
@@ -994,8 +1014,8 @@
   document.addEventListener('submit', function (e) {
     if (navigator.onLine !== false && !window.__LOTTO_OFFLINE) return;
     var form = e.target;
-    if (!form || !form.id) return;
-    if (form.id === 'home-verifica-form' || form.id === 'verifica-form') {
+    if (!form) return;
+    if (form.id === 'home-verifica-form' || form.id === 'verifica-form' || form.dataset.quickVerifica === '1') {
       e.preventDefault();
       var fd = new FormData(form);
       var qs = new URLSearchParams();

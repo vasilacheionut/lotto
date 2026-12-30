@@ -11,8 +11,12 @@
   <div class="flex flex-wrap items-center gap-2">
     <%- include('partials/table_controls') %>
     <a href="/ruota" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Solo <%= nome %></a>
-    <a href="/verifica" class="h-9 px-3.5 inline-flex items-center rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white dark:text-slate-100 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-700 whitespace-nowrap">Verifica numeri</a>
   </div>
+</div>
+
+<div class="mb-3 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <p class="text-xs text-slate-500 dark:text-slate-400">Verifica rapida su tutto l'archivio (11 ruote) o apri le ricerche salvate:</p>
+  <%- include('partials/quick_verifica', { ruotaCode: 'ALL', formId: 'archivio-verifica-form', showSavedLink: true }) %>
 </div>
 
 <%- include('partials/pagination', { pagination, position: 'top' }) %>

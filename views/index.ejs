@@ -42,15 +42,7 @@
     <% } %>
   </div>
 
-  <form id="home-verifica-form" action="/verifica" method="post" class="flex items-center gap-2 shrink-0">
-    <input type="hidden" name="ruota" value="<%= ruota %>">
-    <input type="hidden" name="verifica_min" value="<%= verifica_min %>">
-    <input type="hidden" name="verifica_max" value="<%= verifica_max %>">
-    <input type="text" id="verifica" name="verifica" placeholder="Verifica es. 9, 11, 27 (<%= ruota %>)" value="<%= verifica %>" class="h-9 w-full sm:w-56 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
-    <button id="home-verifica-btn" type="submit" class="h-9 px-4 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white dark:text-slate-100 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
-      Verifica
-    </button>
-  </form>
+  <%- include('partials/quick_verifica', { ruotaCode: ruota, formId: 'home-verifica-form', showSavedLink: true }) %>
 </div>
 
 <%- include('partials/draw_table', { rows, showId: false, showFound: false, highlightRuota: true, highlightNums: null }) %>
@@ -62,7 +54,7 @@
 
 <script>
   document.getElementById('home-verifica-form')?.addEventListener('submit', function () {
-    var btn = document.getElementById('home-verifica-btn');
+    var btn = this.querySelector('button[type="submit"]');
     if (btn) {
       btn.disabled = true;
       btn.textContent = 'Ricerca...';
