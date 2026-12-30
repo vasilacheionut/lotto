@@ -33,7 +33,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Archivio completo",
+      "name": "Archivio Completo",
       "short_name": "Archivio",
       "url": "/archivio",
       "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]

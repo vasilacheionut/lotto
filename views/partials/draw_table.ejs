@@ -1,7 +1,7 @@
 <% if (rows.length === 0) { %>
   <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121721] px-6 py-12 text-center">
-    <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Nessun risultato trovato per i criteri selezionati.</p>
-    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Prova a ridurre il minimo di numeri estratti o ad inserire altri numeri compresi tra 1 e 90.</p>
+    <p class="text-sm font-medium text-slate-800 dark:text-slate-200" data-i18n="tblEmptyTitle">Nessun risultato trovato per i criteri selezionati.</p>
+    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="tblEmptySub">Prova a ridurre il minimo di numeri estratti o ad inserire altri numeri compresi tra 1 e 90.</p>
   </div>
 <% } else { %>
 <div class="js-draw-table-wrap rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] overflow-hidden flex flex-col lg:min-h-0 shadow-sm shadow-slate-200/40 dark:shadow-none">
@@ -13,17 +13,17 @@
           <% if (showId) { %>
             <th rowspan="2" class="px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 align-middle" title="Numero progressivo estrazione">#</th>
           <% } %>
-          <th rowspan="2" class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow align-middle" title="Codice ruota">Ruota</th>
-          <th rowspan="2" class="px-3 py-2 font-semibold tbl-grp-sep align-middle" title="Data estrazione">Data</th>
-          <th colspan="5" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Numeri</th>
-          <th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" title="Quanti numeri estratti appartengono a ciascuna classe PP, PI, IP, II">Parità cifre</th>
-          <th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Somme</th>
-          <th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]" title="Distanza |c1−c2| per ciascun numero (d1–d5) e quante distanze sono pari (dP) o dispari (dI)">Distanze |c1−c2|</th>
-          <th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" title="Somma delle due cifre c1+c2 per ciascun numero estratto">Valore cifre</th>
-          <th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]" title="Quanti numeri hanno decina (prima cifra c1) uguale a 0–9 (1–9 contati come 01–09)">Decine (c1)</th>
-          <th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]" title="Quanti numeri hanno unità (seconda cifra c2) uguale a 0–9">Unità (c2)</th>
+          <th rowspan="2" class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow align-middle" title="Codice ruota" data-i18n="tblColRuota">Ruota</th>
+          <th rowspan="2" class="px-3 py-2 font-semibold tbl-grp-sep align-middle" title="Data estrazione" data-i18n="tblColData">Data</th>
+          <th colspan="5" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColNumeri">Numeri</th>
+          <th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" title="Quanti numeri estratti appartengono a ciascuna classe PP, PI, IP, II" data-i18n="tblColParita">Parità cifre</th>
+          <th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColSomme">Somme</th>
+          <th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]" title="Distanza |c1−c2| per ciascun numero (d1–d5) e quante distanze sono pari (dP) o dispari (dI)" data-i18n="tblColDistanze">Distanze |c1−c2|</th>
+          <th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" title="Somma delle due cifre c1+c2 per ciascun numero estratto" data-i18n="tblColValore">Valore cifre</th>
+          <th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]" title="Quanti numeri hanno decina (prima cifra c1) uguale a 0–9 (1–9 contati come 01–09)" data-i18n="tblColDecine">Decine (c1)</th>
+          <th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]" title="Quanti numeri hanno unità (seconda cifra c2) uguale a 0–9" data-i18n="tblColUnita">Unità (c2)</th>
           <% if (showFound) { %>
-            <th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle" title="Quanti numeri verificati compaiono in questa estrazione">Found</th>
+            <th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle" title="Quanti numeri verificati compaiono in questa estrazione" data-i18n="tblColFound">Found</th>
           <% } %>
         </tr>
         <!-- Row 2: Individual Columns (clean compact labels, no redundant c1_/c2_ prefixes) -->

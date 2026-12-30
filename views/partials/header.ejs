@@ -30,6 +30,15 @@
         var isDark = pref === 'dark' || (pref === 'auto' && prefersDark);
         document.documentElement.classList.toggle('dark', isDark);
         document.documentElement.dataset.themePref = pref;
+
+        var lang = localStorage.getItem('lotto_lang');
+        if (lang !== 'it' && lang !== 'ro') {
+          var cm = document.cookie.match(/(?:^|; )lotto_lang=([^;]*)/);
+          lang = cm ? decodeURIComponent(cm[1]) : 'it';
+        }
+        if (lang !== 'ro') lang = 'it';
+        document.documentElement.lang = lang;
+        document.documentElement.dataset.lang = lang;
       } catch (e) {}
     })();
   </script>
@@ -42,14 +51,14 @@
     <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
     <!-- Responsive Sidebar Navigation -->
-    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex flex-col bg-white dark:bg-[#121721] border-r border-slate-200/90 dark:border-slate-800/90 -translate-x-full transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:z-auto" aria-label="Menu principale">
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex flex-col bg-white dark:bg-[#121721] border-r border-slate-200/90 dark:border-slate-800/90 -translate-x-full transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:z-auto" aria-label="Menu principale" data-i18n-aria-label="navMainMenu">
       <!-- Brand zone -->
       <div class="h-14 px-5 flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800/90 shrink-0">
         <a href="/" class="flex items-center gap-2.5 whitespace-nowrap shrink-0 group">
           <span class="w-7 h-7 rounded-md bg-red-700 dark:bg-red-600 text-white font-display font-bold text-xs flex items-center justify-center tracking-tight">90</span>
           <span class="font-display text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">Lotto 90 Italia</span>
         </a>
-        <button id="drawer-close-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Chiudi menu">
+        <button id="drawer-close-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Chiudi menu" data-i18n-aria-label="navCloseMenu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -59,20 +68,20 @@
       <!-- Nav links -->
       <div class="flex-1 overflow-y-auto px-3 py-4 space-y-6 table-scroll">
         <div>
-          <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">Consultazione</p>
+          <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500" data-i18n="navSectionConsult">Consultazione</p>
           <nav class="space-y-1">
             <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/' || activePath === '/index.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
               </svg>
-              <span>Panoramica</span>
+              <span data-i18n="navHome">Panoramica</span>
             </a>
 
             <a href="/archivio" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/archivio' || activePath === '/archivio.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
-              <span>Archivio <span class="text-red-700 dark:text-red-400 font-semibold">completo</span></span>
+              <span><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400 font-semibold" data-i18n="archivioCompletoShort">Completo</span></span>
             </a>
 
             <a href="/ruota" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/ruota' || activePath === '/ruota.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
@@ -81,14 +90,14 @@
                 <circle cx="12" cy="12" r="2.5" />
                 <path stroke-linecap="round" d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6" />
               </svg>
-              <span class="truncate">Ruota <span id="nav-ruota-name" class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span></span>
+              <span class="truncate"><span data-i18n="ruotaWord">Ruota</span> <span id="nav-ruota-name" class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span></span>
             </a>
 
             <a href="/frequenze1" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath.startsWith('/frequenze') ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 19V11M12 19V5M19 19v-8" />
               </svg>
-              <span>Frequenze</span>
+              <span data-i18n="navFrequenze">Frequenze</span>
             </a>
 
             <a href="/verifica" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/verifica' || activePath === '/verifica.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
@@ -96,7 +105,7 @@
                 <circle cx="11" cy="11" r="7" />
                 <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
               </svg>
-              <span>Verifica</span>
+              <span data-i18n="navVerifica">Verifica</span>
             </a>
 
             <a href="/legenda" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/legenda' || activePath === '/legenda.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
@@ -106,7 +115,7 @@
                 <rect x="4" y="14" width="6" height="6" rx="1.5" />
                 <rect x="14" y="14" width="6" height="6" rx="1.5" />
               </svg>
-              <span>Legenda <span class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">1–90</span></span>
+              <span><span data-i18n="navLegenda">Legenda</span> <span class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">1–90</span></span>
             </a>
 
             <a href="/matrice" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/matrice' || activePath === '/matrice.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
@@ -114,20 +123,20 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h12A2.25 2.25 0 0120.25 6v12A2.25 2.25 0 0118 20.25H6A2.25 2.25 0 013.75 18V6z" />
                 <path stroke-linecap="round" d="M9.75 3.75v16.5M14.25 3.75v16.5M3.75 9.75h16.5M3.75 14.25h16.5" />
               </svg>
-              <span>Matrice <span class="font-mono text-[11px] font-semibold text-red-700 dark:text-red-400">1–90</span></span>
+              <span><span data-i18n="navMatrice">Matrice</span> <span class="font-mono text-[11px] font-semibold text-red-700 dark:text-red-400">1–90</span></span>
             </a>
           </nav>
         </div>
 
         <div>
-          <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">Account</p>
+          <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500" data-i18n="navSectionAccount">Account</p>
           <nav class="space-y-1">
             <a href="/configura" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/configura' || activePath === '/configura.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
               </svg>
-              <span>Configura Ruota</span>
+              <span data-i18n="navConfigura">Configura Ruota</span>
             </a>
 
             <a id="sidebar-profilo-link" href="/profilo" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/profilo' || activePath === '/profilo.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
@@ -135,45 +144,49 @@
                 <circle cx="12" cy="8" r="4" />
                 <path stroke-linecap="round" d="M4 20c1.5-3.5 4.8-5 8-5s6.5 1.5 8 5" />
               </svg>
-              <span>Mio profilo</span>
+              <span data-i18n="navProfilo">Mio profilo</span>
             </a>
 
             <a id="nav-users-link" href="/users" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/users' || activePath === '/users.php' || activePath.startsWith('/users_update') ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 14a4 4 0 014 4v1H4v-1a4 4 0 014-4m4-3a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
               </svg>
-              <span>Gestione utenti</span>
+              <span data-i18n="navUsers">Gestione utenti</span>
             </a>
 
             <a id="nav-update-link" href="/update" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/update' || activePath === '/update.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0114-5.3L20 9m0-5v5h-5M20 12a8 8 0 01-14 5.3L4 15m0 5v-5h5" />
               </svg>
-              <span>Aggiorna cache</span>
+              <span data-i18n="navUpdate">Aggiorna cache</span>
             </a>
           </nav>
         </div>
       </div>
 
-      <!-- Install PWA + Theme Switcher (Auto / Chiaro / Scuro) + Archive info -->
+      <!-- Install PWA + Language Switcher (IT / RO) + Theme Switcher (Auto / Chiaro / Scuro) + Archive info -->
       <div class="shrink-0">
         <div class="px-3 pb-2.5">
           <button type="button" data-pwa-install class="hidden w-full items-center justify-center gap-2 h-9 px-3 rounded-lg bg-red-700 hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 text-white text-xs font-semibold shadow-sm cursor-pointer">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
             </svg>
-            <span>Installa app</span>
+            <span data-i18n="pwaInstallApp">Installa app</span>
           </button>
         </div>
-        <div class="px-3 pb-3">
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema interfaccia">
-            <button type="button" data-theme-set="auto" aria-pressed="false" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Auto</button>
-            <button type="button" data-theme-set="light" aria-pressed="false" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Chiaro</button>
-            <button type="button" data-theme-set="dark" aria-pressed="false" class="theme-btn h-8 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Scuro</button>
+        <div class="px-3 pb-3 flex items-center gap-1.5">
+          <div class="flex-1 grid grid-cols-3 gap-0.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema interfaccia" data-i18n-aria-label="themeGroupLabel">
+            <button type="button" data-theme-set="auto" aria-pressed="false" data-i18n="themeAuto" class="theme-btn h-8 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Auto</button>
+            <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="themeLight" class="theme-btn h-8 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Chiaro</button>
+            <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="themeDark" class="theme-btn h-8 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Scuro</button>
+          </div>
+          <div class="shrink-0 grid grid-cols-2 gap-0.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Lingua interfaccia" data-i18n-aria-label="langGroupLabel">
+            <button type="button" data-lang-set="it" aria-pressed="false" class="lang-btn h-8 px-2 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">IT</button>
+            <button type="button" data-lang-set="ro" aria-pressed="false" class="lang-btn h-8 px-2 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">RO</button>
           </div>
         </div>
         <div class="border-t border-slate-200/80 dark:border-slate-800/80 px-4 min-h-[44px] flex items-center">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate" data-i18n="sidebarDrawsCount" data-i18n-vars='<%- JSON.stringify({ n: totalDraws.toLocaleString("it-IT") }) %>'>
             1939–2022 · <%= totalDraws.toLocaleString('it-IT') %> estrazioni
           </p>
         </div>
@@ -186,7 +199,7 @@
       <header class="sticky top-0 z-30 h-14 shrink-0 bg-white/90 dark:bg-[#121721]/90 backdrop-blur border-b border-slate-200/90 dark:border-slate-800/90">
         <div class="h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
-            <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0" aria-label="Apri menu">
+            <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0" aria-label="Apri menu" data-i18n-aria-label="navOpenMenu">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
@@ -194,19 +207,19 @@
             <div class="flex items-center gap-2 text-sm min-w-0">
               <a href="/" class="lg:hidden font-display font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0">Lotto 90</a>
               <span class="lg:hidden text-slate-300 dark:text-slate-600" aria-hidden="true">/</span>
-              <span class="font-medium text-slate-700 dark:text-slate-200 truncate"><%= title %></span>
+              <span id="topbar-page-title" class="font-medium text-slate-700 dark:text-slate-200 truncate"><%= title %></span>
             </div>
           </div>
 
           <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <button type="button" data-pwa-install class="hidden items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer" title="Installa Lotto 90 Italia come app">
+            <button type="button" data-pwa-install class="hidden items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer" title="Installa Lotto 90 Italia come app" data-i18n-title="pwaInstallTitle">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
               </svg>
-              <span class="hidden sm:inline">Installa</span>
+              <span class="hidden sm:inline" data-i18n="pwaInstallShort">Installa</span>
             </button>
-            <a id="mobile-ruota-name" href="/configura" class="hidden sm:inline-flex items-center gap-1 pr-3 border-r border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap" title="Configura ruota preferita">
-              Ruota <span class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span>
+            <a id="mobile-ruota-name" href="/configura" class="hidden sm:inline-flex items-center gap-1 pr-3 border-r border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap" title="Configura ruota preferita" data-i18n-title="topbarRuotaTitle">
+              <span data-i18n="ruotaWord">Ruota</span> <span class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span>
             </a>
             <div id="nav-auth-slot">
               <noscript>
@@ -228,6 +241,18 @@
             if (active) {
               tBtns[i].classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
               tBtns[i].classList.remove('text-slate-600', 'dark:text-slate-400');
+            }
+          }
+
+          // Highlight active language button synchronously (zero flicker)
+          var lang = document.documentElement.dataset.lang || 'it';
+          var lBtns = document.querySelectorAll('.lang-btn[data-lang-set]');
+          for (var j = 0; j < lBtns.length; j++) {
+            var lActive = lBtns[j].getAttribute('data-lang-set') === lang;
+            lBtns[j].setAttribute('aria-pressed', lActive ? 'true' : 'false');
+            if (lActive) {
+              lBtns[j].classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+              lBtns[j].classList.remove('text-slate-600', 'dark:text-slate-400');
             }
           }
 
@@ -263,7 +288,7 @@
               var mobRuota = document.getElementById('mobile-ruota-name');
               if (navRuota) navRuota.textContent = cached.selectedRuotaNome;
               if (mobRuota) {
-                var inner = mobRuota.querySelector('span');
+                var inner = mobRuota.querySelector('span.text-red-700') || mobRuota.lastElementChild;
                 if (inner) inner.textContent = cached.selectedRuotaNome;
               }
             }
@@ -303,7 +328,8 @@
             var loginLink = document.createElement('a');
             loginLink.href = '/login';
             loginLink.className = 'inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 whitespace-nowrap shrink-0';
-            loginLink.textContent = 'Accedi';
+            loginLink.setAttribute('data-i18n', 'navLogin');
+            loginLink.textContent = lang === 'ro' ? 'Autentificare' : 'Accedi';
             slot.textContent = '';
             slot.appendChild(loginLink);
           }

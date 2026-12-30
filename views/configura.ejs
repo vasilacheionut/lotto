@@ -2,10 +2,10 @@
 
 <div class="max-w-4xl mx-auto">
   <div class="mb-6">
-    <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+    <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="cfgTitle">
       Configura ruota preferita
     </h1>
-    <p id="configura-meta" class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+    <p id="configura-meta" class="mt-1 text-sm text-slate-500 dark:text-slate-400" data-i18n="cfgSubDefault">
       Seleziona una delle 11 ruote reali da evidenziare nell'archivio e aprire automaticamente in Ruota, Frequenze e Verifica.
     </p>
   </div>
@@ -17,14 +17,14 @@
         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
       </svg>
     </div>
-    <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">Accedi per salvare la tua ruota preferita nel tuo account.</p>
-    <a href="/login" class="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 transition-colors">Accedi</a>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mb-5" data-i18n="cfgAuthWall">Accedi per salvare la tua ruota preferita nel tuo account.</p>
+    <a href="/login" class="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 transition-colors" data-i18n="navLogin">Accedi</a>
   </div>
 
   <form id="configura-form" class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-5 sm:p-6 shadow-xs">
     <div class="mb-4 flex items-center justify-between gap-2">
-      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Ruote del Lotto (BA–VE)</h2>
-      <span class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">11 ruote</span>
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100" data-i18n="cfgCardTitle">Ruote del Lotto (BA–VE)</h2>
+      <span class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums" data-i18n="cfgCountLabel">11 ruote</span>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -41,7 +41,7 @@
 
     <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <p id="configura-msg" class="text-xs font-medium text-slate-500 dark:text-slate-400"></p>
-      <button id="configura-save-btn" type="submit" class="h-10 px-6 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 transition-colors cursor-pointer">
+      <button id="configura-save-btn" type="submit" class="h-10 px-6 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 transition-colors cursor-pointer" data-i18n="cfgSaveBtn">
         Salva Ruota
       </button>
     </div>
@@ -74,6 +74,24 @@
   const msgEl = document.getElementById('configura-msg');
   const saveBtn = document.getElementById('configura-save-btn');
 
+  const t = (k, v) => (window.LottoI18n ? window.LottoI18n.t(k, v) : k);
+  const loc = () => (window.LottoI18n ? window.LottoI18n.getLocale() : 'it-IT');
+  let lastRebuildDateObj = null;
+
+  function renderMeta() {
+    if (!lastRebuildDateObj || !metaEl) return;
+    const text = t('cfgLastRebuild', { date: lastRebuildDateObj.toLocaleString(loc()) });
+    metaEl.removeAttribute('data-i18n');
+    metaEl.textContent = text;
+    try {
+      localStorage.setItem('lotto_meta_rebuild', text);
+    } catch {}
+  }
+
+  window.addEventListener('lotto:langchange', () => {
+    if (lastRebuildDateObj) renderMeta();
+  });
+
   LottoApp.onReady(async ({ user, profile }) => {
     if (!user) {
       form.classList.add('hidden');
@@ -90,11 +108,8 @@
 
     const meta = await LottoApp.getAppMeta();
     if (meta?.lastRebuildAt?.toDate) {
-      const text = `Ultimo aggiornamento archivio: ${meta.lastRebuildAt.toDate().toLocaleString('it-IT')}`;
-      metaEl.textContent = text;
-      try {
-        localStorage.setItem('lotto_meta_rebuild', text);
-      } catch {}
+      lastRebuildDateObj = meta.lastRebuildAt.toDate();
+      renderMeta();
     }
   });
 
@@ -104,17 +119,17 @@
     if (!checked) return;
     saveBtn.disabled = true;
     msgEl.className = 'text-xs font-medium text-slate-500 dark:text-slate-400';
-    msgEl.textContent = 'Salvataggio in corso...';
+    msgEl.textContent = t('cfgSaving');
     try {
       await LottoApp.updatePreferredRuota(checked.value, checked.dataset.code);
       msgEl.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
-      msgEl.textContent = `Ruota preferita aggiornata (${checked.dataset.code}).`;
+      msgEl.textContent = t('cfgSaved', { code: checked.dataset.code });
     } catch (err) {
       msgEl.className = 'text-xs font-medium text-red-700 dark:text-red-400 break-words';
       const raw = String(err?.message || '');
       msgEl.textContent = raw.includes('Missing or insufficient permissions')
-        ? 'Permesso negato da Firestore. Verifica le regole di sicurezza del progetto.'
-        : (raw || 'Errore durante il salvataggio.');
+        ? t('cfgPermError')
+        : (raw || t('cfgErrGeneric'));
     } finally {
       saveBtn.disabled = false;
     }

@@ -174,6 +174,27 @@ function setRuotaCookie(code) {
   document.cookie = location.protocol === 'https:' ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
 }
 
+function setLangCookie(lang) {
+  if (lang !== 'it' && lang !== 'ro') return;
+  const base = `lotto_lang=${encodeURIComponent(lang)}; path=/; max-age=${60 * 60 * 24 * 365}`;
+  document.cookie = location.protocol === 'https:' ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
+}
+
+function applyProfileLangIfDefault(profile) {
+  const pref = profile?.preferredLang;
+  if (pref !== 'it' && pref !== 'ro') return;
+  if (window.LottoI18n?.hasSessionOverride?.()) return;
+  if (window.LottoI18n?.getLang?.() === pref) return;
+  if (window.LottoI18n?.setLang) {
+    window.LottoI18n.setLang(pref, { clearOverride: false });
+  } else {
+    try { localStorage.setItem('lotto_lang', pref); } catch {}
+    setLangCookie(pref);
+    document.documentElement.lang = pref;
+    document.documentElement.dataset.lang = pref;
+  }
+}
+
 function getCookie(name) {
   const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
   return match ? decodeURIComponent(match[1]) : null;
@@ -198,6 +219,7 @@ function saveUiCache(user, profile, isAdmin) {
         isAdmin: Boolean(isAdmin),
         selectedRuotaCode: found ? found.ruota : 'BA',
         selectedRuotaNome: found ? found.nome : 'Bari',
+        preferredLang: profile?.preferredLang === 'ro' ? 'ro' : (profile?.preferredLang === 'it' ? 'it' : undefined),
       })
     );
   } catch {
@@ -463,7 +485,7 @@ function setWheelLabels(code) {
   const mobileWheelWrap = document.getElementById('mobile-ruota-name');
   if (activeWheelEl) activeWheelEl.textContent = found.nome;
   if (mobileWheelWrap) {
-    const inner = mobileWheelWrap.querySelector('span');
+    const inner = mobileWheelWrap.querySelector('span.text-red-700') || mobileWheelWrap.lastElementChild;
     if (inner) inner.textContent = found.nome;
     else mobileWheelWrap.textContent = found.nome;
   }
@@ -502,8 +524,10 @@ function updateNavbarUI() {
 
   attachGlobalMenuListeners();
 
+  const tr = (k, fb) => (window.LottoI18n?.t ? window.LottoI18n.t(k) : fb);
+
   if (user) {
-    const name = profile?.displayName || user.displayName || user.email || 'Profilo';
+    const name = profile?.displayName || user.displayName || user.email || tr('navProfileFallback', 'Profilo');
     const safeName = name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     authSlot.innerHTML = `
       <div class="relative" id="account-menu-wrap">
@@ -514,17 +538,17 @@ function updateNavbarUI() {
           </svg>
         </button>
         <div id="account-menu-panel" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] shadow-lg shadow-slate-900/10 dark:shadow-black/40 py-1.5 z-50">
-          <a href="/configura" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Configura Ruota</a>
-          <a href="/profilo" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Mio profilo</a>
-          <a id="menu-update-link" href="/update" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Aggiorna cache</a>
+          <a href="/configura" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navConfigura', 'Configura Ruota')}</a>
+          <a href="/profilo" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navProfilo', 'Mio profilo')}</a>
+          <a id="menu-update-link" href="/update" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navUpdate', 'Aggiorna cache')}</a>
           <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
-          <button id="account-logout-btn" type="button" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer">Esci</button>
+          <button id="account-logout-btn" type="button" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer">${tr('navLogout', 'Esci')}</button>
         </div>
       </div>
     `;
   } else {
     authSlot.innerHTML = `
-      <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 whitespace-nowrap shrink-0">Accedi</a>
+      <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 whitespace-nowrap shrink-0">${tr('navLogin', 'Accedi')}</a>
     `;
   }
 }
@@ -557,6 +581,7 @@ function attachAuthListener() {
       }
       currentState = { authReady: true, user: fbUser, profile, isAdmin };
       saveUiCache(fbUser, profile, isAdmin);
+      applyProfileLangIfDefault(profile);
 
       if (syncRuotaForPage(profile?.selectedRuotaCode, fbUser.uid)) {
         return;
@@ -723,6 +748,45 @@ const LottoApp = {
     currentState.profile = { ...currentState.profile, photoURL: safeUrl };
     writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
     notifyListeners();
+  },
+  async updatePreferredLang(lang) {
+    const next = lang === 'ro' ? 'ro' : 'it';
+    // Always apply locally immediately (cookie + localStorage + live UI)
+    if (window.LottoI18n?.setLang) {
+      window.LottoI18n.setLang(next, { clearOverride: true });
+    } else {
+      try {
+        localStorage.setItem('lotto_lang', next);
+        sessionStorage.removeItem('lotto_lang_override');
+      } catch {}
+      setLangCookie(next);
+    }
+    if (!currentState.user) return { savedRemote: false, reason: 'unauthenticated' };
+    const uid = currentState.user.uid;
+    if (currentState.profile?.preferredLang === next) {
+      return { savedRemote: true };
+    }
+    try {
+      await updateDoc(doc(db, 'users', uid), {
+        preferredLang: next,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.includes('Missing or insufficient permissions') || error?.code === 'permission-denied') {
+        // Keep local preference updated without breaking UX if rules aren't deployed yet
+        currentState.profile = { ...currentState.profile, preferredLang: next };
+        writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
+        saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
+        return { savedRemote: false, reason: 'permission-denied' };
+      }
+      handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+    }
+    currentState.profile = { ...currentState.profile, preferredLang: next };
+    writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
+    saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
+    notifyListeners();
+    return { savedRemote: true };
   },
   async changePassword(oldPassword, newPassword) {
     const user = currentState.user;
@@ -905,6 +969,10 @@ attachGlobalMenuListeners();
 if (WHEEL_PATHS.has(window.location.pathname) && document.body?.dataset?.ssrRuota) {
   appendActiveRuotaToNavLinks(document.body.dataset.ssrRuota);
 }
+
+window.addEventListener('lotto:langchange', () => {
+  updateNavbarUI();
+});
 
 ensureReady();
 window.LottoApp = LottoApp;

@@ -2,13 +2,13 @@
 
       <footer class="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#121721]/60 mt-auto">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-[44px] py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <p>Lotto 90 Italia · Archivio storico informativo (1939–2022) · Nessuna previsione di gioco.</p>
+          <p data-i18n="footerDisclaimer">Lotto 90 Italia · Archivio storico informativo (1939–2022) · Nessuna previsione di gioco.</p>
           <div class="flex items-center gap-4">
-            <a href="/archivio" class="hover:text-slate-900 dark:hover:text-slate-100">Archivio</a>
-            <a href="/verifica" class="hover:text-slate-900 dark:hover:text-slate-100">Verifica</a>
-            <a href="/legenda" class="hover:text-slate-900 dark:hover:text-slate-100">Legenda 1–90</a>
-            <a href="/matrice" class="hover:text-slate-900 dark:hover:text-slate-100">Matrice</a>
-            <a href="/configura" class="hover:text-slate-900 dark:hover:text-slate-100">Configura Ruota</a>
+            <a href="/archivio" class="hover:text-slate-900 dark:hover:text-slate-100" data-i18n="archivioWord">Archivio</a>
+            <a href="/verifica" class="hover:text-slate-900 dark:hover:text-slate-100" data-i18n="navVerifica">Verifica</a>
+            <a href="/legenda" class="hover:text-slate-900 dark:hover:text-slate-100" data-i18n="footerLegenda">Legenda 1–90</a>
+            <a href="/matrice" class="hover:text-slate-900 dark:hover:text-slate-100" data-i18n="navMatrice">Matrice</a>
+            <a href="/configura" class="hover:text-slate-900 dark:hover:text-slate-100" data-i18n="navConfigura">Configura Ruota</a>
           </div>
         </div>
       </footer>
@@ -88,16 +88,16 @@
       <div class="flex items-center gap-3 mb-3">
         <img src="/apple-touch-icon.png" alt="Lotto 90" class="w-11 h-11 rounded-xl shrink-0">
         <div>
-          <h3 id="pwa-ios-title" class="text-base font-bold text-slate-900 dark:text-white leading-tight">Installa su iPhone / iPad</h3>
+          <h3 id="pwa-ios-title" class="text-base font-bold text-slate-900 dark:text-white leading-tight" data-i18n="pwaIosTitle">Installa su iPhone / iPad</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">Lotto 90 Italia</p>
         </div>
       </div>
       <ol class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 list-decimal list-inside mb-5">
-        <li>Tocca il pulsante <strong class="text-slate-900 dark:text-white">Condividi</strong> nella barra di Safari.</li>
-        <li>Scorri verso il basso e tocca <strong class="text-slate-900 dark:text-white">Aggiungi a schermata Home</strong>.</li>
-        <li>Conferma toccando <strong class="text-slate-900 dark:text-white">Aggiungi</strong> in alto a destra.</li>
+        <li data-i18n="pwaIosStep1">Tocca il pulsante Condividi nella barra di Safari.</li>
+        <li data-i18n="pwaIosStep2">Scorri verso il basso e tocca Aggiungi a schermata Home.</li>
+        <li data-i18n="pwaIosStep3">Conferma toccando Aggiungi in alto a destra.</li>
       </ol>
-      <button type="button" data-pwa-ios-close class="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
+      <button type="button" data-pwa-ios-close data-i18n="pwaIosClose" class="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
         Chiudi
       </button>
     </div>
@@ -106,9 +106,10 @@
   <!-- Offline connectivity banner -->
   <div id="pwa-offline-banner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] items-center gap-2 rounded-full bg-amber-600/95 dark:bg-amber-500/95 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg pointer-events-none whitespace-nowrap" role="status" aria-live="polite">
     <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0"></span>
-    <span>Modalità offline — archivio locale</span>
+    <span data-i18n="pwaOfflineBanner">Modalità offline — archivio locale</span>
   </div>
 
+  <script src="/assets/i18n.js?v=<%= assetVersion %>" defer></script>
   <script src="/assets/table-controls.js?v=<%= assetVersion %>" defer></script>
   <script src="/assets/offline-engine.js?v=<%= assetVersion %>" defer></script>
   <script src="/assets/pwa.js?v=<%= assetVersion %>" defer></script>

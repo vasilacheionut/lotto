@@ -4,21 +4,21 @@
 <% const isLast = pagination.page >= pagination.maxPages; %>
 <div class="<%= spacing %> shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-sm">
   <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-    Pagina <span class="font-semibold text-slate-800 dark:text-slate-200"><%= pagination.page %></span> di
+    <span data-i18n="pagPage">Pagina</span> <span class="font-semibold text-slate-800 dark:text-slate-200"><%= pagination.page %></span> <span data-i18n="pagOf">di</span>
     <span class="font-semibold text-slate-800 dark:text-slate-200"><%= pagination.maxPages %></span>
     <% if (pagination.totalCount !== undefined) { %>
       <span aria-hidden="true"> · </span>
-      <span><%= pagination.totalCount.toLocaleString('it-IT') %> record</span>
+      <span><%= pagination.totalCount.toLocaleString('it-IT') %> <span data-i18n="pagRecords">record</span></span>
     <% } %>
   </p>
 
-  <nav class="inline-flex items-center gap-1 flex-wrap justify-center" aria-label="Paginazione">
+  <nav class="inline-flex items-center gap-1 flex-wrap justify-center" aria-label="Paginazione" data-i18n-aria-label="pagAria">
     <% if (isFirst) { %>
       <span class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/60 dark:bg-[#121721]/60 text-slate-300 dark:text-slate-600 text-xs font-medium cursor-not-allowed select-none" aria-disabled="true">&laquo;</span>
-      <span class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/60 dark:bg-[#121721]/60 text-slate-300 dark:text-slate-600 text-xs font-medium cursor-not-allowed select-none" aria-disabled="true">Prec.</span>
+      <span class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/60 dark:bg-[#121721]/60 text-slate-300 dark:text-slate-600 text-xs font-medium cursor-not-allowed select-none" aria-disabled="true" data-i18n="pagPrev">Prec.</span>
     <% } else { %>
-      <a href="?first<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium" aria-label="Prima pagina">&laquo;</a>
-      <a href="?page=<%= pagination.page %>&previous<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium">Prec.</a>
+      <a href="?first<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium" aria-label="Prima pagina" data-i18n-aria-label="pagFirstAria">&laquo;</a>
+      <a href="?page=<%= pagination.page %>&previous<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium" data-i18n="pagPrev">Prec.</a>
     <% } %>
     <% for (let i = pagination.start; i <= pagination.stop; i++) { %>
       <a href="?page=<%= i %><%= qs %>" <%- pagination.page === i ? 'aria-current="page"' : '' %> class="inline-flex items-center justify-center h-8 min-w-[32px] px-2 rounded-lg border text-xs font-medium tabular-nums <%= pagination.page === i ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white shadow-sm' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800' %>">
@@ -26,11 +26,11 @@
       </a>
     <% } %>
     <% if (isLast) { %>
-      <span class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/60 dark:bg-[#121721]/60 text-slate-300 dark:text-slate-600 text-xs font-medium cursor-not-allowed select-none" aria-disabled="true">Succ.</span>
+      <span class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/60 dark:bg-[#121721]/60 text-slate-300 dark:text-slate-600 text-xs font-medium cursor-not-allowed select-none" aria-disabled="true" data-i18n="pagNext">Succ.</span>
       <span class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/60 dark:bg-[#121721]/60 text-slate-300 dark:text-slate-600 text-xs font-medium cursor-not-allowed select-none" aria-disabled="true">&raquo;</span>
     <% } else { %>
-      <a href="?page=<%= pagination.page %>&next<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium">Succ.</a>
-      <a href="?last<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium" aria-label="Ultima pagina">&raquo;</a>
+      <a href="?page=<%= pagination.page %>&next<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium" data-i18n="pagNext">Succ.</a>
+      <a href="?last<%= qs %>" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium" aria-label="Ultima pagina" data-i18n-aria-label="pagLastAria">&raquo;</a>
     <% } %>
   </nav>
 </div>

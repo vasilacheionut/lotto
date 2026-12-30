@@ -3,20 +3,20 @@
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
     <% if (filterRuota === 'ALL') { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="verHeadingPrefix">Verifica —</span> <span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></h1>
     <% } else { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — <span class="text-red-700 dark:text-red-400"><%= filterNome %></span></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="verHeadingPrefix">Verifica —</span> <span class="text-red-700 dark:text-red-400"><%= filterNome %></span></h1>
     <% } %>
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      Cerca quante volte compaiono i tuoi numeri su
+      <span data-i18n="verSubtitlePrefix">Cerca quante volte compaiono i tuoi numeri su</span>
       <% if (filterRuota === 'ALL') { %>
-        <span class="font-semibold text-slate-900 dark:text-white">Archivio <span class="text-red-700 dark:text-red-400">completo</span></span>
+        <span class="font-semibold text-slate-900 dark:text-white"><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></span>
       <% } else { %>
         <span class="font-semibold text-red-700 dark:text-red-400"><%= filterNome %></span>
       <% } %>
       <% if (verifica) { %>
         <span aria-hidden="true"> · </span>
-        <span class="font-semibold text-slate-900 dark:text-white"><%= totalMatches.toLocaleString('it-IT') %> estrazioni trovate</span>
+        <span class="font-semibold text-slate-900 dark:text-white"><%= totalMatches.toLocaleString('it-IT') %> <span data-i18n="verMatchesSuffix">estrazioni trovate</span></span>
         <% if (typeof elapsedMs === 'number') { %>
           <span class="text-slate-400 dark:text-slate-500"> (<%= elapsedMs %> ms)</span>
         <% } %>
@@ -32,29 +32,29 @@
     <input type="hidden" name="ruota" value="<%= filterRuota %>">
     <div class="flex items-end gap-3">
       <div>
-        <label for="verifica_min" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Minimo</label>
+        <label for="verifica_min" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="verMin">Minimo</label>
         <input type="number" id="verifica_min" name="verifica_min" value="<%= verifica_min %>" min="0" max="5" class="h-10 w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
       </div>
       <div>
-        <label for="verifica_max" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Massimo</label>
+        <label for="verifica_max" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="verMax">Massimo</label>
         <input type="number" id="verifica_max" name="verifica_max" value="<%= verifica_max %>" min="0" max="5" class="h-10 w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
       </div>
     </div>
     <div class="flex-1">
-      <label for="verifica" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Numeri da verificare (1–90, separati da virgola)</label>
-      <input type="text" id="verifica" name="verifica" value="<%= verifica %>" placeholder="Es. 58, 22, 47, 49, 69" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
+      <label for="verifica" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="verInputLabel">Numeri da verificare (1–90, separati da virgola)</label>
+      <input type="text" id="verifica" name="verifica" value="<%= verifica %>" placeholder="Es. 58, 22, 47, 49, 69" data-i18n-placeholder="verInputPlaceholder" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] px-3 text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 whitespace-nowrap cursor-pointer">
+      <button id="verifica-submit-btn" type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 whitespace-nowrap cursor-pointer" data-i18n="verSubmit">
         Verifica
       </button>
       <% if (numbers && numbers.length > 0) { %>
-        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap cursor-pointer">
+        <button id="save-check-btn" type="button" class="hidden h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap cursor-pointer" data-i18n="verSave">
           Salva
         </button>
       <% } %>
       <% if (numbers && numbers.length > 0 && totalMatches > 0) { %>
-        <a href="/api/export/verifica?ruota=<%= encodeURIComponent(filterRuota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap" title="Esporta risultati in CSV (max 10.000 righe)">
+        <a href="/api/export/verifica?ruota=<%= encodeURIComponent(filterRuota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap" title="Esporta risultati in CSV (max 10.000 righe)" data-i18n-title="verCsvTitle">
           CSV
         </a>
       <% } %>
@@ -68,7 +68,7 @@
 
   <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto table-scroll">
     <% for (const r of selectableRuote) { %>
-      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0e14] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' %>">
+      <a href="/verifica?ruota=<%= encodeURIComponent(r.ruota) %>&verifica=<%= encodeURIComponent(verifica) %>&verifica_min=<%= verifica_min %>&verifica_max=<%= verifica_max %>" class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0e14] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' %>" <%- r.ruota === 'ALL' ? 'data-i18n="archivioCompleto"' : '' %>>
         <%= r.nome %>
       </a>
     <% } %>
@@ -78,19 +78,19 @@
 <% if (totalMatches > 0 && typeof verificaStats === 'object' && verificaStats) { %>
   <div class="mb-3 shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
     <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] px-3.5 py-2.5">
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">Ritardo attuale</p>
-      <p class="mt-0.5 font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums"><%= verificaStats.ritardo !== null ? verificaStats.ritardo.toLocaleString('it-IT') : '—' %> <span class="text-[10px] font-normal text-slate-500"><%= filterRuota === 'ALL' ? 'righe' : 'estr.' %></span></p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="verKpiDelay">Ritardo attuale</p>
+      <p class="mt-0.5 font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums"><%= verificaStats.ritardo !== null ? verificaStats.ritardo.toLocaleString('it-IT') : '—' %> <span class="text-[10px] font-normal text-slate-500" data-i18n="<%= filterRuota === 'ALL' ? 'verKpiRows' : 'verKpiDraws' %>"><%= filterRuota === 'ALL' ? 'righe' : 'estr.' %></span></p>
     </div>
     <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] px-3.5 py-2.5">
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">Ultima uscita</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="verKpiLastHit">Ultima uscita</p>
       <p class="mt-0.5 font-mono text-base font-bold text-red-700 dark:text-red-400 tabular-nums"><%= verificaStats.ultimaData || '—' %></p>
     </div>
     <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] px-3.5 py-2.5">
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">Intervallo medio</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="verKpiAvgGap">Intervallo medio</p>
       <p class="mt-0.5 font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums"><%= verificaStats.mediaIntervallo !== null ? verificaStats.mediaIntervallo.toLocaleString('it-IT') : '—' %></p>
     </div>
     <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] px-3.5 py-2.5">
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">Ritardo storico max</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="verKpiMaxDelay">Ritardo storico max</p>
       <p class="mt-0.5 font-mono text-base font-bold text-sky-700 dark:text-sky-400 tabular-nums"><%= verificaStats.maxRitardo !== null ? verificaStats.maxRitardo.toLocaleString('it-IT') : '—' %></p>
     </div>
   </div>
@@ -98,7 +98,7 @@
 
 <!-- User saved checks (loaded from Firestore when signed in) -->
 <section id="saved-checks-section" class="hidden mb-4 shrink-0 max-h-36 overflow-y-auto table-scroll rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4">
-  <h2 class="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-2">Verifiche salvate</h2>
+  <h2 class="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-2" data-i18n="verSavedTitle">Verifiche salvate</h2>
   <div id="saved-checks-list" class="divide-y divide-slate-100 dark:divide-slate-800/70"></div>
 </section>
 

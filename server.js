@@ -21,6 +21,7 @@ function getAssetVersion() {
     'assets/matrice.js',
     'assets/verifica.js',
     'assets/table-controls.js',
+    'assets/i18n.js',
   ]) {
     try {
       const st = fs.statSync(path.join(__dirname, rel));
@@ -287,7 +288,7 @@ function handleArchivio(req, res) {
   const totalCount = store.getArchivioCount();
   const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
   const rows = store.getArchivioPage(PAGE_SIZE, pagination.selectedEnd);
-  res.render('archivio', { title: 'Archivio completo', rows, pagination, viewportLock: true });
+  res.render('archivio', { title: 'Archivio Completo', rows, pagination, viewportLock: true });
 }
 app.get('/archivio', handleArchivio);
 app.get('/archivio.php', redirectPhp('/archivio'));

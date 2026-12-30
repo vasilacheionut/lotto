@@ -17,6 +17,7 @@ const PRECACHE_STATIC = [
   '/assets/matrice.js',
   '/assets/verifica.js',
   '/assets/table-controls.js',
+  '/assets/i18n.js',
 ];
 
 const PRECACHE_DATA = [

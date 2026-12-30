@@ -8,12 +8,12 @@
   <input type="hidden" name="ruota" value="<%= _ruotaCode %>">
   <input type="hidden" name="verifica_min" value="<%= typeof verifica_min !== 'undefined' ? verifica_min : 1 %>">
   <input type="hidden" name="verifica_max" value="<%= typeof verifica_max !== 'undefined' ? verifica_max : 5 %>">
-  <input type="text" name="verifica" placeholder="Verifica es. 9, 11, 27 (<%= _label %>)" value="<%= typeof verifica !== 'undefined' ? verifica : '' %>" class="h-9 flex-1 sm:flex-none sm:w-52 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-xs sm:text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
-  <button type="submit" class="h-9 px-3.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white dark:text-slate-100 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
+  <input type="text" name="verifica" placeholder="Verifica es. 9, 11, 27 (<%= _label %>)" data-i18n-placeholder="qvPlaceholder" data-i18n-vars='<%- JSON.stringify({ label: _label }) %>' value="<%= typeof verifica !== 'undefined' ? verifica : '' %>" class="h-9 flex-1 sm:flex-none sm:w-52 rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-xs sm:text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500">
+  <button type="submit" data-i18n="qvSubmit" class="h-9 px-3.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white dark:text-slate-100 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
     Verifica
   </button>
   <% if (typeof showSavedLink !== 'undefined' && showSavedLink) { %>
-    <a href="<%= _savedHref %>" class="h-9 px-2.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 hover:border-red-400/60 whitespace-nowrap" title="Vai alle verifiche salvate">
+    <a href="<%= _savedHref %>" data-i18n="qvSaved" data-i18n-title="qvSavedTitle" class="h-9 px-2.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 hover:border-red-400/60 whitespace-nowrap" title="Vai alle verifiche salvate">
       Salvati
     </a>
   <% } %>

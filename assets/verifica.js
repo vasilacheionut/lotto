@@ -24,56 +24,67 @@ const parityBallCls = (num) => {
   return `ball-${c1}${c2}`;
 };
 
+const t = (k, v) => (window.LottoI18n ? window.LottoI18n.t(k, v) : k);
+let lastSavedItems = null;
+
+function drawSavedChecks(items) {
+  if (!savedSection || !savedList) return;
+  if (!items || !items.length) {
+    savedSection.classList.add('hidden');
+    return;
+  }
+  savedSection.classList.remove('hidden');
+  savedList.innerHTML = items
+    .map((item) => {
+      const safeText = esc(item.numbersText || '');
+      const safeId = esc(item.id || '');
+      const url = `/verifica?ruota=${encodeURIComponent(item.ruotaCode)}&verifica=${encodeURIComponent(item.numbersText)}&verifica_min=${encodeURIComponent(item.minMatch)}&verifica_max=${encodeURIComponent(item.maxMatch)}`;
+      const nums = String(item.numbersText || '')
+        .split(/[\s,;]+/)
+        .map((tok) => parseInt(tok, 10))
+        .filter((n) => Number.isInteger(n) && n >= 1 && n <= 90);
+      const badges = nums.length
+        ? `<span class="inline-flex flex-wrap items-center gap-1">${nums.map((n) => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full font-mono text-[11px] font-bold tabular-nums ${parityBallCls(n)}">${n}</span>`).join('')}</span>`
+        : safeText;
+      const wheelLabel = item.ruotaCode === 'ALL' ? (window.LottoI18n ? t('archivioCompleto') : 'Archivio Completo') : item.ruotaCode;
+      const countLabel = t('verSavedCount', { min: item.minMatch, max: item.maxMatch, count: item.matchCount });
+      return `
+        <div class="py-2 flex items-center justify-between gap-4 text-sm">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <a href="${url}" class="inline-flex items-center gap-1 hover:opacity-85">${badges}</a>
+            <span class="text-slate-400 dark:text-slate-600">·</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">${esc(wheelLabel)} · ${esc(countLabel)}</span>
+          </div>
+          <button data-del-id="${safeId}" type="button" class="text-xs font-medium text-red-700 dark:text-red-400 hover:underline shrink-0 cursor-pointer">${esc(t('verSavedDelete'))}</button>
+        </div>
+      `;
+    })
+    .join('');
+
+  savedList.querySelectorAll('[data-del-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        await LottoApp.deleteSavedCheck(btn.dataset.delId);
+        await renderSavedChecks();
+      } catch (err) {
+        if (saveMsg) {
+          saveMsg.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400');
+          saveMsg.classList.add('text-red-700', 'dark:text-red-400', 'break-words');
+          saveMsg.textContent = err?.message || t('verDeleteError');
+        }
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
 async function renderSavedChecks() {
   if (!savedSection || !savedList) return;
   try {
     const items = await LottoApp.listSavedChecks();
-    if (!items.length) {
-      savedSection.classList.add('hidden');
-      return;
-    }
-    savedSection.classList.remove('hidden');
-    savedList.innerHTML = items
-      .map((item) => {
-        const safeText = esc(item.numbersText || '');
-        const safeId = esc(item.id || '');
-        const url = `/verifica?ruota=${encodeURIComponent(item.ruotaCode)}&verifica=${encodeURIComponent(item.numbersText)}&verifica_min=${encodeURIComponent(item.minMatch)}&verifica_max=${encodeURIComponent(item.maxMatch)}`;
-        const nums = String(item.numbersText || '')
-          .split(/[\s,;]+/)
-          .map((t) => parseInt(t, 10))
-          .filter((n) => Number.isInteger(n) && n >= 1 && n <= 90);
-        const badges = nums.length
-          ? `<span class="inline-flex flex-wrap items-center gap-1">${nums.map((n) => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full font-mono text-[11px] font-bold tabular-nums ${parityBallCls(n)}">${n}</span>`).join('')}</span>`
-          : safeText;
-        return `
-          <div class="py-2 flex items-center justify-between gap-4 text-sm">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <a href="${url}" class="inline-flex items-center gap-1 hover:opacity-85">${badges}</a>
-              <span class="text-slate-400 dark:text-slate-600">·</span>
-              <span class="text-xs text-slate-500 dark:text-slate-400">${item.ruotaCode === 'ALL' ? 'Archivio completo' : esc(item.ruotaCode)} · ${esc(item.minMatch)}–${esc(item.maxMatch)} estratti · ${esc(item.matchCount)} risultati</span>
-            </div>
-            <button data-del-id="${safeId}" type="button" class="text-xs font-medium text-red-700 dark:text-red-400 hover:underline shrink-0 cursor-pointer">Elimina</button>
-          </div>
-        `;
-      })
-      .join('');
-
-    savedList.querySelectorAll('[data-del-id]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        btn.disabled = true;
-        try {
-          await LottoApp.deleteSavedCheck(btn.dataset.delId);
-          await renderSavedChecks();
-        } catch (err) {
-          if (saveMsg) {
-            saveMsg.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400');
-            saveMsg.classList.add('text-red-700', 'dark:text-red-400', 'break-words');
-            saveMsg.textContent = err?.message || "Errore durante l'eliminazione.";
-          }
-          btn.disabled = false;
-        }
-      });
-    });
+    lastSavedItems = items;
+    drawSavedChecks(items);
   } catch (e) {
     console.error(e);
   }
@@ -84,31 +95,31 @@ LottoApp.onReady(({ user }) => {
     if (saveBtn) saveBtn.classList.remove('hidden');
     renderSavedChecks();
   } else {
+    lastSavedItems = null;
     if (saveBtn) saveBtn.classList.add('hidden');
     if (savedSection) savedSection.classList.add('hidden');
   }
 });
 
 saveBtn?.addEventListener('click', async () => {
-  const prevLabel = saveBtn.textContent;
   saveBtn.disabled = true;
-  saveBtn.textContent = 'Salvataggio...';
+  saveBtn.textContent = t('verSaving');
   saveMsg?.classList.remove('hidden', 'text-red-700', 'dark:text-red-400', 'text-emerald-700', 'dark:text-emerald-400');
   try {
     await LottoApp.saveCheck(currentRuota, currentText, currentNums, currentMin, currentMax, currentMatches);
     if (saveMsg) {
-      saveMsg.textContent = 'Combinazione salvata nel tuo account.';
+      saveMsg.textContent = t('verSavedSuccess');
       saveMsg.classList.add('text-emerald-700', 'dark:text-emerald-400');
     }
     await renderSavedChecks();
   } catch (err) {
     if (saveMsg) {
-      saveMsg.textContent = err.message || 'Errore nel salvataggio.';
+      saveMsg.textContent = err.message || t('verSavedError');
       saveMsg.classList.add('text-red-700', 'dark:text-red-400', 'break-words');
     }
   } finally {
     saveBtn.disabled = false;
-    saveBtn.textContent = prevLabel;
+    saveBtn.textContent = t('verSave');
   }
 });
 
@@ -117,7 +128,7 @@ const submitBtn = document.getElementById('verifica-submit-btn');
 verificaForm?.addEventListener('submit', () => {
   if (submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Verifica...';
+    submitBtn.textContent = t('verSubmitting');
   }
 });
 
@@ -151,10 +162,10 @@ function updateVerificaHint() {
   }
   const minV = Number(minInput?.value ?? 1);
   const maxV = Number(maxInput?.value ?? 5);
-  const parts = [`${valid.length} ${valid.length === 1 ? 'numero valido' : 'numeri validi'}`];
-  if (invalidCount > 0) parts.push(`${invalidCount} fuori intervallo (1–90)`);
-  if (valid.length > 0 && minV > valid.length) parts.push(`minimo verrà regolato a ${valid.length}`);
-  if (minV > maxV) parts.push('minimo e massimo verranno invertiti');
+  const parts = [`${valid.length} ${t(valid.length === 1 ? 'verHintValidOne' : 'verHintValidMany')}`];
+  if (invalidCount > 0) parts.push(`${invalidCount} ${t('verHintOutOfRange')}`);
+  if (valid.length > 0 && minV > valid.length) parts.push(t('verHintMinAdjust', { n: valid.length }));
+  if (minV > maxV) parts.push(t('verHintSwap'));
   hintEl.textContent = parts.join(' · ');
   const warn = invalidCount > 0 || (valid.length > 0 && minV > valid.length);
   hintEl.classList.toggle('text-amber-700', warn);
@@ -172,6 +183,11 @@ function scheduleHint() {
 input?.addEventListener('input', scheduleHint);
 minInput?.addEventListener('input', scheduleHint);
 maxInput?.addEventListener('input', scheduleHint);
+
+window.addEventListener('lotto:langchange', () => {
+  if (lastSavedItems) drawSavedChecks(lastSavedItems);
+  if (input && input.value.trim()) updateVerificaHint();
+});
 
 if (input && !currentText) {
   input.focus();

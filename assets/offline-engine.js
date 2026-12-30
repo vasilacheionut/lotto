@@ -7,7 +7,16 @@
     IP: { code: 'IP', colorName: 'Viola', label: 'Dispari · Pari', ballClass: 'ball-ip' },
     II: { code: 'II', colorName: 'Rosso', label: 'Dispari · Dispari', ballClass: 'ball-ii' },
   };
-  var ARCHIVIO_OPTION = { id: 12, ruota: 'ALL', nome: 'Archivio completo' };
+  var ARCHIVIO_OPTION = { id: 12, ruota: 'ALL', nome: 'Archivio Completo' };
+  function ti(key, vars) {
+    return window.LottoI18n ? window.LottoI18n.t(key, vars) : key;
+  }
+  function getArchivioLabel() {
+    return window.LottoI18n ? window.LottoI18n.t('archivioCompleto') : 'Archivio Completo';
+  }
+  function getLocale() {
+    return window.LottoI18n ? window.LottoI18n.getLocale() : 'it-IT';
+  }
 
   var dataPromise = null;
   var store = null;
@@ -19,7 +28,7 @@
   }
 
   function fmtInt(n) {
-    return Number(n || 0).toLocaleString('it-IT');
+    return Number(n || 0).toLocaleString(getLocale());
   }
 
   function popcount30(v) {
@@ -516,7 +525,7 @@
       '<button type="submit" class="h-9 px-4 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">Verifica</button></form></div>' +
       renderDrawTable(rows, { showId: false, showFound: false, highlightRuota: true, ruotaCode: code }) +
       '<div class="mt-3 shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">' + renderParityStrip() +
-      '<a href="/archivio" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap">Apri archivio completo →</a></div>';
+      '<a href="/archivio" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap" data-i18n="openArchivioLink">Apri Archivio Completo →</a></div>';
     syncSidebar('/', 'Home', info.nome);
     wireDensity();
   }
@@ -541,15 +550,15 @@
 
     main.innerHTML =
       '<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">' +
-      '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>' +
-      '<p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">Tutte le ruote · Evidenziata: <span class="font-semibold text-red-700 dark:text-red-400">' + esc(info.nome) + ' (' + esc(code) + ')</span> · ' + fmtInt(s.total) + ' estrazioni</p></div>' +
+      '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></h1>' +
+      '<p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums"><span data-i18n="archSubtitleAll">Tutte le ruote · Evidenziata:</span> <span class="font-semibold text-red-700 dark:text-red-400">' + esc(info.nome) + ' (' + esc(code) + ')</span> · ' + fmtInt(s.total) + ' <span data-i18n="archDrawsSuffix">estrazioni</span></p></div>' +
       '<div class="flex flex-wrap items-center gap-2">' + densityControls('Tutte') +
-      '<a href="/ruota" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">Solo ' + esc(info.nome) + '</a></div></div>' +
+      '<a href="/ruota" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">' + esc(ti('archOnlyWheel', { nome: info.nome })) + '</a></div></div>' +
       archQuickVerifica +
       renderPagination(pag, '', 'top') +
       renderDrawTable(rows, { showId: true, showFound: false, highlightRuota: true, ruotaCode: code }) +
       '<div class="mt-2.5 shrink-0">' + renderParityStrip() + '</div>';
-    syncSidebar('/archivio', 'Archivio completo', info.nome);
+    syncSidebar('/archivio', getArchivioLabel(), info.nome);
     wireDensity();
   }
 
@@ -674,8 +683,8 @@
     }).join('');
 
     var heading = isAll
-      ? 'Frequenze ' + k + ' — Archivio <span class="text-red-700 dark:text-red-400">completo</span>'
-      : 'Frequenze ' + k + ' — <span class="text-red-700 dark:text-red-400">' + esc(filterNome) + '</span>';
+      ? '<span data-i18n="freqHeadingPrefix" data-i18n-vars=\'{"k":' + k + '}\'>Frequenze ' + k + ' —</span> <span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span>'
+      : '<span data-i18n="freqHeadingPrefix" data-i18n-vars=\'{"k":' + k + '}\'>Frequenze ' + k + ' —</span> <span class="text-red-700 dark:text-red-400">' + esc(filterNome) + '</span>';
 
     if (k >= 4 || (k === 3 && isAll)) {
       main.innerHTML =
@@ -831,8 +840,8 @@
 
     main.innerHTML =
       '<div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">' +
-      '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">' + (isAll ? 'Verifica — Archivio <span class="text-red-700 dark:text-red-400">completo</span>' : 'Verifica — <span class="text-red-700 dark:text-red-400">' + esc(filterNome) + '</span>') + '</h1>' +
-      '<p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">Cerca quante volte compaiono i tuoi numeri su <span class="font-semibold text-red-700 dark:text-red-400">' + esc(filterNome) + '</span>' +
+      '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">' + (isAll ? '<span data-i18n="verHeadingPrefix">Verifica —</span> <span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span>' : '<span data-i18n="verHeadingPrefix">Verifica —</span> <span class="text-red-700 dark:text-red-400">' + esc(filterNome) + '</span>') + '</h1>' +
+      '<p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums"><span data-i18n="verSubtitlePrefix">Cerca quante volte compaiono i tuoi numeri su</span> <span class="font-semibold text-red-700 dark:text-red-400">' + esc(isAll ? getArchivioLabel() : filterNome) + '</span>' +
       (verifica ? ' · <span class="font-semibold text-slate-900 dark:text-white">' + fmtInt(matchedIdx.length) + ' estrazioni trovate</span> <span class="text-slate-400">(' + elapsedMs + ' ms)</span>' : '') + '</p></div>' +
       densityControls('Tutte') + '</div>' +
       '<div class="mb-4 shrink-0 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
@@ -914,7 +923,7 @@
         '<div class="mt-2.5 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden"><div class="h-full rounded-full bg-sky-500 dark:bg-sky-400" style="width:' + barPct + '%"></div></div></div>';
     }
 
-    var chips = '<a href="/legenda?ruota=ALL" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border ' + (isAll ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300') + '">Archivio completo</a>' +
+    var chips = '<a href="/legenda?ruota=ALL" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border ' + (isAll ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300') + '" data-i18n="archivioCompleto">' + esc(getArchivioLabel()) + '</a>' +
       s.ruote.map(function (r) {
         var act = r.ruota === filterRuota;
         return '<a href="/legenda?ruota=' + encodeURIComponent(r.ruota) + '" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border ' + (act ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300') + '">' + esc(r.nome) + '</a>';
@@ -922,9 +931,9 @@
 
     main.innerHTML =
       '<div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">' +
-      '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Classi Parità Cifre <span class="font-mono text-lg font-semibold text-slate-500">(PP / PI / IP / II)</span></h1>' +
-      '<p class="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums">Tutti i 90 numeri del Lotto · Incidenza reale su <span class="font-semibold text-red-700 dark:text-red-400">' + esc(filterNome) + '</span> · ' + fmtInt(idxObj.length) + ' estrazioni</p></div>' +
-      '<a href="/archivio" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap self-start sm:self-auto">Apri archivio completo →</a></div>' +
+      '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="legTitle">Classi Parità Cifre</span> <span class="font-mono text-lg font-semibold text-slate-500">(PP / PI / IP / II)</span></h1>' +
+      '<p class="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums"><span data-i18n="legSubPrefix">Tutti i 90 numeri del Lotto ·</span> <span data-i18n="legSubInc">Incidenza reale su</span> <span class="font-semibold text-red-700 dark:text-red-400">' + esc(isAll ? getArchivioLabel() : filterNome) + '</span> · ' + fmtInt(idxObj.length) + ' <span data-i18n="archDrawsSuffix">estrazioni</span></p></div>' +
+      '<a href="/archivio" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap self-start sm:self-auto" data-i18n="openArchivioLink">Apri Archivio Completo →</a></div>' +
       '<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll">' + chips + '</div>' +
       '<section class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6"><div class="mb-4 flex flex-wrap items-center justify-between gap-2">' +
       '<h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Classi Parità Cifre (PP / PI / IP / II) — 1 a 90</h2>' +
@@ -1001,6 +1010,9 @@
       else if (cleanPath === '/verifica') renderVerificaOffline(main, s, sp);
       else if (cleanPath === '/legenda') renderLegendaOffline(main, s, sp);
       else if (cleanPath === '/configura') renderConfiguraOffline(main, s);
+      if (window.LottoI18n && window.LottoI18n.apply) {
+        window.LottoI18n.apply(main);
+      }
     } catch {
       main.innerHTML =
         '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121721] p-8 text-center">' +
@@ -1029,6 +1041,12 @@
       renderCurrentRoute();
     }
   }
+
+  window.addEventListener('lotto:langchange', function () {
+    if (window.__LOTTO_OFFLINE) {
+      renderCurrentRoute();
+    }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

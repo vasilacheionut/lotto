@@ -2,18 +2,18 @@
 
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Ruota <span class="text-red-700 dark:text-red-400"><%= nome %></span></h1>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="ruotaWord">Ruota</span> <span class="text-red-700 dark:text-red-400"><%= nome %></span></h1>
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      Codice <span class="font-mono font-semibold text-slate-800 dark:text-slate-200"><%= ruota %></span>
+      <span data-i18n="ruotaCode">Codice</span> <span class="font-mono font-semibold text-slate-800 dark:text-slate-200"><%= ruota %></span>
       <span aria-hidden="true"> · </span>
-      <%= pagination.totalCount.toLocaleString('it-IT') %> estrazioni archiviate
+      <%= pagination.totalCount.toLocaleString('it-IT') %> <span data-i18n="ruotaArchivedDraws">estrazioni archiviate</span>
     </p>
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
     <%- include('partials/table_controls') %>
-    <a href="/frequenze1?ruota=<%= encodeURIComponent(ruota) %>" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Frequenze</a>
-    <a href="/configura" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Cambia ruota</a>
+    <a href="/frequenze1?ruota=<%= encodeURIComponent(ruota) %>" data-i18n="ruotaFreqBtn" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Frequenze</a>
+    <a href="/configura" data-i18n="ruotaChangeBtn" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Cambia ruota</a>
   </div>
 </div>
 

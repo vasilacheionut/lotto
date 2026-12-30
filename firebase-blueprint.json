@@ -45,6 +45,11 @@
           "enum": ["user", "admin"],
           "description": "Authorization role. Self-registration is restricted to user."
         },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["it", "ro"],
+          "description": "Optional default UI language preference (it or ro)."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",

@@ -51,7 +51,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'uid', 'firstname', 'lastname', 'displayName', 'photoURL',
-          'selectedRuotaId', 'selectedRuotaCode', 'role', 'createdAt', 'updatedAt'
+          'selectedRuotaId', 'selectedRuotaCode', 'role', 'preferredLang', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
         && data.uid == expectedUid
@@ -62,6 +62,7 @@ service cloud.firestore {
         && data.selectedRuotaId is int && data.selectedRuotaId >= 1 && data.selectedRuotaId <= 11
         && isValidRuotaCode(data.selectedRuotaCode)
         && data.role in ['user', 'admin']
+        && (!('preferredLang' in data) || (data.preferredLang is string && data.preferredLang in ['it', 'ro']))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -128,11 +129,12 @@ service cloud.firestore {
               incoming().diff(existing()).affectedKeys().hasOnly(['selectedRuotaId', 'selectedRuotaCode', 'updatedAt'])
               || incoming().diff(existing()).affectedKeys().hasOnly(['firstname', 'lastname', 'displayName', 'updatedAt'])
               || incoming().diff(existing()).affectedKeys().hasOnly(['photoURL', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['preferredLang', 'updatedAt'])
             )
           )
           || (
             isAdmin()
-            && incoming().diff(existing()).affectedKeys().hasOnly(['firstname', 'lastname', 'displayName', 'selectedRuotaId', 'selectedRuotaCode', 'role', 'updatedAt'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['firstname', 'lastname', 'displayName', 'selectedRuotaId', 'selectedRuotaCode', 'role', 'preferredLang', 'updatedAt'])
           )
         );
 

@@ -471,7 +471,7 @@
       PARITY_THEO[pCode] = numeriByParity[pCode].length;
     }
 
-    var selectableRuote = ruote.concat([{ id: 12, ruota: 'ALL', nome: 'Archivio completo' }]);
+    var selectableRuote = ruote.concat([{ id: 12, ruota: 'ALL', nome: 'Archivio Completo' }]);
     var validRuotaCodes = new Set(selectableRuote.map(function (r) { return r.ruota; }));
     if (!validRuotaCodes.has(state.ruota)) {
       state.ruota = validRuotaCodes.has(META.defaultRuota) ? META.defaultRuota : 'ALL';
@@ -1441,15 +1441,21 @@
     }
 
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      el.textContent = t(el.dataset.i18n);
-    });
-    document.querySelectorAll('.m-lang-btn').forEach(function (b) {
-      var act = b.dataset.langSet === lang;
-      b.className = 'm-lang-btn h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer ' + (act ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400');
+      var k = el.dataset.i18n;
+      var dict = I18N[lang] || I18N.it;
+      if (dict[k] !== undefined || I18N.it[k] !== undefined) {
+        el.textContent = t(k);
+      }
     });
     var prevBtn = document.getElementById('m-cutoff-prev');
     if (prevBtn) prevBtn.title = t('cutoffPrevTitle');
     if (dateInput) dateInput.title = t('cutoffDateTitle');
+
+    var ruotaSel = document.getElementById('m-ruota-select');
+    if (ruotaSel) {
+      var allOpt = ruotaSel.querySelector('option[value="ALL"]');
+      if (allOpt) allOpt.textContent = lang === 'ro' ? 'Arhiva Completă' : 'Archivio Completo';
+    }
 
     var clearBtn = document.getElementById('m-clear-filters-btn');
     if (clearBtn) clearBtn.classList.toggle('hidden', !hasF);
@@ -1457,7 +1463,8 @@
     var sub = document.getElementById('matrice-subtitle');
     if (sub) {
       var rInfo = ds.selectableRuote.find(function (r) { return r.ruota === state.ruota; });
-      sub.textContent = (rInfo ? rInfo.nome : state.ruota) + ' · ' + fmt(sliceInfo.windowDraws.length) + ' ' + t('subtitleDraws') + (sliceInfo.useFilter ? t('subtitleFiltered') : '') + ' · ' + t('subtitleDesc');
+      var rLabel = state.ruota === 'ALL' ? (lang === 'ro' ? 'Arhiva Completă' : 'Archivio Completo') : (rInfo ? rInfo.nome : state.ruota);
+      sub.textContent = rLabel + ' · ' + fmt(sliceInfo.windowDraws.length) + ' ' + t('subtitleDraws') + (sliceInfo.useFilter ? t('subtitleFiltered') : '') + ' · ' + t('subtitleDesc');
     }
   }
 
@@ -1554,13 +1561,11 @@
         render();
       });
     });
-    document.querySelectorAll('.m-lang-btn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var next = b.dataset.langSet === 'ro' ? 'ro' : 'it';
-        lang = next;
-        try { localStorage.setItem(LANG_KEY, next); } catch {}
-        render();
-      });
+    window.addEventListener('lotto:langchange', function (ev) {
+      var next = ev && ev.detail && ev.detail.lang === 'ro' ? 'ro' : 'it';
+      if (lang === next) return;
+      lang = next;
+      if (dataset) render();
     });
     document.getElementById('m-cutoff-date')?.addEventListener('change', function (e) {
       state.cutoffDate = e.target.value || '';

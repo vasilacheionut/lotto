@@ -3,34 +3,33 @@
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
     <% if (filterRuota === 'ALL') { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Frequenze <%= k %> — Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="freqHeadingPrefix" data-i18n-vars='{"k":<%= k %>}'>Frequenze <%= k %> —</span> <span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></h1>
     <% } else { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Frequenze <%= k %> — <span class="text-red-700 dark:text-red-400"><%= filterNome %></span></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="freqHeadingPrefix" data-i18n-vars='{"k":<%= k %>}'>Frequenze <%= k %> —</span> <span class="text-red-700 dark:text-red-400"><%= filterNome %></span></h1>
     <% } %>
     <% const sortSuffix = sort !== 'key' ? '&sort=' + encodeURIComponent(sort) : ''; %>
     <% const nextFreqSort = sort === 'freq_desc' ? 'freq_asc' : sort === 'freq_asc' ? 'key' : 'freq_desc'; %>
     <% const freqSortTitle = sort === 'freq_desc' ? 'Ordinato decrescente — clicca per crescente' : sort === 'freq_asc' ? 'Ordinato crescente — clicca per tornare a N1–N' + k : 'Clicca per ordinare per frequenza (decrescente)'; %>
+    <% const freqRangeStr = k === 1 ? 'N1: 1–90' : 'N1..N' + k; %>
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %>
-      <span aria-hidden="true"> · </span>
-      <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche
+      <span data-i18n="freqUniquePrefix" data-i18n-vars='{"k":<%= k %>,"unit":"<%= k === 1 ? "numero" : "numeri" %>","total":"<%= totalCount.toLocaleString('it-IT') %>"}' id="freq-unique-prefix">Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %> · <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche</span>
       <% if (sort === 'freq_desc') { %>
-        ordinate per frequenza decrescente
+        <span data-i18n="freqSortDesc">ordinate per frequenza decrescente</span>
       <% } else if (sort === 'freq_asc') { %>
-        ordinate per frequenza crescente
+        <span data-i18n="freqSortAsc">ordinate per frequenza crescente</span>
       <% } else { %>
-        ordinate in ordine crescente (<%= k === 1 ? 'N1: 1–90' : 'N1..N' + k %>)
+        <span data-i18n="freqSortKey" data-i18n-vars='{"range":"<%= freqRangeStr %>"}'>ordinate in ordine crescente (<%= freqRangeStr %>)</span>
       <% } %>
       <% if (filterRuota === 'ALL') { %>
         <span aria-hidden="true"> · </span>
-        Ruota e ultima estrazione da Archivio completo (frequenza sommata su 11 ruote)
+        <span data-i18n="freqAllNote">Ruota e ultima estrazione da Archivio Completo (frequenza sommata su 11 ruote)</span>
       <% } %>
     </p>
   </div>
 
   <div class="inline-flex max-w-full shrink-0 items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1 overflow-x-auto table-scroll self-start sm:self-auto" role="tablist" aria-label="Tipo di frequenza">
     <% for (let i = 1; i <= 5; i++) { %>
-      <a href="/frequenze<%= i %>?ruota=<%= encodeURIComponent(filterRuota) %><%= sortSuffix %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">
+      <a href="/frequenze<%= i %>?ruota=<%= encodeURIComponent(filterRuota) %><%= sortSuffix %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>" <%- i === 1 ? 'data-i18n="freqTab1"' : 'data-i18n="freqTabN" data-i18n-vars=\'{"i":' + i + '}\'' %>>
         <%= i %> <%= i === 1 ? 'numero' : 'num.' %>
       </a>
     <% } %>
@@ -40,12 +39,12 @@
 <div class="mb-3 shrink-0 flex items-center justify-between gap-2">
   <div class="flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll min-w-0">
     <% for (const r of selectableRuote) { %>
-      <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(r.ruota) %><%= sortSuffix %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
+      <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(r.ruota) %><%= sortSuffix %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>" <%- r.ruota === 'ALL' ? 'data-i18n="archivioCompleto"' : '' %>>
         <%= r.nome %>
       </a>
     <% } %>
   </div>
-  <button type="button" id="freq-export-csv" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer" title="Esporta pagina corrente in CSV">
+  <button type="button" id="freq-export-csv" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer" title="Esporta pagina corrente in CSV" data-i18n-title="freqCsvTitle">
     CSV
   </button>
 </div>
@@ -62,8 +61,8 @@
       <thead class="bg-slate-100/95 dark:bg-[#181f2c]/95 text-slate-600 dark:text-slate-300 sticky top-0 z-10 backdrop-blur border-b border-slate-200 dark:border-slate-700/80">
         <tr>
           <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80">#</th>
-          <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80"><%= filterRuota === 'ALL' ? 'Ruota Tutte' : 'Ruota' %></th>
-          <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80">Ultima data</th>
+          <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80" data-i18n="<%= filterRuota === 'ALL' ? 'freqColRuotaAll' : 'freqColRuota' %>"><%= filterRuota === 'ALL' ? 'Ruota Tutte' : 'Ruota' %></th>
+          <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80" data-i18n="freqColLastDate">Ultima data</th>
           <% for (let i = 1; i <= k; i++) { %>
             <th class="px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white">
               <% if (i === 1) { %>
@@ -76,10 +75,10 @@
               <% } %>
             </th>
           <% } %>
-          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80">Ultima estrazione</th>
+          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80" data-i18n="freqColLastDraw">Ultima estrazione</th>
           <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-right w-48">
             <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(filterRuota) %>&sort=<%= nextFreqSort %>" title="<%= freqSortTitle %>" class="inline-flex items-center justify-end gap-1.5 hover:text-red-700 dark:hover:text-red-400 <%= sort !== 'key' ? 'text-red-700 dark:text-red-400' : '' %>" aria-label="<%= freqSortTitle %>">
-              <span><%= filterRuota === 'ALL' ? 'Frequenza totale' : 'Frequenza' %></span>
+              <span data-i18n="<%= filterRuota === 'ALL' ? 'freqColFreqAll' : 'freqColFreq' %>"><%= filterRuota === 'ALL' ? 'Frequenza totale' : 'Frequenza' %></span>
               <% if (sort === 'freq_desc') { %>
                 <span class="font-mono text-xs" aria-hidden="true">↓</span>
               <% } else if (sort === 'freq_asc') { %>
@@ -111,7 +110,7 @@
             <td class="px-4 py-1.5 border-l border-slate-100 dark:border-slate-800/70">
               <div class="inline-flex items-center justify-center gap-2">
                 <% if (key.drawId) { %>
-                  <a href="/archivio?page=<%= drawPage %>" title="Apri in Archivio completo" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">#<%= key.drawId %></a>
+                  <a href="/archivio?page=<%= drawPage %>" title="Apri in Archivio Completo" data-i18n-title="freqOpenInArchivio" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">#<%= key.drawId %></a>
                 <% } %>
                 <% if (key.drawNums && key.drawNums.length) { %>
                   <span class="inline-flex items-center gap-1.5">
@@ -145,6 +144,20 @@
   document.querySelectorAll('.freq-bar[data-pct]').forEach(function (el) {
     el.style.width = el.getAttribute('data-pct') + '%';
   });
+
+  (function () {
+    var kVal = <%- JSON.stringify(k) %>;
+    var totalVal = <%- JSON.stringify(totalCount) %>;
+    function updateFreqUnit() {
+      var el = document.getElementById('freq-unique-prefix');
+      if (!el || !window.LottoI18n) return;
+      var unit = window.LottoI18n.t(kVal === 1 ? 'freqCombo1' : 'freqComboN');
+      var loc = window.LottoI18n.getLocale();
+      el.textContent = window.LottoI18n.t('freqUniquePrefix', { k: kVal, unit: unit, total: totalVal.toLocaleString(loc) });
+    }
+    updateFreqUnit();
+    window.addEventListener('lotto:langchange', updateFreqUnit);
+  })();
 
   document.getElementById('freq-export-csv')?.addEventListener('click', function () {
     var k = <%- JSON.stringify(k) %>;

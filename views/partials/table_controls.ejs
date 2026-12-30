@@ -1,13 +1,13 @@
-<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Controlli colonne tabella">
-  <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne">
-    <button type="button" data-density-set="compact" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>
-    <button type="button" data-density-set="full" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button>
+<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Controlli colonne tabella" data-i18n-aria-label="tblCtrlAria">
+  <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne" data-i18n-aria-label="tblDensityAria">
+    <button type="button" data-density-set="compact" aria-pressed="false" data-i18n="tblCompact" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>
+    <button type="button" data-density-set="full" aria-pressed="false" data-i18n="tblFull" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button>
   </div>
-  <div class="inline-flex items-center gap-1 overflow-x-auto max-w-full table-scroll" role="group" aria-label="Gruppi di colonne">
-    <button type="button" data-grp-toggle="parita" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi conteggio PP / PI / IP / II">Parità</button>
-    <button type="button" data-grp-toggle="dist" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi distanze d1–d5, dP, dI">Distanze</button>
-    <button type="button" data-grp-toggle="val" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi valore cifre v1–v5">Valore</button>
-    <button type="button" data-grp-toggle="c1" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi decine c1 (0–9)">Decine</button>
-    <button type="button" data-grp-toggle="c2" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi unità c2 (0–9)">Unità</button>
+  <div class="inline-flex items-center gap-1 overflow-x-auto max-w-full table-scroll" role="group" aria-label="Gruppi di colonne" data-i18n-aria-label="tblGroupsAria">
+    <button type="button" data-grp-toggle="parita" aria-pressed="true" data-i18n="tblGrpParita" data-i18n-title="tblGrpParitaTitle" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi conteggio PP / PI / IP / II">Parità</button>
+    <button type="button" data-grp-toggle="dist" aria-pressed="true" data-i18n="tblGrpDist" data-i18n-title="tblGrpDistTitle" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi distanze d1–d5, dP, dI">Distanze</button>
+    <button type="button" data-grp-toggle="val" aria-pressed="true" data-i18n="tblGrpVal" data-i18n-title="tblGrpValTitle" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi valore cifre v1–v5">Valore</button>
+    <button type="button" data-grp-toggle="c1" aria-pressed="true" data-i18n="tblGrpDecine" data-i18n-title="tblGrpDecineTitle" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi decine c1 (0–9)">Decine</button>
+    <button type="button" data-grp-toggle="c2" aria-pressed="true" data-i18n="tblGrpUnita" data-i18n-title="tblGrpUnitaTitle" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Mostra/nascondi unità c2 (0–9)">Unità</button>
   </div>
 </div>

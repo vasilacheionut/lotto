@@ -6,26 +6,26 @@
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m15 18-6-6 6-6"/>
       </svg>
-      <span>Torna a Users</span>
+      <span data-i18n="uEditBack">Torna a Gestione utenti</span>
     </a>
-    <h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Modifica utente</h1>
+    <h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="uEditTitle">Modifica utente</h1>
   </div>
 
-  <div id="edit-denied" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center text-sm text-slate-600 dark:text-slate-300 shadow-xs">
+  <div id="edit-denied" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center text-sm text-slate-600 dark:text-slate-300 shadow-xs" data-i18n="uEditDenied">
     Accesso riservato agli amministratori.
   </div>
 
   <form id="edit-user-form" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 space-y-4 shadow-xs">
     <div>
-      <label for="u-first" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Cognome</label>
+      <label for="u-first" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="profFirstName">Cognome</label>
       <input type="text" id="u-first" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
     </div>
     <div>
-      <label for="u-last" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nome</label>
+      <label for="u-last" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="profLastName">Nome</label>
       <input type="text" id="u-last" maxlength="80" class="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors">
     </div>
     <div>
-      <label for="u-ruota" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Ruota preferita</label>
+      <label for="u-ruota" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="uEditRuota">Ruota preferita</label>
       <div class="relative">
         <select id="u-ruota" class="appearance-none h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] pl-3 pr-9 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors cursor-pointer">
           <% for (const r of allRuote) { %>
@@ -38,11 +38,11 @@
       </div>
     </div>
     <div>
-      <label for="u-role" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Ruolo</label>
+      <label for="u-role" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="uEditRole">Ruolo</label>
       <div class="relative">
         <select id="u-role" class="appearance-none h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700/90 bg-white dark:bg-[#0b0e14] pl-3 pr-9 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 dark:focus:border-red-500 transition-colors cursor-pointer">
-          <option value="user">Utente</option>
-          <option value="admin">Amministratore</option>
+          <option value="user" data-i18n="profRoleUser">Utente</option>
+          <option value="admin" data-i18n="profRoleAdmin">Amministratore</option>
         </select>
         <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
@@ -51,8 +51,8 @@
     </div>
     <p id="u-msg" class="text-xs font-medium break-words"></p>
     <div class="pt-2 flex justify-end gap-2">
-      <a href="/users" class="h-10 px-4 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Annulla</a>
-      <button type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 transition-colors cursor-pointer">Salva</button>
+      <a href="/users" class="h-10 px-4 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" data-i18n="uEditCancel">Annulla</a>
+      <button type="submit" class="h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 transition-colors cursor-pointer" data-i18n="uEditSave">Salva</button>
     </div>
   </form>
 </div>
@@ -65,6 +65,8 @@
   const form = document.getElementById('edit-user-form');
   const msg = document.getElementById('u-msg');
 
+  const t = (k) => (window.LottoI18n ? window.LottoI18n.t(k) : k);
+
   LottoApp.onReady(async ({ user, isAdmin }) => {
     if (!user || !isAdmin || !targetUid) {
       denied.classList.remove('hidden');
@@ -74,13 +76,15 @@
     try {
       items = await LottoApp.listUsersForAdmin();
     } catch (err) {
-      denied.textContent = err?.message || 'Errore durante il caricamento dell\'utente.';
+      denied.removeAttribute('data-i18n');
+      denied.textContent = err?.message || t('usersLoadErr');
       denied.classList.remove('hidden');
       return;
     }
     const target = items.find((u) => u.id === targetUid);
     if (!target) {
-      denied.textContent = 'Utente non trovato.';
+      denied.setAttribute('data-i18n', 'uEditNotFound');
+      denied.textContent = t('uEditNotFound');
       denied.classList.remove('hidden');
       return;
     }
@@ -107,13 +111,13 @@
         role: document.getElementById('u-role').value,
       });
       msg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
-      msg.textContent = 'Utente aggiornato.';
+      msg.textContent = t('uEditSaved');
     } catch (err) {
       msg.className = 'text-xs font-medium text-red-700 dark:text-red-400 break-words';
       const raw = String(err?.message || '');
       msg.textContent = raw.includes('Missing or insufficient permissions')
-        ? 'Permesso negato da Firestore. Verifica le regole di sicurezza del progetto.'
-        : (raw || 'Errore durante il salvataggio.');
+        ? t('cfgPermError')
+        : (raw || t('cfgErrGeneric'));
     }
   });
 </script>

@@ -3,28 +3,28 @@
 <div class="max-w-3xl mx-auto">
   <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
-      <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Aggiorna cache frequenze</h1>
-      <p id="update-meta" class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Rigenera in background il cache binario su disco per tutte le 11 ruote e l'archivio completo (combinazioni da 1 a 5 numeri).
+      <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="updTitle">Aggiorna cache frequenze</h1>
+      <p id="update-meta" class="mt-1 text-sm text-slate-500 dark:text-slate-400" data-i18n="updSub">
+        Rigenera in background il cache binario su disco per tutte le 11 ruote e l'Archivio Completo (combinazioni da 1 a 5 numeri).
       </p>
     </div>
-    <button id="rebuild-btn" type="button" class="hidden h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 whitespace-nowrap transition-colors cursor-pointer">
+    <button id="rebuild-btn" type="button" class="hidden h-10 px-5 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 whitespace-nowrap transition-colors cursor-pointer" data-i18n="updBtn">
       Rigenera tutto
     </button>
   </div>
 
-  <div id="update-denied" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center text-sm text-slate-600 dark:text-slate-300 shadow-xs">
+  <div id="update-denied" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-8 text-center text-sm text-slate-600 dark:text-slate-300 shadow-xs" data-i18n="updDenied">
     Solo gli amministratori possono eseguire la rigenerazione delle tabelle.
   </div>
 
   <div id="update-panel" class="hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 space-y-5 shadow-xs">
-    <p id="update-status" class="text-sm text-slate-600 dark:text-slate-300">
+    <p id="update-status" class="text-sm text-slate-600 dark:text-slate-300" data-i18n="updStatusIdle">
       Premi "Rigenera tutto" per ricalcolare in modo asincrono tutte le combinazioni (1–5) senza bloccare il server.
     </p>
 
     <div id="update-progress-wrap" class="hidden space-y-2">
       <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-        <span id="update-task">In attesa...</span>
+        <span id="update-task" data-i18n="updWait">In attesa...</span>
         <span id="update-pct">0%</span>
       </div>
       <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -39,24 +39,24 @@
   <section id="import-panel" class="hidden mt-6 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-6 space-y-4 shadow-xs">
     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
       <div>
-        <h2 class="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">Importa nuove estrazioni</h2>
-        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          Incolla righe CSV (<code class="font-mono text-slate-700 dark:text-slate-300">YYYY-MM-DD,RUOTA,n1,n2,n3,n4,n5</code>) oppure un array JSON. I duplicati (data + ruota) vengono saltati automaticamente.
+        <h2 class="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="updImportTitle">Importa nuove estrazioni</h2>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n="updImportSub">
+          Incolla righe CSV (YYYY-MM-DD,RUOTA,n1,n2,n3,n4,n5) oppure un array JSON. I duplicati (data + ruota) vengono saltati automaticamente.
         </p>
       </div>
-      <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Archivio attuale: <strong id="import-current-total"><%= totalDraws.toLocaleString('it-IT') %></strong> · fino al <strong id="import-current-latest"><%= latestDate %></strong></span>
+      <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap"><span data-i18n="updCurrentArchive">Archivio attuale:</span> <strong id="import-current-total"><%= totalDraws.toLocaleString('it-IT') %></strong> · <span data-i18n="updUntil">fino al</span> <strong id="import-current-latest"><%= latestDate %></strong></span>
     </div>
 
     <textarea id="import-textarea" rows="6" placeholder="2022-01-20,BA,4,17,33,58,72&#10;2022-01-20,VE,12,25,44,61,89" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0e14] p-3 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-red-700 dark:focus:border-red-500"></textarea>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button id="import-validate-btn" type="button" class="h-9 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#181f2c] text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+      <button id="import-validate-btn" type="button" class="h-9 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#181f2c] text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" data-i18n="updValidate">
         Verifica formato
       </button>
-      <button id="import-submit-btn" type="button" class="h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-xs font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 cursor-pointer">
+      <button id="import-submit-btn" type="button" class="h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-xs font-semibold hover:bg-red-800 dark:hover:bg-red-500 disabled:opacity-60 cursor-pointer" data-i18n="updImportSubmit">
         Importa estrazioni
       </button>
-      <span class="text-[11px] text-slate-500 dark:text-slate-400">Ruote valide: BA, CA, FI, GE, MI, NA, RN, PA, RM, TO, VE</span>
+      <span class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="updValidWheels">Ruote valide: BA, CA, FI, GE, MI, NA, RN, PA, RM, TO, VE</span>
     </div>
 
     <div id="import-result" class="hidden rounded-lg border px-3.5 py-2.5 text-xs"></div>
@@ -77,6 +77,8 @@
   const taskEl = document.getElementById('update-task');
   const pctEl = document.getElementById('update-pct');
 
+  const t = (k, v) => (window.LottoI18n ? window.LottoI18n.t(k, v) : k);
+  const loc = () => (window.LottoI18n ? window.LottoI18n.getLocale() : 'it-IT');
   let pollTimer = null;
 
   function renderStatus(st) {
@@ -104,7 +106,7 @@
           clearInterval(pollTimer);
           pollTimer = null;
           btn.disabled = false;
-          btn.textContent = 'Rigenera tutto';
+          btn.textContent = t('updBtn');
           if (st.error) {
             statusEl.className = 'text-sm text-red-700 dark:text-red-400 break-words';
             statusEl.textContent = `Errore: ${st.error}`;
@@ -112,12 +114,14 @@
             if (updateMetaOnDone) {
               await LottoApp.updateAppMeta(st.totalDraws, st.wheelsCount).catch(() => {});
             }
-            const formatted = new Date(st.finishedAt).toLocaleString('it-IT');
+            const formatted = new Date(st.finishedAt).toLocaleString(loc());
+            statusEl.removeAttribute('data-i18n');
             statusEl.className = 'text-sm font-medium text-emerald-700 dark:text-emerald-400';
-            statusEl.textContent = `Completato: ${st.wheelsCount} ruote + Archivio completo (${st.totalDraws.toLocaleString('it-IT')} estrazioni).`;
-            metaEl.textContent = `Ultimo aggiornamento: ${formatted}`;
+            statusEl.textContent = t('updDone', { wheels: st.wheelsCount, total: st.totalDraws.toLocaleString(loc()) });
+            metaEl.removeAttribute('data-i18n');
+            metaEl.textContent = t('cfgLastRebuild', { date: formatted });
             try {
-              localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${formatted}`);
+              localStorage.setItem('lotto_meta_rebuild', t('cfgLastRebuild', { date: formatted }));
             } catch {}
           }
         }
@@ -144,10 +148,11 @@
   LottoApp.onReady(async ({ user, isAdmin }) => {
     const meta = await LottoApp.getAppMeta();
     if (meta?.lastRebuildAt?.toDate) {
-      const formatted = meta.lastRebuildAt.toDate().toLocaleString('it-IT');
-      metaEl.textContent = `Ultimo aggiornamento: ${formatted}`;
+      const formatted = meta.lastRebuildAt.toDate().toLocaleString(loc());
+      metaEl.removeAttribute('data-i18n');
+      metaEl.textContent = t('cfgLastRebuild', { date: formatted });
       try {
-        localStorage.setItem('lotto_meta_rebuild', `Ultimo aggiornamento archivio: ${formatted}`);
+        localStorage.setItem('lotto_meta_rebuild', t('cfgLastRebuild', { date: formatted }));
       } catch {}
     }
 
@@ -166,9 +171,10 @@
         const st = await resp.json();
         if (st.running) {
           btn.disabled = true;
-          btn.textContent = 'In corso...';
+          btn.textContent = t('updRunning');
+          statusEl.removeAttribute('data-i18n');
           statusEl.className = 'text-sm text-slate-600 dark:text-slate-300';
-          statusEl.textContent = 'Rigenerazione asincrona in corso...';
+          statusEl.textContent = t('updRunning');
           renderStatus(st);
           pollRebuildStatus(true);
         }
@@ -178,24 +184,25 @@
 
   btn.addEventListener('click', async () => {
     btn.disabled = true;
-    btn.textContent = 'Avvio...';
+    btn.textContent = t('updStarting');
+    statusEl.removeAttribute('data-i18n');
     statusEl.className = 'text-sm text-slate-600 dark:text-slate-300';
-    statusEl.textContent = 'Avvio rigenerazione asincrona in background...';
+    statusEl.textContent = t('updStarting');
     logsEl.classList.add('hidden');
     try {
       const headers = await authHeaders();
       const resp = await fetch('/api/rebuild', { method: 'POST', headers });
       const data = await resp.json();
       if (!resp.ok && resp.status !== 409) throw new Error(data.error || 'Errore server.');
-      btn.textContent = 'In corso...';
-      statusEl.textContent = 'Rigenerazione asincrona in corso... il server rimane reattivo.';
+      btn.textContent = t('updRunning');
+      statusEl.textContent = t('updRunning');
       if (data.status) renderStatus(data.status);
       pollRebuildStatus(true);
     } catch (err) {
       statusEl.className = 'text-sm text-red-700 dark:text-red-400 break-words';
-      statusEl.textContent = err.message || 'Errore durante la rigenerazione.';
+      statusEl.textContent = err.message || t('cfgErrGeneric');
       btn.disabled = false;
-      btn.textContent = 'Rigenera tutto';
+      btn.textContent = t('updBtn');
     }
   });
 

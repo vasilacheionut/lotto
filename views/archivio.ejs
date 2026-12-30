@@ -2,20 +2,20 @@
 
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></h1>
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      Tutte le ruote · Evidenziata: <span class="font-semibold text-red-700 dark:text-red-400"><%= nome %> (<%= ruota %>)</span> · <%= pagination.totalCount.toLocaleString('it-IT') %> estrazioni
+      <span data-i18n="archSubtitleAll">Tutte le ruote · Evidenziata:</span> <span class="font-semibold text-red-700 dark:text-red-400"><%= nome %> (<%= ruota %>)</span> · <%= pagination.totalCount.toLocaleString('it-IT') %> <span data-i18n="archDrawsSuffix">estrazioni</span>
     </p>
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
     <%- include('partials/table_controls') %>
-    <a href="/ruota" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Solo <%= nome %></a>
+    <a href="/ruota" data-i18n="archOnlyWheel" data-i18n-vars='<%- JSON.stringify({ nome }) %>' class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Solo <%= nome %></a>
   </div>
 </div>
 
 <div class="mb-3 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-  <p class="text-xs text-slate-500 dark:text-slate-400">Verifica rapida su tutto l'archivio (11 ruote) o apri le ricerche salvate:</p>
+  <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="archQuickHint">Verifica rapida su tutto l'archivio (11 ruote) o apri le ricerche salvate:</p>
   <%- include('partials/quick_verifica', { ruotaCode: 'ALL', formId: 'archivio-verifica-form', showSavedLink: true }) %>
 </div>
 

@@ -7,8 +7,8 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build:css": "tailwindcss -i ./assets/style.css -o ./assets/app.css --minify",
-    "build": "npm run build:css && node --check server.js && node --check lib/store.js && node --check lib/auth-verify.js && node --check assets/firebase-client.js && node --check assets/pwa.js && node --check assets/offline-engine.js && node --check assets/matrice.js && node --check assets/verifica.js && node --check assets/table-controls.js && node --check public/sw.js",
-    "lint": "node --check server.js && node --check lib/store.js && node --check lib/auth-verify.js && node --check assets/firebase-client.js && node --check assets/pwa.js && node --check assets/offline-engine.js && node --check assets/matrice.js && node --check assets/verifica.js && node --check assets/table-controls.js && node --check public/sw.js && eslint firestore.rules"
+    "build": "npm run build:css && node --check server.js && node --check lib/store.js && node --check lib/auth-verify.js && node --check assets/firebase-client.js && node --check assets/pwa.js && node --check assets/offline-engine.js && node --check assets/matrice.js && node --check assets/verifica.js && node --check assets/table-controls.js && node --check assets/i18n.js && node --check public/sw.js",
+    "lint": "node --check server.js && node --check lib/store.js && node --check lib/auth-verify.js && node --check assets/firebase-client.js && node --check assets/pwa.js && node --check assets/offline-engine.js && node --check assets/matrice.js && node --check assets/verifica.js && node --check assets/table-controls.js && node --check assets/i18n.js && node --check public/sw.js && eslint firestore.rules"
   },
   "dependencies": {
     "compression": "^1.8.2",

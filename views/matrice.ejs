@@ -4,9 +4,9 @@
 <div class="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-      Matrice <span class="text-red-700 dark:text-red-400">1–90</span>
+      <span data-i18n="navMatrice">Matrice</span> <span class="text-red-700 dark:text-red-400">1–90</span>
     </h1>
-    <p id="matrice-subtitle" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+    <p id="matrice-subtitle" data-i18n="matSubtitleInit" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
       Analisi statistica descrittiva su estrazioni 5/90 · Nessuna previsione di gioco
     </p>
   </div>
@@ -45,12 +45,8 @@
       <button type="button" data-interact="gen" data-i18n="intGen" class="m-int-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Per Generatore</button>
     </div>
 
-    <!-- Cutoff Date Picker + IT/RO toggle -->
+    <!-- Cutoff Date Picker -->
     <div class="flex items-center gap-1 ml-auto">
-      <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5 mr-1" role="group" aria-label="Lingua / Limba">
-        <button type="button" data-lang-set="it" class="m-lang-btn h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer">IT</button>
-        <button type="button" data-lang-set="ro" class="m-lang-btn h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer">RO</button>
-      </div>
       <span class="hidden md:inline text-[11px] font-medium text-slate-500 dark:text-slate-400">Cutoff:</span>
       <button type="button" id="m-cutoff-prev" class="h-8 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" title="Indietro di un'estrazione">&laquo;</button>
       <input type="date" id="m-cutoff-date" class="h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] px-2 text-xs font-mono text-slate-900 dark:text-slate-100" title="Data cutoff per simulazione storica">
