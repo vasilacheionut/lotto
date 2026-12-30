@@ -1,26 +1,59 @@
 <%- include('partials/header') %>
+<% const isAll = filterRuota === 'ALL'; %>
+<% const fqs = filters && filters.queryString ? '&' + filters.queryString : ''; %>
+<% const extraQuery = (isAll ? 'ruota=ALL' : 'ruota=' + encodeURIComponent(filterRuota)) + fqs; %>
+<% const clearHref = isAll ? '/archivio?ruota=ALL' : '/archivio?ruota=' + encodeURIComponent(filterRuota); %>
 
 <div class="mb-4 shrink-0 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></h1>
-    <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      <span data-i18n="archSubtitleAll">Tutte le ruote · Evidenziata:</span> <span class="font-semibold text-red-700 dark:text-red-400"><%= nome %> (<%= ruota %>)</span> · <%= pagination.totalCount.toLocaleString('it-IT') %> <span data-i18n="archDrawsSuffix">estrazioni</span>
-    </p>
+    <% if (isAll) { %>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400" data-i18n="archivioCompletoShort">Completo</span></h1>
+      <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+        <span data-i18n="archSubtitleAll">Tutte le ruote · Evidenziata:</span> <span class="font-semibold text-red-700 dark:text-red-400"><%= nome %> (<%= ruota %>)</span> · <%= pagination.totalCount.toLocaleString('it-IT') %> <span data-i18n="archDrawsSuffix">estrazioni</span>
+        <% if (filters && filters.active && typeof elapsedMs === 'number') { %>
+          <span class="text-slate-400 dark:text-slate-500"> (<%= elapsedMs %> ms)</span>
+        <% } %>
+      </p>
+    <% } else { %>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="archivioWord">Archivio</span> <span class="text-slate-300 dark:text-slate-700 font-normal">—</span> <span class="text-red-700 dark:text-red-400"><%= filterNome %></span></h1>
+      <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+        <span data-i18n="ruotaCode">Codice</span> <span class="font-mono font-semibold text-slate-800 dark:text-slate-200"><%= filterRuota %></span>
+        <span aria-hidden="true"> · </span>
+        <%= pagination.totalCount.toLocaleString('it-IT') %> <span data-i18n="ruotaArchivedDraws">estrazioni archiviate</span>
+        <% if (filters && filters.active && typeof elapsedMs === 'number') { %>
+          <span class="text-slate-400 dark:text-slate-500"> (<%= elapsedMs %> ms)</span>
+        <% } %>
+      </p>
+    <% } %>
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
     <%- include('partials/table_controls') %>
-    <a href="/ruota" data-i18n="archOnlyWheel" data-i18n-vars='<%- JSON.stringify({ nome }) %>' class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Solo <%= nome %></a>
+    <% if (!isAll) { %>
+      <a href="/frequenze1?ruota=<%= encodeURIComponent(filterRuota) %>" data-i18n="ruotaFreqBtn" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Frequenze</a>
+      <a href="/configura" data-i18n="ruotaChangeBtn" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Cambia ruota</a>
+    <% } %>
   </div>
 </div>
 
-<div class="mb-3 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-  <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="archQuickHint">Verifica rapida su tutto l'archivio (11 ruote) o apri le ricerche salvate:</p>
-  <%- include('partials/quick_verifica', { ruotaCode: 'ALL', formId: 'archivio-verifica-form', showSavedLink: true }) %>
+<!-- Unified Wheel Switcher + Quick Verifica -->
+<div class="mb-3 shrink-0 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+  <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 table-scroll">
+    <% for (const r of selectableRuote) { %>
+      <% const chipHref = '/archivio?ruota=' + encodeURIComponent(r.ruota) + fqs; %>
+      <a href="<%= chipHref %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>" <%- r.ruota === 'ALL' ? 'data-i18n="archivioCompleto"' : '' %>>
+        <%= r.nome %>
+      </a>
+    <% } %>
+  </div>
+
+  <%- include('partials/quick_verifica', { ruotaCode: filterRuota, formId: 'archivio-verifica-form', showSavedLink: true }) %>
 </div>
 
-<%- include('partials/pagination', { pagination, position: 'top' }) %>
-<%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: true, highlightNums: null }) %>
+<%- include('partials/advanced_filters', { mode: 'archivio', filterRuota, filters, clearHref }) %>
+
+<%- include('partials/pagination', { pagination, position: 'top', extraQuery }) %>
+<%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: isAll, accentRuotaText: !isAll, highlightNums: null }) %>
 <div class="mt-2.5 shrink-0">
   <%- include('partials/parity_strip') %>
 </div>

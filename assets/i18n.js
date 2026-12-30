@@ -194,6 +194,18 @@
       verHintMinAdjust: 'minimo verrà regolato a {n}',
       verHintSwap: 'minimo e massimo verranno invertiti',
 
+      // Filtri avanzati
+      afTitle: 'Filtri avanzati',
+      afActiveCount: '{n} attivi',
+      afApply: 'Applica',
+      afClear: 'Azzera',
+      afAll: 'Tutti',
+      afParityLabel: 'Parità',
+      afDistLabel: 'Distanza',
+      afValLabel: 'Valore',
+      afDecinaLabel: 'Decina',
+      afUnitaLabel: 'Unità',
+
       // Legenda
       legTitle: 'Classi Parità Cifre',
       legSubPrefix: 'Tutti i 90 numeri del Lotto ·',
@@ -212,7 +224,7 @@
 
       // Configura Ruota
       cfgTitle: 'Configura ruota preferita',
-      cfgSubDefault: "Seleziona una delle 11 ruote reali da evidenziare nell'archivio e aprire automaticamente in Ruota, Frequenze, Verifica, Legenda e Matrice.",
+      cfgSubDefault: "Seleziona una delle 11 ruote reali da evidenziare nell'archivio e aprire automaticamente in Frequenze, Verifica, Legenda e Matrice.",
       cfgAuthWall: 'Accedi per salvare la tua ruota preferita nel tuo account.',
       cfgCardTitle: 'Ruote del Lotto (BA–VE)',
       cfgCountLabel: '11 ruote',
@@ -543,6 +555,18 @@
       verHintMinAdjust: 'minimul va fi ajustat la {n}',
       verHintSwap: 'minimul și maximul vor fi inversate',
 
+      // Filtre avansate
+      afTitle: 'Filtre avansate',
+      afActiveCount: '{n} active',
+      afApply: 'Aplică',
+      afClear: 'Resetează',
+      afAll: 'Toate',
+      afParityLabel: 'Paritate',
+      afDistLabel: 'Distanță',
+      afValLabel: 'Valoare',
+      afDecinaLabel: 'Zece',
+      afUnitaLabel: 'Unitate',
+
       // Legenda
       legTitle: 'Clase Paritate Cifre',
       legSubPrefix: 'Toate cele 90 de numere Lotto ·',
@@ -561,7 +585,7 @@
 
       // Configura Ruota
       cfgTitle: 'Configurează roata preferată',
-      cfgSubDefault: 'Selectează una dintre cele 11 roți reale pentru evidențiere în arhivă și deschidere automată în Roată, Frecvențe, Verificare, Legendă și Matrice.',
+      cfgSubDefault: 'Selectează una dintre cele 11 roți reale pentru evidențiere în arhivă și deschidere automată în Frecvențe, Verificare, Legendă și Matrice.',
       cfgAuthWall: 'Autentifică-te pentru a salva roata preferată în cont.',
       cfgCardTitle: 'Roțile Lotto (BA–VE)',
       cfgCountLabel: '11 roți',

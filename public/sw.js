@@ -29,7 +29,6 @@ const PRECACHE_DATA = [
 const PRECACHE_PAGES = [
   '/',
   '/archivio',
-  '/ruota',
   '/frequenze1',
   '/verifica',
   '/legenda',
@@ -99,8 +98,7 @@ function shouldBypass(url) {
 function getShellPath(pathname) {
   const clean = pathname.replace(/\.php$/i, '') || '/';
   if (clean === '/' || clean === '/index') return '/';
-  if (clean === '/archivio') return '/archivio';
-  if (clean === '/ruota') return '/ruota';
+  if (clean === '/archivio' || clean === '/ruota') return '/archivio';
   if (/^\/frequenze[1-5]$/.test(clean)) return '/frequenze1';
   if (clean === '/verifica') return '/verifica';
   if (clean === '/legenda') return '/legenda';

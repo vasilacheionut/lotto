@@ -77,20 +77,11 @@
               <span data-i18n="navHome">Panoramica</span>
             </a>
 
-            <a href="/archivio" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/archivio' || activePath === '/archivio.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/archivio" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/archivio' || activePath === '/archivio.php' || activePath === '/ruota' || activePath === '/ruota.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
-              <span><span data-i18n="archivioWord">Archivio</span> <span class="text-red-700 dark:text-red-400 font-semibold" data-i18n="archivioCompletoShort">Completo</span></span>
-            </a>
-
-            <a href="/ruota" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/ruota' || activePath === '/ruota.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
-              <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="8.5" />
-                <circle cx="12" cy="12" r="2.5" />
-                <path stroke-linecap="round" d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6" />
-              </svg>
-              <span class="truncate"><span data-i18n="ruotaWord">Ruota</span> <span id="nav-ruota-name" class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span></span>
+              <span data-i18n="archivioWord">Archivio</span>
             </a>
 
             <a href="/frequenze1" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath.startsWith('/frequenze') ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
@@ -273,8 +264,6 @@
             }
             var wheelPaths = {
               '/': 1, '/index.php': 1,
-              '/archivio': 1, '/archivio.php': 1,
-              '/ruota': 1, '/ruota.php': 1,
               '/frequenze1': 1, '/frequenze1.php': 1,
               '/frequenze2': 1, '/frequenze2.php': 1,
               '/frequenze3': 1, '/frequenze3.php': 1,

@@ -290,25 +290,60 @@ function handleHome(req, res) {
 app.get('/', handleHome);
 app.get('/index.php', redirectPhp('/'));
 
-// ---------- Archivio (strictly paginated, 90 rows/page) ----------
+// ---------- Archivio (unified: Archivio Completo + single wheel, 90 rows/page, optional advanced filters) ----------
 function handleArchivio(req, res) {
-  const totalCount = store.getArchivioCount();
-  const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
-  const rows = store.getArchivioPage(PAGE_SIZE, pagination.selectedEnd);
-  res.render('archivio', { title: 'Archivio Completo', rows, pagination, viewportLock: true });
+  const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : '';
+  const isAll = !queryCode || queryCode === 'ALL' || !ruotaByCode.has(queryCode);
+  const filterRuota = isAll ? 'ALL' : queryCode;
+  const filterNome = isAll ? archivioOption.nome : ruotaByCode.get(filterRuota).nome;
+  const filters = store.parseDrawFilters(req.query);
+
+  let pagination;
+  let rows;
+  let elapsedMs = null;
+
+  if (filters.active) {
+    let result = store.getDrawsPageFiltered(filterRuota, filters, 0, PAGE_SIZE);
+    pagination = computePagination(req.query, result.totalMatches, PAGE_SIZE, false);
+    const finalOffset = (pagination.page - 1) * PAGE_SIZE;
+    if (finalOffset !== 0 && result.totalMatches > 0) {
+      result = store.getDrawsPageFiltered(filterRuota, filters, finalOffset, PAGE_SIZE);
+    }
+    rows = result.rows;
+    elapsedMs = result.elapsedMs;
+  } else {
+    const totalCount = store.getRuotaCount(filterRuota);
+    pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
+    rows = store.getRuotaPage(filterRuota, PAGE_SIZE, pagination.selectedEnd);
+  }
+
+  res.render('archivio', {
+    title: isAll ? 'Archivio Completo' : `Archivio — ${filterNome}`,
+    rows,
+    pagination,
+    filterRuota,
+    filterNome,
+    filters,
+    elapsedMs,
+    viewportLock: true,
+  });
 }
 app.get('/archivio', handleArchivio);
 app.get('/archivio.php', redirectPhp('/archivio'));
 
-// ---------- Ruota (strictly paginated, 90 rows/page) ----------
+// ---------- Legacy /ruota route: unified into /archivio?ruota=XX ----------
 function handleRuota(req, res) {
-  const totalCount = store.getRuotaCount(res.locals.ruota);
-  const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
-  const rows = store.getRuotaPage(res.locals.ruota, PAGE_SIZE, pagination.selectedEnd);
-  res.render('ruota', { title: `Ruota ${res.locals.nome}`, rows, pagination, viewportLock: true });
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(req.query || {})) {
+    if (typeof v === 'string') params.set(k, v);
+  }
+  const reqCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : '';
+  const targetCode = reqCode === 'ALL' || ruotaByCode.has(reqCode) ? reqCode : res.locals.ruota;
+  params.set('ruota', targetCode);
+  return res.redirect(301, `/archivio?${params.toString()}`);
 }
 app.get('/ruota', handleRuota);
-app.get('/ruota.php', redirectPhp('/ruota'));
+app.get('/ruota.php', handleRuota);
 
 // ---------- Frequenze 1..5 (async persistent binary cache + LRU) ----------
 for (let k = 1; k <= 5; k++) {
@@ -387,6 +422,8 @@ function handleVerifica(req, res) {
     verifica_max = tmp;
   }
 
+  const filters = store.parseDrawFilters(input);
+
   // First pass counts total matches + fetches page 1 in ~0.5 ms
   let requestedPage = req.query.page !== undefined ? parseInt(req.query.page, 10) : 1;
   if (Number.isNaN(requestedPage) || requestedPage < 1) requestedPage = 1;
@@ -395,14 +432,14 @@ function handleVerifica(req, res) {
   if (req.query.first !== undefined) requestedPage = 1;
 
   let offset = (requestedPage - 1) * PAGE_SIZE;
-  let result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, offset, PAGE_SIZE);
+  let result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, offset, PAGE_SIZE, filters);
   let adjustedNotice = '';
 
   if (result.numbers.length > 0 && verifica_min > result.numbers.length) {
     const prevMin = verifica_min;
     verifica_min = result.numbers.length;
     if (verifica_max < verifica_min) verifica_max = Math.min(5, result.numbers.length);
-    result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, 0, PAGE_SIZE);
+    result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, 0, PAGE_SIZE, filters);
     requestedPage = 1;
     adjustedNotice = `Minimo regolato automaticamente da ${prevMin} a ${verifica_min} perché hai inserito ${result.numbers.length} ${result.numbers.length === 1 ? 'numero' : 'numeri'}.`;
   }
@@ -417,7 +454,7 @@ function handleVerifica(req, res) {
   // If page was clamped or ?last was requested, fetch the exact clamped slice (<1 ms)
   const finalOffset = (pagination.page - 1) * PAGE_SIZE;
   if (finalOffset !== offset && result.totalMatches > 0) {
-    result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, finalOffset, PAGE_SIZE);
+    result = store.verificaRuota(filterRuota, verifica, verifica_min, verifica_max, finalOffset, PAGE_SIZE, filters);
   }
 
   res.render('verifica', {
@@ -429,6 +466,7 @@ function handleVerifica(req, res) {
     verifica,
     verifica_min,
     verifica_max,
+    filters,
     totalMatches: result.totalMatches,
     verificaStats: result.stats,
     elapsedMs: result.elapsedMs,
@@ -542,7 +580,8 @@ app.get('/api/export/verifica', (req, res) => {
     verificaMax = tmp;
   }
 
-  const csv = store.exportVerificaCsv(filterRuota, verifica, verificaMin, verificaMax, 10000);
+  const filters = store.parseDrawFilters(req.query);
+  const csv = store.exportVerificaCsv(filterRuota, verifica, verificaMin, verificaMax, 10000, filters);
   const safeCode = filterRuota.replace(/[^A-Z0-9]/g, '');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="verifica_${safeCode}.csv"`);
