@@ -222,11 +222,22 @@
     c1[m3.nr_c1]++; c2[m3.nr_c2]++;
     c1[m4.nr_c1]++; c2[m4.nr_c2]++;
     c1[m5.nr_c1]++; c2[m5.nr_c2]++;
+    var pp = 0, pi = 0, ip = 0, ii = 0;
+    var metas = [m1, m2, m3, m4, m5];
+    for (var i = 0; i < 5; i++) {
+      var p1 = (metas[i].nr_c1 & 1) === 0;
+      var p2 = (metas[i].nr_c2 & 1) === 0;
+      if (p1 && p2) pp++;
+      else if (p1) pi++;
+      else if (p2) ip++;
+      else ii++;
+    }
     var out = {
       id: raw.id,
       ruota: raw.ruota,
       data: raw.data,
       n1: raw.n1, n2: raw.n2, n3: raw.n3, n4: raw.n4, n5: raw.n5,
+      pp: pp, pi: pi, ip: ip, ii: ii,
       vn: raw.n1 + raw.n2 + raw.n3 + raw.n4 + raw.n5,
       vc: m1.nr_c1 + m1.nr_c2 + m2.nr_c1 + m2.nr_c2 + m3.nr_c1 + m3.nr_c2 + m4.nr_c1 + m4.nr_c2 + m5.nr_c1 + m5.nr_c2,
       d1: m1.distanza, d2: m2.distanza, d3: m3.distanza, d4: m4.distanza, d5: m5.distanza,
@@ -335,11 +346,11 @@
     var hlSet = opts.highlightNums && opts.highlightNums.length ? new Set(opts.highlightNums) : null;
 
     var c1Head = '', c2Head = '';
-    for (var d = 1; d <= 9; d++) {
-      c1Head += '<th class="col-extended px-1.5 py-2 font-medium text-violet-700/75 dark:text-violet-400/80 bg-violet-500/[0.03] ' + (d === 9 ? 'border-r border-slate-200/80 dark:border-slate-800/80' : '') + '">c1_' + d + '</th>';
+    for (var d = 0; d <= 9; d++) {
+      c1Head += '<th class="col-grp-c1 px-1.5 py-1.5 font-medium text-violet-700/80 dark:text-violet-400/80 bg-violet-500/[0.03] ' + (d === 9 ? 'tbl-grp-sep' : '') + '">' + d + '</th>';
     }
     for (var d = 0; d <= 9; d++) {
-      c2Head += '<th class="col-extended px-1.5 py-2 font-medium text-amber-700/75 dark:text-amber-400/80 bg-amber-500/[0.03]">c2_' + d + '</th>';
+      c2Head += '<th class="col-grp-c2 px-1.5 py-1.5 font-medium text-amber-700/80 dark:text-amber-400/80 bg-amber-500/[0.03]">' + d + '</th>';
     }
 
     var body = '';
@@ -351,33 +362,37 @@
       body += '<tr class="' + rowCls + '">';
       if (showId) body += '<td class="px-2.5 py-2 text-slate-400 dark:text-slate-500 border-r border-slate-100 dark:border-slate-800/70">' + k.id + '</td>';
       body += '<td class="sticky left-0 z-10 sticky-ruota px-2.5 py-2 font-semibold border-r border-slate-200/70 dark:border-slate-800/80 sticky-col-shadow ' + (isRed ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-100') + '">' + esc(k.ruota) + '</td>';
-      body += '<td class="px-3 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-100 dark:border-slate-800/70">' + esc(k.data) + '</td>';
+      body += '<td class="px-3 py-2 text-slate-600 dark:text-slate-400 tbl-grp-sep">' + esc(k.data) + '</td>';
       var ns = [k.n1, k.n2, k.n3, k.n4, k.n5];
       for (var j = 0; j < 5; j++) {
         var v = ns[j];
-        body += '<td class="px-2 py-1.5' + (j === 4 ? ' border-r border-slate-200/70 dark:border-slate-800/80' : '') + '"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums ' + getParityBallClass(v) + (hlSet && hlSet.has(v) ? ' ball-match-ring' : '') + '" title="' + getParityTitle(v) + '">' + v + '</span></td>';
+        body += '<td class="px-2 py-1.5' + (j === 4 ? ' tbl-grp-sep' : '') + '"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums ' + getParityBallClass(v) + (hlSet && hlSet.has(v) ? ' ball-match-ring' : '') + '" title="' + getParityTitle(v) + '">' + v + '</span></td>';
       }
-      body += '<td class="px-2.5 py-2 font-medium text-slate-800 dark:text-slate-200">' + k.vn + '</td>';
-      body += '<td class="px-2.5 py-2 font-medium text-slate-700 dark:text-slate-300 border-r border-slate-200/70 dark:border-slate-800/80">' + k.vc + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.d1 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.d2 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.d3 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.d4 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.d5 + '</td>';
-      body += '<td class="col-extended px-2 py-2 ' + (k.dp >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300') + '">' + k.dp + '</td>';
-      body += '<td class="col-extended px-2 py-2 border-r border-slate-200/70 dark:border-slate-800/80 ' + (k.di >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300') + '">' + k.di + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.v1 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.v2 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.v3 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400">' + k.v4 + '</td>';
-      body += '<td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-200/70 dark:border-slate-800/80">' + k.v5 + '</td>';
-      for (var d = 1; d <= 9; d++) {
+      body += '<td class="col-grp-parita px-1.5 py-1.5"><span class="' + (k.pp >= 3 ? 'parity-hi-pp' : (k.pp === 0 ? 'digit-zero' : 'digit-one')) + '">' + k.pp + '</span></td>';
+      body += '<td class="col-grp-parita px-1.5 py-1.5"><span class="' + (k.pi >= 3 ? 'parity-hi-pi' : (k.pi === 0 ? 'digit-zero' : 'digit-one')) + '">' + k.pi + '</span></td>';
+      body += '<td class="col-grp-parita px-1.5 py-1.5"><span class="' + (k.ip >= 3 ? 'parity-hi-ip' : (k.ip === 0 ? 'digit-zero' : 'digit-one')) + '">' + k.ip + '</span></td>';
+      body += '<td class="col-grp-parita px-1.5 py-1.5 tbl-grp-sep"><span class="' + (k.ii >= 3 ? 'parity-hi-ii' : (k.ii === 0 ? 'digit-zero' : 'digit-one')) + '">' + k.ii + '</span></td>';
+      body += '<td class="px-2 py-2 font-medium text-slate-800 dark:text-slate-200">' + k.vn + '</td>';
+      body += '<td class="px-2 py-2 font-medium text-slate-700 dark:text-slate-300 tbl-grp-sep">' + k.vc + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.d1 + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.d2 + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.d3 + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.d4 + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400 border-r border-sky-100 dark:border-sky-900/50">' + k.d5 + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 ' + (k.dp >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300') + '">' + k.dp + '</td>';
+      body += '<td class="col-grp-dist px-1.5 py-2 tbl-grp-sep ' + (k.di >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300') + '">' + k.di + '</td>';
+      body += '<td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.v1 + '</td>';
+      body += '<td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.v2 + '</td>';
+      body += '<td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.v3 + '</td>';
+      body += '<td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400">' + k.v4 + '</td>';
+      body += '<td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400 tbl-grp-sep">' + k.v5 + '</td>';
+      for (var d = 0; d <= 9; d++) {
         var val = k.c1[d];
-        body += '<td class="col-extended px-1 py-1.5 ' + (d === 9 ? 'border-r border-slate-200/70 dark:border-slate-800/80' : '') + '"><span class="' + (val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero')) + '">' + val + '</span></td>';
+        body += '<td class="col-grp-c1 px-1 py-1.5 ' + (d === 9 ? 'tbl-grp-sep' : '') + '"><span class="' + (val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero')) + '">' + val + '</span></td>';
       }
       for (var d = 0; d <= 9; d++) {
         var val = k.c2[d];
-        body += '<td class="col-extended px-1 py-1.5"><span class="' + (val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero')) + '">' + val + '</span></td>';
+        body += '<td class="col-grp-c2 px-1 py-1.5"><span class="' + (val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero')) + '">' + val + '</span></td>';
       }
       if (showFound) body += '<td class="px-2.5 py-2 font-bold text-red-700 dark:text-red-400 border-l border-slate-200/70 dark:border-slate-800/80">' + k.Found + '</td>';
       body += '</tr>';
@@ -388,75 +403,62 @@
       '<table class="w-full text-xs text-center whitespace-nowrap border-collapse">' +
       '<thead class="bg-slate-100/95 dark:bg-[#181f2c]/95 text-slate-600 dark:text-slate-300 sticky top-0 z-20 backdrop-blur border-b border-slate-200 dark:border-slate-700/80">' +
       '<tr class="border-b border-slate-200/70 dark:border-slate-800/90">' +
-      (showId ? '<th class="px-2 py-1 border-r border-slate-200/80 dark:border-slate-800/80"></th>' : '') +
-      '<th class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2 py-1 border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow"></th>' +
-      '<th colspan="6" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-r border-slate-200/80 dark:border-slate-800/80">Estrazione</th>' +
-      '<th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200/80 dark:border-slate-800/80">Somme</th>' +
-      '<th colspan="7" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 border-r border-slate-200/80 dark:border-slate-800/80 bg-sky-500/[0.05]">Distanze |c1−c2|</th>' +
-      '<th colspan="5" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border-r border-slate-200/80 dark:border-slate-800/80 bg-emerald-500/[0.05]">Valore cifre</th>' +
-      '<th colspan="9" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 border-r border-slate-200/80 dark:border-slate-800/80 bg-violet-500/[0.05]">Decine (c1)</th>' +
-      '<th colspan="10" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]">Unità (c2)</th>' +
-      (showFound ? '<th class="border-l border-slate-200/80 dark:border-slate-800/80"></th>' : '') +
+      (showId ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 align-middle">#</th>' : '') +
+      '<th rowspan="2" class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow align-middle">Ruota</th>' +
+      '<th rowspan="2" class="px-3 py-2 font-semibold tbl-grp-sep align-middle">Data</th>' +
+      '<th colspan="5" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Numeri</th>' +
+      '<th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]">Parità cifre</th>' +
+      '<th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Somme</th>' +
+      '<th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]">Distanze |c1−c2|</th>' +
+      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]">Valore cifre</th>' +
+      '<th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]">Decine (c1)</th>' +
+      '<th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]">Unità (c2)</th>' +
+      (showFound ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle">Found</th>' : '') +
       '</tr><tr>' +
-      (showId ? '<th class="px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80">#</th>' : '') +
-      '<th class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow">Ruota</th>' +
-      '<th class="px-3 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80">Data</th>' +
-      '<th class="px-2 py-2 font-semibold text-slate-900 dark:text-white">N1</th>' +
-      '<th class="px-2 py-2 font-semibold text-slate-900 dark:text-white">N2</th>' +
-      '<th class="px-2 py-2 font-semibold text-slate-900 dark:text-white">N3</th>' +
-      '<th class="px-2 py-2 font-semibold text-slate-900 dark:text-white">N4</th>' +
-      '<th class="px-2 py-2 font-semibold text-slate-900 dark:text-white border-r border-slate-200/80 dark:border-slate-800/80">N5</th>' +
-      '<th class="px-2.5 py-2 font-medium">vn</th>' +
-      '<th class="px-2.5 py-2 font-medium border-r border-slate-200/80 dark:border-slate-800/80">vc</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d1</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d2</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d3</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d4</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d5</th>' +
-      '<th class="col-extended px-2 py-2 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06]">dp</th>' +
-      '<th class="col-extended px-2 py-2 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06] border-r border-slate-200/80 dark:border-slate-800/80">di</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v1</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v2</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v3</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v4</th>' +
-      '<th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03] border-r border-slate-200/80 dark:border-slate-800/80">v5</th>' +
+      '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white">N1</th>' +
+      '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white">N2</th>' +
+      '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white">N3</th>' +
+      '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white">N4</th>' +
+      '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white tbl-grp-sep">N5</th>' +
+      '<th class="col-grp-parita px-1.5 py-1.5 font-semibold text-blue-700 dark:text-blue-400 bg-rose-500/[0.02]">PP</th>' +
+      '<th class="col-grp-parita px-1.5 py-1.5 font-semibold text-emerald-700 dark:text-emerald-400 bg-rose-500/[0.02]">PI</th>' +
+      '<th class="col-grp-parita px-1.5 py-1.5 font-semibold text-violet-700 dark:text-violet-400 bg-rose-500/[0.02]">IP</th>' +
+      '<th class="col-grp-parita px-1.5 py-1.5 font-semibold text-red-700 dark:text-red-400 bg-rose-500/[0.02] tbl-grp-sep">II</th>' +
+      '<th class="px-2 py-1.5 font-medium">&Sigma;N</th>' +
+      '<th class="px-2 py-1.5 font-medium tbl-grp-sep">&Sigma;c</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d1</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d2</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d3</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]">d4</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03] border-r border-sky-200/70 dark:border-sky-900/60">d5</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06]">dP</th>' +
+      '<th class="col-grp-dist px-1.5 py-1.5 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06] tbl-grp-sep">dI</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v1</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v2</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v3</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v4</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03] tbl-grp-sep">v5</th>' +
       c1Head + c2Head +
-      (showFound ? '<th class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400">Found</th>' : '') +
       '</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono tabular-nums">' + body + '</tbody></table></div></div>';
   }
 
-  function densityControls(fullLabel) {
-    return '<div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne">' +
+  function densityControls() {
+    return '<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Controlli colonne tabella">' +
+      '<div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne">' +
       '<button type="button" data-density-set="compact" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>' +
-      '<button type="button" data-density-set="full" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">' + (fullLabel || 'Tutte') + '</button>' +
-      '</div>';
+      '<button type="button" data-density-set="full" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button></div>' +
+      '<div class="inline-flex items-center gap-1 overflow-x-auto max-w-full table-scroll" role="group" aria-label="Gruppi di colonne">' +
+      '<button type="button" data-grp-toggle="parita" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Parità</button>' +
+      '<button type="button" data-grp-toggle="dist" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Distanze</button>' +
+      '<button type="button" data-grp-toggle="val" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Valore</button>' +
+      '<button type="button" data-grp-toggle="c1" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Decine</button>' +
+      '<button type="button" data-grp-toggle="c2" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Unità</button></div></div>';
   }
 
   function wireDensity() {
-    var mode = 'full';
-    try { mode = localStorage.getItem('lotto_table_density') || (window.innerWidth < 1024 ? 'compact' : 'full'); } catch { mode = window.innerWidth < 1024 ? 'compact' : 'full'; }
-    function apply(m) {
-      document.querySelectorAll('.js-draw-table-wrap').forEach(function (el) { el.classList.toggle('table-compact', m === 'compact'); });
-      document.querySelectorAll('[data-density-set]').forEach(function (btn) {
-        var active = btn.getAttribute('data-density-set') === m;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.classList.toggle('bg-white', active);
-        btn.classList.toggle('dark:bg-slate-700', active);
-        btn.classList.toggle('text-slate-900', active);
-        btn.classList.toggle('dark:text-white', active);
-        btn.classList.toggle('shadow-sm', active);
-        btn.classList.toggle('text-slate-600', !active);
-        btn.classList.toggle('dark:text-slate-400', !active);
-      });
+    if (typeof window.__wireTableControls === 'function') {
+      window.__wireTableControls();
     }
-    apply(mode);
-    document.querySelectorAll('[data-density-set]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var next = btn.getAttribute('data-density-set') || 'full';
-        try { localStorage.setItem('lotto_table_density', next); } catch {}
-        apply(next);
-      });
-    });
   }
 
   function syncSidebar(cleanPath, title, ruotaNome) {

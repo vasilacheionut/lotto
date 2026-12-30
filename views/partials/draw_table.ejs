@@ -8,49 +8,55 @@
   <div class="overflow-auto table-scroll lg:min-h-0">
     <table class="w-full text-xs text-center whitespace-nowrap border-collapse">
       <thead class="bg-slate-100/95 dark:bg-[#181f2c]/95 text-slate-600 dark:text-slate-300 sticky top-0 z-20 backdrop-blur border-b border-slate-200 dark:border-slate-700/80">
-        <!-- Row 1: Column Group Super-Headers -->
+        <!-- Row 1: Column Group Super-Headers (rowspan=2 removes dead empty cells) -->
         <tr class="border-b border-slate-200/70 dark:border-slate-800/90">
-          <% if (showId) { %><th class="px-2 py-1 border-r border-slate-200/80 dark:border-slate-800/80" aria-hidden="true"></th><% } %>
-          <th class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2 py-1 border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow" aria-hidden="true"></th>
-          <th colspan="6" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-r border-slate-200/80 dark:border-slate-800/80">Estrazione</th>
-          <th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-r border-slate-200/80 dark:border-slate-800/80">Somme</th>
-          <th colspan="7" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 border-r border-slate-200/80 dark:border-slate-800/80 bg-sky-500/[0.05]">Distanze |c1−c2|</th>
-          <th colspan="5" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border-r border-slate-200/80 dark:border-slate-800/80 bg-emerald-500/[0.05]">Valore cifre</th>
-          <th colspan="9" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 border-r border-slate-200/80 dark:border-slate-800/80 bg-violet-500/[0.05]">Decine (c1)</th>
-          <th colspan="10" class="col-extended px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]">Unità (c2)</th>
-          <% if (showFound) { %><th class="border-l border-slate-200/80 dark:border-slate-800/80" aria-hidden="true"></th><% } %>
+          <% if (showId) { %>
+            <th rowspan="2" class="px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 align-middle" title="Numero progressivo estrazione">#</th>
+          <% } %>
+          <th rowspan="2" class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow align-middle" title="Codice ruota">Ruota</th>
+          <th rowspan="2" class="px-3 py-2 font-semibold tbl-grp-sep align-middle" title="Data estrazione">Data</th>
+          <th colspan="5" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Numeri</th>
+          <th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" title="Quanti numeri estratti appartengono a ciascuna classe PP, PI, IP, II">Parità cifre</th>
+          <th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Somme</th>
+          <th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]" title="Distanza |c1−c2| per ciascun numero (d1–d5) e quante distanze sono pari (dP) o dispari (dI)">Distanze |c1−c2|</th>
+          <th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" title="Somma delle due cifre c1+c2 per ciascun numero estratto">Valore cifre</th>
+          <th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]" title="Quanti numeri hanno decina (prima cifra c1) uguale a 0–9 (1–9 contati come 01–09)">Decine (c1)</th>
+          <th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]" title="Quanti numeri hanno unità (seconda cifra c2) uguale a 0–9">Unità (c2)</th>
+          <% if (showFound) { %>
+            <th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle" title="Quanti numeri verificati compaiono in questa estrazione">Found</th>
+          <% } %>
         </tr>
-        <!-- Row 2: Individual Columns -->
+        <!-- Row 2: Individual Columns (clean compact labels, no redundant c1_/c2_ prefixes) -->
         <tr>
-          <% if (showId) { %><th class="px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80" title="Numero progressivo estrazione">#</th><% } %>
-          <th class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow" title="Codice ruota">Ruota</th>
-          <th class="px-3 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80" title="Data estrazione">Data</th>
-          <th class="px-2 py-2 font-semibold text-slate-900 dark:text-white" title="1° numero estratto (ordine crescente)">N1</th>
-          <th class="px-2 py-2 font-semibold text-slate-900 dark:text-white" title="2° numero estratto (ordine crescente)">N2</th>
-          <th class="px-2 py-2 font-semibold text-slate-900 dark:text-white" title="3° numero estratto (ordine crescente)">N3</th>
-          <th class="px-2 py-2 font-semibold text-slate-900 dark:text-white" title="4° numero estratto (ordine crescente)">N4</th>
-          <th class="px-2 py-2 font-semibold text-slate-900 dark:text-white border-r border-slate-200/80 dark:border-slate-800/80" title="5° numero estratto (ordine crescente)">N5</th>
-          <th class="px-2.5 py-2 font-medium" title="Valore numeri: somma N1+N2+N3+N4+N5">vn</th>
-          <th class="px-2.5 py-2 font-medium border-r border-slate-200/80 dark:border-slate-800/80" title="Valore cifre: somma v1+v2+v3+v4+v5">vc</th>
-          <th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N1">d1</th>
-          <th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N2">d2</th>
-          <th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N3">d3</th>
-          <th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N4">d4</th>
-          <th class="col-extended px-2 py-2 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N5">d5</th>
-          <th class="col-extended px-2 py-2 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06]" title="Distanze pari tra d1–d5 (numeri PP o II)">dp</th>
-          <th class="col-extended px-2 py-2 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06] border-r border-slate-200/80 dark:border-slate-800/80" title="Distanze dispari tra d1–d5 (numeri PI o IP)">di</th>
-          <th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N1">v1</th>
-          <th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N2">v2</th>
-          <th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N3">v3</th>
-          <th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N4">v4</th>
-          <th class="col-extended px-2 py-2 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03] border-r border-slate-200/80 dark:border-slate-800/80" title="Somma cifre c1+c2 di N5">v5</th>
-          <% for (let d = 1; d <= 9; d++) { %>
-            <th class="col-extended px-1.5 py-2 font-medium text-violet-700/75 dark:text-violet-400/80 bg-violet-500/[0.03] <%= d === 9 ? 'border-r border-slate-200/80 dark:border-slate-800/80' : '' %>" title="Quanti numeri hanno prima cifra (decina) uguale a <%= d %>">c1_<%= d %></th>
+          <th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white" title="1° numero estratto (ordine crescente)">N1</th>
+          <th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white" title="2° numero estratto (ordine crescente)">N2</th>
+          <th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white" title="3° numero estratto (ordine crescente)">N3</th>
+          <th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white" title="4° numero estratto (ordine crescente)">N4</th>
+          <th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white tbl-grp-sep" title="5° numero estratto (ordine crescente)">N5</th>
+          <th class="col-grp-parita px-1.5 py-1.5 font-semibold text-blue-700 dark:text-blue-400 bg-rose-500/[0.02]" title="Numeri PP (Pari·Pari)">PP</th>
+          <th class="col-grp-parita px-1.5 py-1.5 font-semibold text-emerald-700 dark:text-emerald-400 bg-rose-500/[0.02]" title="Numeri PI (Pari·Dispari)">PI</th>
+          <th class="col-grp-parita px-1.5 py-1.5 font-semibold text-violet-700 dark:text-violet-400 bg-rose-500/[0.02]" title="Numeri IP (Dispari·Pari)">IP</th>
+          <th class="col-grp-parita px-1.5 py-1.5 font-semibold text-red-700 dark:text-red-400 bg-rose-500/[0.02] tbl-grp-sep" title="Numeri II (Dispari·Dispari)">II</th>
+          <th class="px-2 py-1.5 font-medium" title="vn — Somma numeri: N1+N2+N3+N4+N5">&Sigma;N</th>
+          <th class="px-2 py-1.5 font-medium tbl-grp-sep" title="vc — Somma cifre: v1+v2+v3+v4+v5">&Sigma;c</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N1">d1</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N2">d2</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N3">d3</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03]" title="Distanza |c1−c2| di N4">d4</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03] border-r border-sky-200/70 dark:border-sky-900/60" title="Distanza |c1−c2| di N5">d5</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06]" title="dp — Distanze pari tra d1–d5 (numeri PP o II)">dP</th>
+          <th class="col-grp-dist px-1.5 py-1.5 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06] tbl-grp-sep" title="di — Distanze dispari tra d1–d5 (numeri PI o IP)">dI</th>
+          <th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N1">v1</th>
+          <th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N2">v2</th>
+          <th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N3">v3</th>
+          <th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]" title="Somma cifre c1+c2 di N4">v4</th>
+          <th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03] tbl-grp-sep" title="Somma cifre c1+c2 di N5">v5</th>
+          <% for (let d = 0; d <= 9; d++) { %>
+            <th class="col-grp-c1 px-1.5 py-1.5 font-medium text-violet-700/80 dark:text-violet-400/80 bg-violet-500/[0.03] <%= d === 9 ? 'tbl-grp-sep' : '' %>" title="c1_<%= d %> — Quanti numeri hanno decina (prima cifra) uguale a <%= d %>"><%= d %></th>
           <% } %>
           <% for (let d = 0; d <= 9; d++) { %>
-            <th class="col-extended px-1.5 py-2 font-medium text-amber-700/75 dark:text-amber-400/80 bg-amber-500/[0.03]" title="Quanti numeri hanno seconda cifra (unità) uguale a <%= d %>">c2_<%= d %></th>
+            <th class="col-grp-c2 px-1.5 py-1.5 font-medium text-amber-700/80 dark:text-amber-400/80 bg-amber-500/[0.03]" title="c2_<%= d %> — Quanti numeri hanno unità (seconda cifra) uguale a <%= d %>"><%= d %></th>
           <% } %>
-          <% if (showFound) { %><th class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400" title="Quanti numeri verificati compaiono in questa estrazione">Found</th><% } %>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono tabular-nums">
@@ -64,33 +70,37 @@
           <tr class="<%= rowCls %>">
             <% if (showId) { %><td class="px-2.5 py-2 text-slate-400 dark:text-slate-500 border-r border-slate-100 dark:border-slate-800/70"><%= key.id %></td><% } %>
             <td class="sticky left-0 z-10 sticky-ruota px-2.5 py-2 font-semibold border-r border-slate-200/70 dark:border-slate-800/80 sticky-col-shadow <%= isRedCode ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-100' %>"><%= key.ruota %></td>
-            <td class="px-3 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-100 dark:border-slate-800/70"><%= key.data %></td>
+            <td class="px-3 py-2 text-slate-600 dark:text-slate-400 tbl-grp-sep"><%= key.data %></td>
             <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n1) %> <%= (highlightSet && highlightSet.has(key.n1)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n1) %>"><%= key.n1 %></span></td>
             <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n2) %> <%= (highlightSet && highlightSet.has(key.n2)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n2) %>"><%= key.n2 %></span></td>
             <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n3) %> <%= (highlightSet && highlightSet.has(key.n3)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n3) %>"><%= key.n3 %></span></td>
             <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n4) %> <%= (highlightSet && highlightSet.has(key.n4)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n4) %>"><%= key.n4 %></span></td>
-            <td class="px-2 py-1.5 border-r border-slate-200/70 dark:border-slate-800/80"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n5) %> <%= (highlightSet && highlightSet.has(key.n5)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n5) %>"><%= key.n5 %></span></td>
-            <td class="px-2.5 py-2 font-medium text-slate-800 dark:text-slate-200"><%= key.vn %></td>
-            <td class="px-2.5 py-2 font-medium text-slate-700 dark:text-slate-300 border-r border-slate-200/70 dark:border-slate-800/80"><%= key.vc %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.d1 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.d2 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.d3 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.d4 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.d5 %></td>
-            <td class="col-extended px-2 py-2 <%= key.dp >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>"><%= key.dp %></td>
-            <td class="col-extended px-2 py-2 border-r border-slate-200/70 dark:border-slate-800/80 <%= key.di >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>"><%= key.di %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.v1 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.v2 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.v3 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.v4 %></td>
-            <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-200/70 dark:border-slate-800/80"><%= key.v5 %></td>
-            <% for (let d = 1; d <= 9; d++) { const val = key['c1_' + d]; %>
-              <td class="col-extended px-1 py-1.5 <%= d === 9 ? 'border-r border-slate-200/70 dark:border-slate-800/80' : '' %>">
+            <td class="px-2 py-1.5 tbl-grp-sep"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n5) %> <%= (highlightSet && highlightSet.has(key.n5)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n5) %>"><%= key.n5 %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5"><span class="<%= key.pp >= 3 ? 'parity-hi-pp' : (key.pp === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.pp %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5"><span class="<%= key.pi >= 3 ? 'parity-hi-pi' : (key.pi === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.pi %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5"><span class="<%= key.ip >= 3 ? 'parity-hi-ip' : (key.ip === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.ip %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5 tbl-grp-sep"><span class="<%= key.ii >= 3 ? 'parity-hi-ii' : (key.ii === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.ii %></span></td>
+            <td class="px-2 py-2 font-medium text-slate-800 dark:text-slate-200"><%= key.vn %></td>
+            <td class="px-2 py-2 font-medium text-slate-700 dark:text-slate-300 tbl-grp-sep"><%= key.vc %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d1 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d2 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d3 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d4 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400 border-r border-sky-100 dark:border-sky-900/50"><%= key.d5 %></td>
+            <td class="col-grp-dist px-1.5 py-2 <%= key.dp >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>"><%= key.dp %></td>
+            <td class="col-grp-dist px-1.5 py-2 tbl-grp-sep <%= key.di >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>"><%= key.di %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v1 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v2 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v3 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v4 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400 tbl-grp-sep"><%= key.v5 %></td>
+            <% for (let d = 0; d <= 9; d++) { const val = key['c1_' + d]; %>
+              <td class="col-grp-c1 px-1 py-1.5 <%= d === 9 ? 'tbl-grp-sep' : '' %>">
                 <span class="<%= val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero') %>"><%= val %></span>
               </td>
             <% } %>
             <% for (let d = 0; d <= 9; d++) { const val = key['c2_' + d]; %>
-              <td class="col-extended px-1 py-1.5">
+              <td class="col-grp-c2 px-1 py-1.5">
                 <span class="<%= val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero') %>"><%= val %></span>
               </td>
             <% } %>

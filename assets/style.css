@@ -78,10 +78,53 @@
   background-color: #475569;
 }
 
-/* Table compact mode toggles extended statistical columns smoothly */
+/* Selective table column-group toggles (used by presets & individual group chips) */
+.hide-grp-parita .col-grp-parita,
+.hide-grp-dist .col-grp-dist,
+.hide-grp-val .col-grp-val,
+.hide-grp-c1 .col-grp-c1,
+.hide-grp-c2 .col-grp-c2,
 .table-compact .col-extended {
   display: none;
 }
+
+/* Crisp stronger divider between major table column groups */
+.tbl-grp-sep {
+  border-right: 1.5px solid rgba(148, 163, 184, 0.45);
+}
+
+.dark .tbl-grp-sep {
+  border-right: 1.5px solid rgba(71, 85, 105, 0.55);
+}
+
+/* Dominant parity-count highlight badges (>= 3 of 5 numbers in same PP/PI/IP/II class) */
+.parity-hi-pp {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.35rem; height: 1.35rem; border-radius: 0.375rem;
+  background-color: rgba(29, 78, 216, 0.14); color: #1d4ed8; font-weight: 700;
+}
+.dark .parity-hi-pp { background-color: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+
+.parity-hi-pi {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.35rem; height: 1.35rem; border-radius: 0.375rem;
+  background-color: rgba(4, 120, 87, 0.14); color: #047857; font-weight: 700;
+}
+.dark .parity-hi-pi { background-color: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+
+.parity-hi-ip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.35rem; height: 1.35rem; border-radius: 0.375rem;
+  background-color: rgba(124, 58, 237, 0.14); color: #7c3aed; font-weight: 700;
+}
+.dark .parity-hi-ip { background-color: rgba(167, 139, 250, 0.22); color: #c4b5fd; }
+
+.parity-hi-ii {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.35rem; height: 1.35rem; border-radius: 0.375rem;
+  background-color: rgba(220, 38, 38, 0.14); color: #dc2626; font-weight: 700;
+}
+.dark .parity-hi-ii { background-color: rgba(248, 113, 113, 0.22); color: #fca5a5; }
 
 /* Sticky shadow cue for horizontal table scrolling on small screens */
 .sticky-col-shadow {

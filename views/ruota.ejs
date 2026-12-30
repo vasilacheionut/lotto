@@ -11,10 +11,7 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
-    <div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne">
-      <button type="button" data-density-set="compact" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>
-      <button type="button" data-density-set="full" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button>
-    </div>
+    <%- include('partials/table_controls') %>
     <a href="/frequenze1?ruota=<%= encodeURIComponent(ruota) %>" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Frequenze</a>
     <a href="/configura" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap">Cambia ruota</a>
   </div>
