@@ -101,10 +101,22 @@
 <body>
   <div class="card">
     <div class="badge">90</div>
-    <h1>Connessione assente</h1>
-    <p>Al momento sei offline. Ricollegati a Internet per consultare l'archivio storico completo e le frequenze.</p>
-    <button type="button" onclick="window.location.reload()">Riprova</button>
+    <h1 id="off-title">Connessione assente</h1>
+    <p id="off-desc">Al momento sei offline. Ricollegati a Internet per consultare l'archivio storico completo e le frequenze.</p>
+    <button id="off-btn" type="button" onclick="window.location.reload()">Riprova</button>
   </div>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('lotto_lang') === 'ro') {
+          document.documentElement.lang = 'ro';
+          document.getElementById('off-title').textContent = 'Conexiune absentă';
+          document.getElementById('off-desc').textContent = 'Momentan ești offline. Reconectează-te la internet pentru a consulta arhiva istorică completă și frecvențele.';
+          document.getElementById('off-btn').textContent = 'Reîncearcă';
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 
 </html>

@@ -299,11 +299,11 @@
       return '<span class="inline-flex items-center gap-1.5 whitespace-nowrap">' +
         '<span class="w-2.5 h-2.5 rounded-sm shrink-0 ' + m.ballClass + '" aria-hidden="true"></span>' +
         '<span class="font-mono font-semibold text-slate-800 dark:text-slate-200">' + m.code + '</span>' +
-        '<span class="hidden sm:inline">' + m.colorName + '</span></span>';
+        '<span class="hidden sm:inline" data-i18n="color' + m.colorName + '">' + m.colorName + '</span></span>';
     }).join('');
     return '<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">' +
       parts +
-      '<a href="/legenda" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap">Legenda 1–90 →</a>' +
+      '<a href="/legenda" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap" data-i18n="parityLegendaLink">Legenda 1–90 →</a>' +
       '</div>';
   }
 
@@ -316,14 +316,14 @@
     var btnCls = 'inline-flex items-center justify-center h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium';
 
     var html = '<div class="' + spacing + ' shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-sm">';
-    html += '<p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">Pagina <span class="font-semibold text-slate-800 dark:text-slate-200">' + pagination.page + '</span> di <span class="font-semibold text-slate-800 dark:text-slate-200">' + pagination.maxPages + '</span>';
-    html += ' <span aria-hidden="true">·</span> <span>' + fmtInt(pagination.totalCount) + ' record</span></p>';
-    html += '<nav class="inline-flex items-center gap-1 flex-wrap justify-center" aria-label="Paginazione">';
+    html += '<p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums"><span data-i18n="pagPage">Pagina</span> <span class="font-semibold text-slate-800 dark:text-slate-200">' + pagination.page + '</span> <span data-i18n="pagOf">di</span> <span class="font-semibold text-slate-800 dark:text-slate-200">' + pagination.maxPages + '</span>';
+    html += ' <span aria-hidden="true">·</span> <span>' + fmtInt(pagination.totalCount) + ' <span data-i18n="pagRecords">record</span></span></p>';
+    html += '<nav class="inline-flex items-center gap-1 flex-wrap justify-center" aria-label="Paginazione" data-i18n-aria-label="pagAria">';
     if (isFirst) {
-      html += '<span class="' + disabledCls + '" aria-disabled="true">&laquo;</span><span class="' + disabledCls + '" aria-disabled="true">Prec.</span>';
+      html += '<span class="' + disabledCls + '" aria-disabled="true">&laquo;</span><span class="' + disabledCls + '" aria-disabled="true" data-i18n="pagPrev">Prec.</span>';
     } else {
-      html += '<a href="?first' + qs + '" class="' + btnCls + '" aria-label="Prima pagina">&laquo;</a>';
-      html += '<a href="?page=' + pagination.page + '&previous' + qs + '" class="' + btnCls + '">Prec.</a>';
+      html += '<a href="?first' + qs + '" class="' + btnCls + '" aria-label="Prima pagina" data-i18n-aria-label="pagFirstAria">&laquo;</a>';
+      html += '<a href="?page=' + pagination.page + '&previous' + qs + '" class="' + btnCls + '" data-i18n="pagPrev">Prec.</a>';
     }
     for (var i = pagination.start; i <= pagination.stop; i++) {
       var act = pagination.page === i;
@@ -332,10 +332,10 @@
         '">' + i + '</a>';
     }
     if (isLast) {
-      html += '<span class="' + disabledCls + '" aria-disabled="true">Succ.</span><span class="' + disabledCls + '" aria-disabled="true">&raquo;</span>';
+      html += '<span class="' + disabledCls + '" aria-disabled="true" data-i18n="pagNext">Succ.</span><span class="' + disabledCls + '" aria-disabled="true">&raquo;</span>';
     } else {
-      html += '<a href="?page=' + pagination.page + '&next' + qs + '" class="' + btnCls + '">Succ.</a>';
-      html += '<a href="?last' + qs + '" class="' + btnCls + '" aria-label="Ultima pagina">&raquo;</a>';
+      html += '<a href="?page=' + pagination.page + '&next' + qs + '" class="' + btnCls + '" data-i18n="pagNext">Succ.</a>';
+      html += '<a href="?last' + qs + '" class="' + btnCls + '" aria-label="Ultima pagina" data-i18n-aria-label="pagLastAria">&raquo;</a>';
     }
     html += '</nav></div>';
     return html;
@@ -344,8 +344,8 @@
   function renderDrawTable(rows, opts) {
     if (!rows.length) {
       return '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121721] px-6 py-12 text-center">' +
-        '<p class="text-sm font-medium text-slate-800 dark:text-slate-200">Nessun risultato trovato per i criteri selezionati.</p>' +
-        '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Prova a ridurre il minimo di numeri estratti o ad inserire altri numeri compresi tra 1 e 90.</p></div>';
+        '<p class="text-sm font-medium text-slate-800 dark:text-slate-200" data-i18n="tblEmptyTitle">Nessun risultato trovato per i criteri selezionati.</p>' +
+        '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="tblEmptySub">Prova a ridurre il minimo di numeri estratti o ad inserire altri numeri compresi tra 1 e 90.</p></div>';
     }
     var showId = !!opts.showId;
     var showFound = !!opts.showFound;
@@ -413,16 +413,16 @@
       '<thead class="bg-slate-100/95 dark:bg-[#181f2c]/95 text-slate-600 dark:text-slate-300 sticky top-0 z-20 backdrop-blur border-b border-slate-200 dark:border-slate-700/80">' +
       '<tr class="border-b border-slate-200/70 dark:border-slate-800/90">' +
       (showId ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 align-middle">#</th>' : '') +
-      '<th rowspan="2" class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow align-middle">Ruota</th>' +
-      '<th rowspan="2" class="px-3 py-2 font-semibold tbl-grp-sep align-middle">Data</th>' +
-      '<th colspan="5" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Numeri</th>' +
-      '<th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]">Parità cifre</th>' +
-      '<th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep">Somme</th>' +
-      '<th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]">Distanze |c1−c2|</th>' +
-      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]">Valore cifre</th>' +
-      '<th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]">Decine (c1)</th>' +
-      '<th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]">Unità (c2)</th>' +
-      (showFound ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle">Found</th>' : '') +
+      '<th rowspan="2" class="sticky left-0 z-30 bg-slate-100 dark:bg-[#181f2c] px-2.5 py-2 font-semibold border-r border-slate-200/80 dark:border-slate-800/80 sticky-col-shadow align-middle" data-i18n="tblColRuota">Ruota</th>' +
+      '<th rowspan="2" class="px-3 py-2 font-semibold tbl-grp-sep align-middle" data-i18n="tblColData">Data</th>' +
+      '<th colspan="5" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColNumeri">Numeri</th>' +
+      '<th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" data-i18n="tblColParita">Parità cifre</th>' +
+      '<th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColSomme">Somme</th>' +
+      '<th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]" data-i18n="tblColDistanze">Distanze |c1−c2|</th>' +
+      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" data-i18n="tblColValore">Valore cifre</th>' +
+      '<th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]" data-i18n="tblColDecine">Decine (c1)</th>' +
+      '<th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]" data-i18n="tblColUnita">Unità (c2)</th>' +
+      (showFound ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle" data-i18n="tblColFound">Trovati</th>' : '') +
       '</tr><tr>' +
       '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white">N1</th>' +
       '<th class="px-2 py-1.5 font-semibold text-slate-900 dark:text-white">N2</th>' +
@@ -452,16 +452,16 @@
   }
 
   function densityControls() {
-    return '<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Controlli colonne tabella">' +
-      '<div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne">' +
-      '<button type="button" data-density-set="compact" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>' +
-      '<button type="button" data-density-set="full" aria-pressed="false" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button></div>' +
-      '<div class="inline-flex items-center gap-1 overflow-x-auto max-w-full table-scroll" role="group" aria-label="Gruppi di colonne">' +
-      '<button type="button" data-grp-toggle="parita" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Parità</button>' +
-      '<button type="button" data-grp-toggle="dist" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Distanze</button>' +
-      '<button type="button" data-grp-toggle="val" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Valore</button>' +
-      '<button type="button" data-grp-toggle="c1" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Decine</button>' +
-      '<button type="button" data-grp-toggle="c2" aria-pressed="true" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Unità</button></div></div>';
+    return '<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Controlli colonne tabella" data-i18n-aria-label="tblCtrlAria">' +
+      '<div class="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1" role="group" aria-label="Densità colonne" data-i18n-aria-label="tblDensityAria">' +
+      '<button type="button" data-density-set="compact" aria-pressed="false" data-i18n="tblCompact" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Compatta</button>' +
+      '<button type="button" data-density-set="full" aria-pressed="false" data-i18n="tblFull" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap cursor-pointer">Tutte</button></div>' +
+      '<div class="inline-flex items-center gap-1 overflow-x-auto max-w-full table-scroll" role="group" aria-label="Gruppi di colonne" data-i18n-aria-label="tblGroupsAria">' +
+      '<button type="button" data-grp-toggle="parita" aria-pressed="true" data-i18n="tblGrpParita" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Parità</button>' +
+      '<button type="button" data-grp-toggle="dist" aria-pressed="true" data-i18n="tblGrpDist" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Distanze</button>' +
+      '<button type="button" data-grp-toggle="val" aria-pressed="true" data-i18n="tblGrpVal" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Valore</button>' +
+      '<button type="button" data-grp-toggle="c1" aria-pressed="true" data-i18n="tblGrpDecine" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Decine</button>' +
+      '<button type="button" data-grp-toggle="c2" aria-pressed="true" data-i18n="tblGrpUnita" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Unità</button></div></div>';
   }
 
   function wireDensity() {
@@ -476,7 +476,7 @@
     if (navRuota) navRuota.textContent = ruotaNome;
     var mobRuota = document.getElementById('mobile-ruota-name');
     if (mobRuota) {
-      var sp = mobRuota.querySelector('span');
+      var sp = mobRuota.querySelector('span.text-red-700') || mobRuota.lastElementChild;
       if (sp) sp.textContent = ruotaNome;
     }
     document.querySelectorAll('#app-sidebar nav a').forEach(function (a) {
@@ -952,14 +952,14 @@
         '<span class="font-mono text-xs font-medium text-slate-500">' + esc(r.ruota) + '</span></label>';
     }).join('');
     main.innerHTML =
-      '<div class="max-w-4xl mx-auto"><div class="mb-6"><h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Configura ruota preferita</h1>' +
-      '<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Modalità offline: la ruota scelta viene salvata localmente sul dispositivo.</p></div>' +
+      '<div class="max-w-4xl mx-auto"><div class="mb-6"><h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="cfgTitle">Configura ruota preferita</h1>' +
+      '<p class="mt-1 text-sm text-slate-500 dark:text-slate-400" data-i18n="offConfigSub">Modalità offline: la ruota scelta viene salvata localmente sul dispositivo.</p></div>' +
       '<form id="offline-config-form" class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-5 sm:p-6">' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">' + labels + '</div>' +
       '<div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3">' +
       '<p id="offline-config-msg" class="text-xs font-medium text-slate-500"></p>' +
-      '<button type="submit" class="h-10 px-6 rounded-lg bg-red-700 text-white text-sm font-semibold cursor-pointer">Salva Ruota</button></div></form></div>';
-    syncSidebar('/configura', 'Configura Ruota', s.ruotaByCode[prefCode].nome);
+      '<button type="submit" data-i18n="cfgSaveBtn" class="h-10 px-6 rounded-lg bg-red-700 text-white text-sm font-semibold cursor-pointer">Salva Ruota</button></div></form></div>';
+    syncSidebar('/configura', ti('titleConfigura'), s.ruotaByCode[prefCode].nome);
     var f = document.getElementById('offline-config-form');
     if (f) {
       f.addEventListener('submit', function (e) {
@@ -968,11 +968,11 @@
         if (!checked) return;
         writeRuotaCookie(checked.dataset.code);
         var info = s.ruotaByCode[checked.dataset.code];
-        syncSidebar('/configura', 'Configura Ruota', info.nome);
+        syncSidebar('/configura', ti('titleConfigura'), info.nome);
         var msg = document.getElementById('offline-config-msg');
         if (msg) {
           msg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
-          msg.textContent = 'Ruota salvata offline (' + info.nome + ').';
+          msg.textContent = ti('offConfigSaved', { nome: info.nome });
         }
       });
     }
@@ -998,8 +998,8 @@
 
     main.innerHTML =
       '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121721] p-8 text-center">' +
-      '<p class="text-sm font-semibold text-slate-900 dark:text-white">Caricamento archivio offline...</p>' +
-      '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">67.243 estrazioni memorizzate sul dispositivo</p></div>';
+      '<p class="text-sm font-semibold text-slate-900 dark:text-white">' + esc(ti('offLoading')) + '</p>' +
+      '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">' + esc(ti('offLoadingSub')) + '</p></div>';
 
     try {
       var s = await ensureStore();
@@ -1016,9 +1016,9 @@
     } catch {
       main.innerHTML =
         '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121721] p-8 text-center">' +
-        '<p class="text-sm font-semibold text-slate-900 dark:text-white">Archivio offline non ancora memorizzato</p>' +
-        '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Collegati una volta a Internet per scaricare l\'archivio locale sul dispositivo.</p>' +
-        '<button type="button" onclick="window.location.reload()" class="mt-4 h-9 px-4 rounded-lg bg-red-700 text-white text-xs font-semibold cursor-pointer">Riprova</button></div>';
+        '<p class="text-sm font-semibold text-slate-900 dark:text-white">' + esc(ti('offNotCached')) + '</p>' +
+        '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">' + esc(ti('offNotCachedSub')) + '</p>' +
+        '<button type="button" onclick="window.location.reload()" class="mt-4 h-9 px-4 rounded-lg bg-red-700 text-white text-xs font-semibold cursor-pointer">' + esc(ti('offRetry')) + '</button></div>';
     }
   }
 

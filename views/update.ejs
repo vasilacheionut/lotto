@@ -233,7 +233,7 @@
       const hasErr = Array.isArray(res.errors) && res.errors.length > 0;
       const summary = dryRun
         ? `Anteprima: ${res.added} nuove estrazioni valide · ${res.skippedDuplicates} duplicati saltati${hasErr ? ` · ${res.errors.length} errori` : ''}.`
-        : `Import completato: ${res.added} aggiunte · ${res.skippedDuplicates} duplicati saltati · Totale archivio: ${Number(res.totalDraws).toLocaleString('it-IT')} (ultima: ${res.latestDate || '—'}).`;
+        : `Import completato: ${res.added} aggiunte · ${res.skippedDuplicates} duplicati saltati · Totale archivio: ${Number(res.totalDraws).toLocaleString(loc())} (ultima: ${res.latestDate || '—'}).`;
 
       importResult.className = hasErr
         ? 'rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 space-y-1'
@@ -255,7 +255,7 @@
       }
 
       if (!dryRun && res.added > 0) {
-        if (importCurrentTotal) importCurrentTotal.textContent = Number(res.totalDraws).toLocaleString('it-IT');
+        if (importCurrentTotal) importCurrentTotal.textContent = Number(res.totalDraws).toLocaleString(loc());
         if (importCurrentLatest && res.latestDate) importCurrentLatest.textContent = res.latestDate;
         await LottoApp.updateAppMeta(res.totalDraws, 11).catch(() => {});
       }

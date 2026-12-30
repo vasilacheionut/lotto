@@ -224,10 +224,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok && response.type === 'basic') {
+          // Cache only canonical query-less shell routes to prevent unbounded cache growth
+          if (response.ok && response.type === 'basic' && !url.search) {
             const copy = response.clone();
-            const key = url.search ? request : url.pathname;
-            caches.open(PAGES_CACHE).then((cache) => cache.put(key, copy)).catch(() => {});
+            caches.open(PAGES_CACHE).then((cache) => cache.put(url.pathname, copy)).catch(() => {});
           }
           return response;
         })
@@ -236,22 +236,38 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (CSS/JS/icons): Stale-while-revalidate with pathname fallback for ?v= URLs
+  // Same-origin static assets (CSS/JS/icons):
+  // - Exact URL cache hit: stale-while-revalidate
+  // - Versioned ?v= miss: network-first so deploys never serve stale unversioned bundles online
   event.respondWith(
     caches.open(STATIC_CACHE).then(async (cache) => {
-      const cached = (await cache.match(request)) || (await cache.match(url.pathname));
-      const networkPromise = fetch(request)
-        .then((response) => {
-          if (response.ok && response.type === 'basic') {
-            cache.put(request, response.clone()).catch(() => {});
-            if (url.pathname.startsWith('/assets/')) {
-              cache.put(url.pathname, response.clone()).catch(() => {});
+      const exactHit = await cache.match(request);
+      const networkFetch = () =>
+        fetch(request)
+          .then((response) => {
+            if (response.ok && response.type === 'basic') {
+              cache.put(request, response.clone()).catch(() => {});
+              if (url.pathname.startsWith('/assets/')) {
+                cache.put(url.pathname, response.clone()).catch(() => {});
+              }
             }
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || networkPromise;
+            return response;
+          })
+          .catch(async () => exactHit || (await cache.match(url.pathname)) || Response.error());
+
+      if (exactHit) {
+        networkFetch();
+        return exactHit;
+      }
+      if (url.search && url.pathname.startsWith('/assets/')) {
+        return networkFetch();
+      }
+      const pathHit = await cache.match(url.pathname);
+      if (pathHit) {
+        networkFetch();
+        return pathHit;
+      }
+      return networkFetch();
     })
   );
 });

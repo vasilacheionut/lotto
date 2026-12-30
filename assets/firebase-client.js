@@ -454,6 +454,13 @@ async function checkIsAdmin(fbUser, profile) {
 
 let globalMenuListenersAttached = false;
 
+function setAccountMenuOpen(open) {
+  const btn = document.getElementById('account-menu-btn');
+  const panel = document.getElementById('account-menu-panel');
+  if (panel) panel.classList.toggle('hidden', !open);
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
 function attachGlobalMenuListeners() {
   if (globalMenuListenersAttached) return;
   globalMenuListenersAttached = true;
@@ -463,7 +470,8 @@ function attachGlobalMenuListeners() {
     const menuBtn = target.closest?.('#account-menu-btn');
     if (menuBtn) {
       e.stopPropagation();
-      document.getElementById('account-menu-panel')?.classList.toggle('hidden');
+      const panel = document.getElementById('account-menu-panel');
+      setAccountMenuOpen(Boolean(panel && panel.classList.contains('hidden')));
       return;
     }
     const logoutBtn = target.closest?.('#account-logout-btn');
@@ -473,7 +481,13 @@ function attachGlobalMenuListeners() {
       return;
     }
     if (!target.closest?.('#account-menu-wrap')) {
-      document.getElementById('account-menu-panel')?.classList.add('hidden');
+      setAccountMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      setAccountMenuOpen(false);
     }
   });
 }
@@ -531,18 +545,18 @@ function updateNavbarUI() {
     const safeName = name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     authSlot.innerHTML = `
       <div class="relative" id="account-menu-wrap">
-        <button id="account-menu-btn" type="button" class="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer">
+        <button id="account-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu-panel" class="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer">
           <span class="truncate max-w-[120px] sm:max-w-[150px]">${safeName}</span>
           <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
           </svg>
         </button>
-        <div id="account-menu-panel" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] shadow-lg shadow-slate-900/10 dark:shadow-black/40 py-1.5 z-50">
-          <a href="/configura" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navConfigura', 'Configura Ruota')}</a>
-          <a href="/profilo" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navProfilo', 'Mio profilo')}</a>
-          <a id="menu-update-link" href="/update" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navUpdate', 'Aggiorna cache')}</a>
+        <div id="account-menu-panel" role="menu" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] shadow-lg shadow-slate-900/10 dark:shadow-black/40 py-1.5 z-50">
+          <a href="/configura" role="menuitem" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navConfigura', 'Configura Ruota')}</a>
+          <a href="/profilo" role="menuitem" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navProfilo', 'Mio profilo')}</a>
+          <a id="menu-update-link" href="/update" role="menuitem" class="${isAdmin ? '' : 'hidden'} block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${tr('navUpdate', 'Aggiorna cache')}</a>
           <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
-          <button id="account-logout-btn" type="button" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer">${tr('navLogout', 'Esci')}</button>
+          <button id="account-logout-btn" type="button" role="menuitem" class="w-full text-left px-4 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer">${tr('navLogout', 'Esci')}</button>
         </div>
       </div>
     `;
@@ -618,18 +632,19 @@ const LottoApp = {
     }
   },
   formatAuthError(err) {
+    const tr = (k, fb) => (window.LottoI18n?.t ? window.LottoI18n.t(k) : fb);
     const code = err?.code || '';
     if (code === 'auth/operation-not-allowed') {
-      return 'Provider Email/Password non ancora attivato nella console Firebase. Usa "Continua con Google" oppure attivalo in Firebase Console > Authentication > Sign-in method.';
+      return tr('errAuthNotAllowed', 'Provider Email/Password non ancora attivato nella console Firebase. Usa "Continua con Google" oppure attivalo in Firebase Console > Authentication > Sign-in method.');
     }
-    if (code === 'auth/email-already-in-use') return 'Questa email è già registrata.';
+    if (code === 'auth/email-already-in-use') return tr('errAuthEmailInUse', 'Questa email è già registrata.');
     if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-      return 'Email o password non corretti.';
+      return tr('errAuthInvalidCred', 'Email o password non corretti.');
     }
-    if (code === 'auth/weak-password') return 'La password deve avere almeno 6 caratteri.';
-    if (code === 'auth/invalid-email') return 'Indirizzo email non valido.';
-    if (code === 'auth/popup-closed-by-user') return 'Finestra di accesso chiusa prima del completamento.';
-    return err?.message || 'Errore di autenticazione.';
+    if (code === 'auth/weak-password') return tr('errAuthWeakPw', 'La password deve avere almeno 6 caratteri.');
+    if (code === 'auth/invalid-email') return tr('errAuthInvalidEmail', 'Indirizzo email non valido.');
+    if (code === 'auth/popup-closed-by-user') return tr('errAuthPopupClosed', 'Finestra di accesso chiusa prima del completamento.');
+    return err?.message || tr('errAuthGeneric', 'Errore di autenticazione.');
   },
   async signInWithGoogle() {
     await ensureReady();
@@ -647,7 +662,7 @@ const LottoApp = {
     const cleanLast = String(lastname || '').trim().slice(0, 80);
     const cleanEmail = String(email || '').trim();
     if (!cleanFirst || !cleanLast || !cleanEmail || !password) {
-      throw new Error('Compila tutti i campi richiesti.');
+      throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errFillFields') : 'Compila tutti i campi richiesti.');
     }
     const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     const displayName = `${cleanFirst} ${cleanLast}`.slice(0, 160);
@@ -677,7 +692,7 @@ const LottoApp = {
     window.location.href = '/login';
   },
   async updatePreferredRuota(ruotaId, ruotaCode) {
-    if (!currentState.user) throw new Error('Devi accedere per salvare la ruota.');
+    if (!currentState.user) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errLoginRequired') : 'Devi accedere per salvare la ruota.');
     const uid = currentState.user.uid;
     const nextId = Number(ruotaId);
     const nextCode = String(ruotaCode);
@@ -712,11 +727,11 @@ const LottoApp = {
     notifyListeners();
   },
   async updateProfileInfo(firstname, lastname) {
-    if (!currentState.user) throw new Error('Non autenticato.');
+    if (!currentState.user) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errNotAuth') : 'Non autenticato.');
     const uid = currentState.user.uid;
     const fn = String(firstname || '').trim().slice(0, 80);
     const ln = String(lastname || '').trim().slice(0, 80);
-    if (!fn) throw new Error('Il nome è obbligatorio.');
+    if (!fn) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errNameRequired') : 'Il nome è obbligatorio.');
     const displayName = `${fn}${ln ? ' ' + ln : ''}`.slice(0, 160);
     try {
       await updateDoc(doc(db, 'users', uid), {
@@ -734,7 +749,7 @@ const LottoApp = {
     notifyListeners();
   },
   async updateAvatar(photoURL) {
-    if (!currentState.user) throw new Error('Non autenticato.');
+    if (!currentState.user) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errNotAuth') : 'Non autenticato.');
     const uid = currentState.user.uid;
     const safeUrl = String(photoURL || '/profiles/no-image-available.png').slice(0, 512);
     try {
@@ -790,20 +805,20 @@ const LottoApp = {
   },
   async changePassword(oldPassword, newPassword) {
     const user = currentState.user;
-    if (!user || !user.email) throw new Error('Non autenticato.');
+    if (!user || !user.email) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errNotAuth') : 'Non autenticato.');
     const isPasswordProvider = user.providerData?.some((p) => p.providerId === 'password');
     if (!isPasswordProvider) {
-      throw new Error('Questo account utilizza Google Sign-In. Gestisci la password dal tuo account Google.');
+      throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errGooglePw') : 'Questo account utilizza Google Sign-In. Gestisci la password dal tuo account Google.');
     }
     const cred = EmailAuthProvider.credential(user.email, oldPassword);
     await reauthenticateWithCredential(user, cred);
     await updatePassword(user, newPassword);
   },
   async saveCheck(ruotaCode, numbersText, numbers, minMatch, maxMatch, matchCount) {
-    if (!currentState.user) throw new Error('Accedi per salvare la verifica.');
+    if (!currentState.user) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errLoginSaveCheck') : 'Accedi per salvare la verifica.');
     const uid = currentState.user.uid;
     const boundedNums = numbers.slice(0, 10).map((n) => parseInt(n, 10)).filter((n) => n >= 1 && n <= 90);
-    if (boundedNums.length === 0) throw new Error('Inserisci almeno un numero tra 1 e 90.');
+    if (boundedNums.length === 0) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errMinOneNum') : 'Inserisci almeno un numero tra 1 e 90.');
     const path = `users/${uid}/saved_checks`;
     try {
       await addDoc(collection(db, path), {
@@ -847,7 +862,13 @@ const LottoApp = {
       try {
         const q2 = query(collection(db, path), where('userId', '==', uid), limit(25));
         const snap = await getDocs(q2);
-        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const items = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+            const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+            return tb - ta;
+          });
         writeSessionCache(SESSION_CHECKS_KEY, { uid, items });
         return items;
       } catch (innerErr) {
@@ -867,29 +888,39 @@ const LottoApp = {
     }
   },
   async listUsersForAdmin() {
-    if (!currentState.isAdmin) throw new Error('Accesso riservato agli amministratori.');
+    if (!currentState.isAdmin) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errAdminOnly') : 'Accesso riservato agli amministratori.');
     let snap;
     try {
       snap = await getDocs(query(collection(db, 'users'), limit(100)));
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, 'users');
     }
-    const items = [];
-    for (const d of snap.docs) {
-      const data = d.data();
-      let email = '—';
-      try {
-        const priv = await getDoc(doc(db, 'users', d.id, 'private', 'info'));
-        if (priv.exists()) email = priv.data().email || '—';
-      } catch {
-        email = '—';
+    const docs = snap.docs;
+    const items = new Array(docs.length);
+    const BATCH_SIZE = 10;
+    for (let i = 0; i < docs.length; i += BATCH_SIZE) {
+      const slice = docs.slice(i, i + BATCH_SIZE);
+      const batchResults = await Promise.all(
+        slice.map(async (d) => {
+          const data = d.data();
+          let email = '—';
+          try {
+            const priv = await getDoc(doc(db, 'users', d.id, 'private', 'info'));
+            if (priv.exists()) email = priv.data().email || '—';
+          } catch {
+            email = '—';
+          }
+          return { id: d.id, ...data, email };
+        })
+      );
+      for (let j = 0; j < batchResults.length; j++) {
+        items[i + j] = batchResults[j];
       }
-      items.push({ id: d.id, ...data, email });
     }
     return items;
   },
   async updateUserAdmin(uid, updates) {
-    if (!currentState.isAdmin) throw new Error('Accesso riservato agli amministratori.');
+    if (!currentState.isAdmin) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errAdminOnly') : 'Accesso riservato agli amministratori.');
     const payload = { updatedAt: serverTimestamp() };
     if (updates.firstname !== undefined) payload.firstname = String(updates.firstname).trim().slice(0, 80);
     if (updates.lastname !== undefined) payload.lastname = String(updates.lastname).trim().slice(0, 80);
@@ -904,7 +935,7 @@ const LottoApp = {
     }
   },
   async deleteUserAdmin(uid) {
-    if (!currentState.isAdmin) throw new Error('Accesso riservato agli amministratori.');
+    if (!currentState.isAdmin) throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errAdminOnly') : 'Accesso riservato agli amministratori.');
     try {
       await deleteDoc(doc(db, 'users', uid, 'private', 'info')).catch(() => {});
       await deleteDoc(doc(db, 'users', uid));
@@ -944,7 +975,7 @@ const LottoApp = {
   async updateAppMeta(totalDraws, wheelsCount) {
     await ensureReady();
     if (!currentState.user || !currentState.isAdmin) {
-      throw new Error('Accesso riservato agli amministratori.');
+      throw new Error(window.LottoI18n?.t ? window.LottoI18n.t('errAdminOnly') : 'Accesso riservato agli amministratori.');
     }
     try {
       await setDoc(doc(db, 'app_meta', 'status'), {

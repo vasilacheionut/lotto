@@ -25,6 +25,7 @@
 
       function setDrawer(open) {
         if (!sidebar || !backdrop) return;
+        if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (open) {
           sidebar.classList.remove('-translate-x-full');
           backdrop.classList.remove('hidden');

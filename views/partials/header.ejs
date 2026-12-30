@@ -301,6 +301,9 @@
               var btn = document.createElement('button');
               btn.id = 'account-menu-btn';
               btn.type = 'button';
+              btn.setAttribute('aria-haspopup', 'menu');
+              btn.setAttribute('aria-expanded', 'false');
+              btn.setAttribute('aria-controls', 'account-menu-panel');
               btn.className = 'inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#181f2c] text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer';
 
               var nameSpan = document.createElement('span');

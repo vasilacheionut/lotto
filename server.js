@@ -41,6 +41,13 @@ app.set('etag', 'strong');
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
+// Defensive security headers (intentionally omitting X-Frame-Options for iframe embedding)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 // Gzip/Deflate compression for HTML, CSS, JS, and JSON responses
 app.use(compression({ threshold: 512, level: 6 }));
 const jsonParserSmall = express.json({ limit: '16kb' });
@@ -283,7 +290,7 @@ function handleHome(req, res) {
 app.get('/', handleHome);
 app.get('/index.php', redirectPhp('/'));
 
-// ---------- Archivio (strictly paginated, 50 rows/page) ----------
+// ---------- Archivio (strictly paginated, 90 rows/page) ----------
 function handleArchivio(req, res) {
   const totalCount = store.getArchivioCount();
   const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
@@ -293,7 +300,7 @@ function handleArchivio(req, res) {
 app.get('/archivio', handleArchivio);
 app.get('/archivio.php', redirectPhp('/archivio'));
 
-// ---------- Ruota (strictly paginated, 50 rows/page) ----------
+// ---------- Ruota (strictly paginated, 90 rows/page) ----------
 function handleRuota(req, res) {
   const totalCount = store.getRuotaCount(res.locals.ruota);
   const pagination = computePagination(req.query, totalCount, PAGE_SIZE, true);
@@ -314,11 +321,31 @@ for (let k = 1; k <= 5; k++) {
       const rawSort = typeof req.query.sort === 'string' ? req.query.sort.toLowerCase() : 'key';
       const sort = rawSort === 'freq_desc' || rawSort === 'freq_asc' ? rawSort : 'key';
 
-      // Peek totalCount on first load or compute page directly
-      const firstProbe = await store.getFrequenzePageAsync(filterRuota, k, 0, 1, 'key');
-      const pagination = computePagination(req.query, firstProbe.totalCount, PAGE_SIZE, false);
-      const offset = (pagination.page - 1) * PAGE_SIZE;
-      const { rows, totalCount, maxFreq } = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE, sort);
+      const isDefaultFirstPage =
+        req.query.page === undefined &&
+        req.query.previous === undefined &&
+        req.query.next === undefined &&
+        req.query.last === undefined;
+
+      let pagination;
+      let rows;
+      let totalCount;
+      let maxFreq;
+      if (isDefaultFirstPage) {
+        const pageData = await store.getFrequenzePageAsync(filterRuota, k, 0, PAGE_SIZE, sort);
+        rows = pageData.rows;
+        totalCount = pageData.totalCount;
+        maxFreq = pageData.maxFreq;
+        pagination = computePagination({ page: '1' }, totalCount, PAGE_SIZE, false);
+      } else {
+        const knownCount = await store.getFrequenzeCountAsync(filterRuota, k);
+        pagination = computePagination(req.query, knownCount, PAGE_SIZE, false);
+        const offset = (pagination.page - 1) * PAGE_SIZE;
+        const pageData = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE, sort);
+        rows = pageData.rows;
+        totalCount = pageData.totalCount;
+        maxFreq = pageData.maxFreq;
+      }
 
       res.render('frequenze', {
         title: `Frequenze ${k}`,
@@ -341,7 +368,7 @@ for (let k = 1; k <= 5; k++) {
   app.get(`/frequenze${k}.php`, redirectPhp(`/frequenze${k}`));
 }
 
-// ---------- Verifica (90-bit bitmask scan, paginated 50 rows/page) ----------
+// ---------- Verifica (90-bit bitmask scan, paginated 90 rows/page) ----------
 function handleVerifica(req, res) {
   const input = req.method === 'POST' ? req.body : req.query;
   const reqRuota = typeof input.ruota === 'string' ? input.ruota.toUpperCase() : null;

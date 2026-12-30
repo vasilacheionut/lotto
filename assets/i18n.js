@@ -324,6 +324,32 @@
       updValidate: 'Verifica formato',
       updImportSubmit: 'Importa estrazioni',
       updValidWheels: 'Ruote valide: BA, CA, FI, GE, MI, NA, RN, PA, RM, TO, VE',
+
+      // Auth & validation errors
+      errAuthNotAllowed: 'Provider Email/Password non ancora attivato nella console Firebase. Usa "Continua con Google" oppure attivalo in Firebase Console > Authentication > Sign-in method.',
+      errAuthEmailInUse: 'Questa email è già registrata.',
+      errAuthInvalidCred: 'Email o password non corretti.',
+      errAuthWeakPw: 'La password deve avere almeno 6 caratteri.',
+      errAuthInvalidEmail: 'Indirizzo email non valido.',
+      errAuthPopupClosed: 'Finestra di accesso chiusa prima del completamento.',
+      errAuthGeneric: 'Errore di autenticazione.',
+      errFillFields: 'Compila tutti i campi richiesti.',
+      errLoginRequired: 'Devi accedere per salvare la ruota.',
+      errNotAuth: 'Non autenticato.',
+      errNameRequired: 'Il nome è obbligatorio.',
+      errGooglePw: 'Questo account utilizza Google Sign-In. Gestisci la password dal tuo account Google.',
+      errLoginSaveCheck: 'Accedi per salvare la verifica.',
+      errMinOneNum: 'Inserisci almeno un numero tra 1 e 90.',
+      errAdminOnly: 'Accesso riservato agli amministratori.',
+
+      // Offline states
+      offLoading: 'Caricamento archivio offline...',
+      offLoadingSub: 'Archivio storico memorizzato sul dispositivo',
+      offNotCached: 'Archivio offline non ancora memorizzato',
+      offNotCachedSub: "Collegati una volta a Internet per scaricare l'archivio locale sul dispositivo.",
+      offRetry: 'Riprova',
+      offConfigSub: 'Modalità offline: la ruota scelta viene salvata localmente sul dispositivo.',
+      offConfigSaved: 'Ruota salvata offline ({nome}).',
     },
 
     ro: {
@@ -647,6 +673,32 @@
       updValidate: 'Verifică formatul',
       updImportSubmit: 'Importă extrageri',
       updValidWheels: 'Roți valide: BA, CA, FI, GE, MI, NA, RN, PA, RM, TO, VE',
+
+      // Auth & validation errors
+      errAuthNotAllowed: 'Autentificarea cu Email/Parolă nu este încă activată în consola Firebase. Folosește „Continuă cu Google”.',
+      errAuthEmailInUse: 'Această adresă de email este deja înregistrată.',
+      errAuthInvalidCred: 'Email sau parolă incorecte.',
+      errAuthWeakPw: 'Parola trebuie să aibă cel puțin 6 caractere.',
+      errAuthInvalidEmail: 'Adresă de email invalidă.',
+      errAuthPopupClosed: 'Fereastra de autentificare a fost închisă înainte de finalizare.',
+      errAuthGeneric: 'Eroare de autentificare.',
+      errFillFields: 'Completează toate câmpurile obligatorii.',
+      errLoginRequired: 'Trebuie să te autentifici pentru a salva roata.',
+      errNotAuth: 'Nu ești autentificat.',
+      errNameRequired: 'Numele este obligatoriu.',
+      errGooglePw: 'Acest cont folosește autentificarea cu Google. Gestionează parola din contul tău Google.',
+      errLoginSaveCheck: 'Autentifică-te pentru a salva verificarea.',
+      errMinOneNum: 'Introdu cel puțin un număr între 1 și 90.',
+      errAdminOnly: 'Acces rezervat administratorilor.',
+
+      // Offline states
+      offLoading: 'Se încarcă arhiva offline...',
+      offLoadingSub: 'Arhivă istorică salvată pe dispozitiv',
+      offNotCached: 'Arhiva offline nu este încă descărcată',
+      offNotCachedSub: 'Conectează-te o dată la internet pentru a descărca arhiva locală pe dispozitiv.',
+      offRetry: 'Reîncearcă',
+      offConfigSub: 'Mod offline: roata aleasă este salvată local pe dispozitiv.',
+      offConfigSaved: 'Roata a fost salvată offline ({nome}).',
     },
   };
 

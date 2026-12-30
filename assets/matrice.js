@@ -913,7 +913,7 @@
       '</section>';
   }
 
-  function renderGeneratorCart() {
+  function renderVerificaSelection() {
     if (!state.selectedForGen.length && state.interactionMode !== 'gen') return '';
     var list = state.selectedForGen.slice().sort(function (a, b) { return a - b; });
     var chips = list.map(function (n) {
@@ -1505,7 +1505,7 @@
     if (stats.count === 0) {
       root.innerHTML =
         renderActiveFiltersBar() +
-        renderGeneratorCart() +
+        renderVerificaSelection() +
         '<div class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-10 text-center space-y-3">' +
         '<p class="text-base font-bold text-slate-900 dark:text-white">' + t('emptyTitle') + '</p>' +
         '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('emptySub') + '</p>' +
@@ -1515,7 +1515,7 @@
 
     root.innerHTML =
       renderActiveFiltersBar() +
-      renderGeneratorCart() +
+      renderVerificaSelection() +
       renderCutoffCard(sliceInfo, stats) +
       renderMainMatrix(stats, genSet, hitSet, filterSet) +
       renderHalvesAndML(stats, genSet, hitSet, filterSet) +
