@@ -83,6 +83,9 @@
   <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) + '&verifica=' + encodeURIComponent(verifica) + '&verifica_min=' + verifica_min + '&verifica_max=' + verifica_max }) %>
 <% } %>
 <%- include('partials/draw_table', { rows, showId: true, showFound: true, highlightRuota: false, highlightNums: numbers }) %>
+<div class="mt-2.5 shrink-0">
+  <%- include('partials/parity_strip') %>
+</div>
 
 <script type="module">
   import LottoApp from '/assets/firebase-client.js';
@@ -108,14 +111,25 @@
       }
       savedSection.classList.remove('hidden');
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const parityBallCls = (num) => {
+        const n = Number(num);
+        if (!Number.isInteger(n) || n < 1 || n > 90) return 'ball-pp';
+        const c1 = Math.floor(n / 10) % 2 === 0 ? 'p' : 'i';
+        const c2 = (n % 10) % 2 === 0 ? 'p' : 'i';
+        return `ball-${c1}${c2}`;
+      };
       savedList.innerHTML = items.map((item) => {
         const safeText = esc(item.numbersText || '');
         const safeId = esc(item.id || '');
         const url = `/verifica?ruota=${encodeURIComponent(item.ruotaCode)}&verifica=${encodeURIComponent(item.numbersText)}&verifica_min=${encodeURIComponent(item.minMatch)}&verifica_max=${encodeURIComponent(item.maxMatch)}`;
+        const nums = String(item.numbersText || '').split(/[\s,;]+/).map((t) => parseInt(t, 10)).filter((n) => Number.isInteger(n) && n >= 1 && n <= 90);
+        const badges = nums.length
+          ? `<span class="inline-flex flex-wrap items-center gap-1">${nums.map((n) => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full font-mono text-[11px] font-bold tabular-nums ${parityBallCls(n)}">${n}</span>`).join('')}</span>`
+          : safeText;
         return `
           <div class="py-2 flex items-center justify-between gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <a href="${url}" class="font-mono font-semibold text-slate-900 dark:text-slate-100 hover:text-red-700 dark:hover:text-red-400">${safeText}</a>
+              <a href="${url}" class="inline-flex items-center gap-1 hover:opacity-85">${badges}</a>
               <span class="text-slate-400 dark:text-slate-600">·</span>
               <span class="text-xs text-slate-500 dark:text-slate-400">${item.ruotaCode === 'ALL' ? 'Archivio completo' : esc(item.ruotaCode)} · ${esc(item.minMatch)}–${esc(item.maxMatch)} estratti · ${esc(item.matchCount)} risultati</span>
             </div>

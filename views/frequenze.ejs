@@ -68,19 +68,19 @@
             <td class="px-4 py-2 text-slate-400 dark:text-slate-500 border-r border-slate-100 dark:border-slate-800/70"><%= key.id %></td>
             <td class="px-4 py-2 font-semibold border-r border-slate-100 dark:border-slate-800/70 <%= isPreferredWheel ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-slate-100' %>"><%= key.ruota %></td>
             <td class="px-4 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-100 dark:border-slate-800/70"><%= key.data %></td>
-            <% for (let i = 1; i <= k; i++) { %>
-              <td class="px-4 py-2 font-semibold text-slate-900 dark:text-white"><%= key['n' + i] %></td>
+            <% for (let i = 1; i <= k; i++) { const v = key['n' + i]; %>
+              <td class="px-3 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(v) %>" title="<%= parityTitle(v) %>"><%= v %></span></td>
             <% } %>
             <% if (filterRuota === 'ALL') { %>
-              <td class="px-4 py-2 border-l border-slate-100 dark:border-slate-800/70">
+              <td class="px-4 py-1.5 border-l border-slate-100 dark:border-slate-800/70">
                 <div class="inline-flex items-center justify-center gap-2">
                   <% if (key.drawId) { %>
                     <a href="/archivio?page=<%= drawPage %>" title="Apri in Archivio completo" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">#<%= key.drawId %></a>
                   <% } %>
                   <% if (key.drawNums && key.drawNums.length) { %>
-                    <span class="inline-flex items-center gap-1">
-                      <% for (const num of key.drawNums) { %>
-                        <span class="inline-flex items-center justify-center min-w-[1.6rem] px-1 py-0.5 rounded text-xs <%= comboNums.has(num) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200 font-bold' : 'text-slate-600 dark:text-slate-300 font-medium' %>"><%= num %></span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <% for (const num of key.drawNums) { const isHit = comboNums.has(num); %>
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold tabular-nums <%= parityBallClass(num) %> <%= isHit ? 'ball-match-ring' : 'opacity-65' %>" title="<%= parityTitle(num) %>"><%= num %></span>
                       <% } %>
                     </span>
                   <% } %>
@@ -100,6 +100,10 @@
       </tbody>
     </table>
   </div>
+</div>
+
+<div class="mt-2.5 shrink-0">
+  <%- include('partials/parity_strip') %>
 </div>
 
 <script>

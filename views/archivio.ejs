@@ -20,4 +20,7 @@
 
 <%- include('partials/pagination', { pagination, position: 'top' }) %>
 <%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: true, highlightNums: null }) %>
+<div class="mt-2.5 shrink-0">
+  <%- include('partials/parity_strip') %>
+</div>
 <%- include('partials/footer') %>

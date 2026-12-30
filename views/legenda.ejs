@@ -1,0 +1,145 @@
+<%- include('partials/header') %>
+
+<div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      Classi Parità Cifre <span class="font-mono text-lg font-semibold text-slate-500 dark:text-slate-400">(PP / PI / IP / II)</span>
+    </h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+      Tutti i 90 numeri del Lotto ·
+      <% if (filterRuota === 'ALL') { %>
+        Incidenza reale su <span class="font-semibold text-slate-900 dark:text-white">Archivio completo</span>
+      <% } else { %>
+        Incidenza reale su <span class="font-semibold text-red-700 dark:text-red-400"><%= filterNome %> (<%= filterRuota %>)</span>
+      <% } %>
+      · <%= legendStats.drawsCount.toLocaleString('it-IT') %> estrazioni (<%= legendStats.totalOccurrences.toLocaleString('it-IT') %> numeri estratti)
+    </p>
+  </div>
+  <a href="/archivio" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap self-start sm:self-auto">
+    Apri archivio completo →
+  </a>
+</div>
+
+<!-- Wheel filter chips -->
+<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll">
+  <a href="/legenda?ruota=ALL" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= filterRuota === 'ALL' ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
+    Archivio completo
+  </a>
+  <% for (const r of allRuote) { %>
+    <a href="/legenda?ruota=<%= encodeURIComponent(r.ruota) %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
+      <%= r.nome %>
+    </a>
+  <% } %>
+</div>
+
+<% const latestDraw = legendStats.latestDraw; %>
+<% const latestSet = latestDraw ? new Set([latestDraw.n1, latestDraw.n2, latestDraw.n3, latestDraw.n4, latestDraw.n5]) : new Set(); %>
+
+<!-- Main 2x2 Card matching PP / PI / IP / II layout for 1..90 -->
+<section class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+      Classi Parità Cifre (PP / PI / IP / II) — 1 a 90
+    </h2>
+    <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      Incidenza reale nelle estrazioni
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <% for (const group of legendStats.groups) { %>
+      <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 sm:p-5">
+        <div class="mb-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-3 h-3 rounded-[3px] shrink-0 <%= group.ballClass %>" aria-hidden="true"></span>
+            <span class="font-mono text-sm font-bold text-slate-900 dark:text-white"><%= group.code %></span>
+            <span class="text-slate-400 dark:text-slate-600">·</span>
+            <span class="text-sm text-slate-600 dark:text-slate-300 truncate"><%= group.colorName %></span>
+            <span class="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">· <%= group.label %></span>
+          </div>
+          <div class="font-mono text-xs sm:text-sm tabular-nums whitespace-nowrap shrink-0" title="<%= group.occurrences.toLocaleString('it-IT') %> estrazioni su <%= legendStats.totalOccurrences.toLocaleString('it-IT') %>">
+            <span class="font-bold text-slate-900 dark:text-white"><%= group.pct %>%</span>
+            <span class="text-slate-500 dark:text-slate-400 ml-1">(<%= group.numbersCount %>)</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <% for (const n of group.numbers) { const isLatest = latestSet.has(n); %>
+            <span
+              class="inline-flex items-center justify-center w-9 h-9 rounded-full font-mono text-xs sm:text-sm font-bold tabular-nums select-all <%= group.ballClass %> <%= isLatest ? 'ball-latest-ring' : '' %>"
+              title="<%= parityTitle(n) %><%= isLatest ? ' · Ultima estrazione' : '' %>"
+            ><%= n %></span>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Rule explanation & latest draw reference -->
+  <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+    <p>
+      Regola: ogni cifra viene valutata singolarmente (<strong class="text-slate-900 dark:text-slate-200">P</strong> = pari, <strong class="text-slate-900 dark:text-slate-200">I</strong> = dispari). I numeri da 1 a 9 sono considerati con lo zero davanti (<span class="font-mono">01..09</span>, con <span class="font-mono">0</span> pari). Esempi:
+      <span class="inline-flex items-center gap-1 ml-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-pp">22</span> PP</span> ·
+      <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-pi">21</span> PI</span> ·
+      <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-ip">12</span> IP</span> ·
+      <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-ii">11</span> II</span>.
+    </p>
+    <% if (latestDraw) { %>
+      <div class="flex items-center gap-2 whitespace-nowrap shrink-0">
+        <span>Cerchiati: ultima estrazione <strong class="font-mono text-slate-800 dark:text-slate-200"><%= latestDraw.ruota %> <%= latestDraw.data %></strong></span>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Digit Distance |c1 - c2| (0-9) Card for 1..90 (matches d1..d5 table columns) -->
+<section class="mt-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        Distanza <span class="font-mono">|c1 − c2| (0–9)</span> — 1 a 90
+      </h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        Corrisponde alle colonne <span class="font-mono font-semibold text-slate-700 dark:text-slate-300">d1–d5</span> nelle tabelle estrazioni (es. <span class="font-mono">08 → |0−8| = 8</span>, <span class="font-mono">90 → |9−0| = 9</span>)
+      </p>
+    </div>
+    <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      Incidenza reale
+    </span>
+  </div>
+
+  <div class="space-y-2.5">
+    <% for (const row of legendStats.distanceGroups) { %>
+      <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3 sm:px-4 sm:py-3.5">
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <span class="font-mono text-sm font-bold text-sky-600 dark:text-sky-400 w-5 pt-1.5 sm:pt-0 shrink-0 tabular-nums"><%= row.dist %>:</span>
+            <div class="flex flex-wrap gap-1.5 sm:gap-2 min-w-0">
+              <% for (const n of row.numbers) { const isLatest = latestSet.has(n); %>
+                <span
+                  class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-mono text-xs sm:text-sm font-bold tabular-nums select-all <%= parityBallClass(n) %> <%= isLatest ? 'ball-latest-ring' : '' %>"
+                  title="<%= parityTitle(n) %><%= isLatest ? ' · Ultima estrazione' : '' %>"
+                ><%= n %></span>
+              <% } %>
+            </div>
+          </div>
+          <div class="font-mono text-xs sm:text-sm tabular-nums text-right whitespace-nowrap shrink-0 pt-1.5 sm:pt-0" title="<%= row.occurrences.toLocaleString('it-IT') %> estrazioni su <%= legendStats.totalOccurrences.toLocaleString('it-IT') %> · <%= row.numbersCount %> numeri">
+            <span class="font-semibold text-slate-800 dark:text-slate-200"><%= row.pct %>%</span>
+            <span class="hidden md:inline text-xs text-slate-400 dark:text-slate-500 ml-1">(<%= row.numbersCount %>)</span>
+          </div>
+        </div>
+        <div class="mt-2.5 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden" aria-hidden="true">
+          <div class="dist-bar h-full rounded-full bg-sky-500 dark:bg-sky-400" data-pct="<%= row.barPct %>"></div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.dist-bar[data-pct]').forEach(function (el) {
+    el.style.width = el.getAttribute('data-pct') + '%';
+  });
+</script>
+
+<%- include('partials/footer') %>

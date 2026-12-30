@@ -149,6 +149,11 @@ app.use((req, res, next) => {
   res.locals.verifica_min = 1;
   res.locals.verifica_max = 5;
   res.locals.viewportLock = false;
+  res.locals.parityOrder = store.PARITY_ORDER;
+  res.locals.parityMeta = store.PARITY_META;
+  res.locals.parityClass = store.getParityClass;
+  res.locals.parityBallClass = store.getParityBallClass;
+  res.locals.parityTitle = store.getParityTitle;
   if (!req.path.startsWith('/api/')) {
     res.setHeader('Cache-Control', 'private, no-cache');
   }
@@ -322,6 +327,23 @@ function handleVerifica(req, res) {
 }
 app.all('/verifica', handleVerifica);
 app.all('/verifica.php', handleVerifica);
+
+// ---------- Legenda PP / PI / IP / II (1..90) ----------
+function handleLegenda(req, res) {
+  const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
+  const isAll = !queryCode || queryCode === 'ALL';
+  const filterRuota = isAll ? 'ALL' : res.locals.ruota;
+  const filterNome = isAll ? archivioOption.nome : res.locals.nome;
+  const legendStats = store.getParityLegendStats(filterRuota);
+  res.render('legenda', {
+    title: 'Legenda PP / PI / IP / II',
+    filterRuota,
+    filterNome,
+    legendStats,
+  });
+}
+app.get('/legenda', handleLegenda);
+app.get('/legenda.php', handleLegenda);
 
 // ---------- Configura Ruota (persisted in Firestore) ----------
 function handleConfigura(req, res) {

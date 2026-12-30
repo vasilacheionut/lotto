@@ -92,6 +92,63 @@
   box-shadow: 2px 0 0 0 rgba(0, 0, 0, 0.35);
 }
 
+/* Parity digit classes (PP / PI / IP / II) — single digits treated as 01..09 (0 = pari) */
+.ball-pp {
+  background-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.ball-pi {
+  background-color: #047857;
+  color: #ffffff;
+}
+
+.ball-ip {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+.ball-ii {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.dark .ball-pp {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.dark .ball-pi {
+  background-color: #059669;
+  color: #ffffff;
+}
+
+.dark .ball-ip {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+.dark .ball-ii {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.ball-match-ring {
+  box-shadow: 0 0 0 2px #fbbf24, 0 0 0 3.5px #ffffff;
+}
+
+.dark .ball-match-ring {
+  box-shadow: 0 0 0 2px #fbbf24, 0 0 0 3.5px #121721;
+}
+
+.ball-latest-ring {
+  box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
+}
+
+.dark .ball-latest-ring {
+  box-shadow: 0 0 0 2.5px #ffffff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

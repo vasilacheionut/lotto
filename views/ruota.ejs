@@ -30,4 +30,7 @@
 
 <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(ruota) }) %>
 <%- include('partials/draw_table', { rows, showId: true, showFound: false, highlightRuota: false, highlightNums: null }) %>
+<div class="mt-2.5 shrink-0">
+  <%- include('partials/parity_strip') %>
+</div>
 <%- include('partials/footer') %>

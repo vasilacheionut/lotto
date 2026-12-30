@@ -59,7 +59,7 @@
 <%- include('partials/draw_table', { rows, showId: false, showFound: false, highlightRuota: true, highlightNums: null }) %>
 
 <div class="mt-3 shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-  <p>Legenda: <span class="font-mono text-slate-700 dark:text-slate-300">vn</span> somma · <span class="font-mono text-slate-700 dark:text-slate-300">vc</span> cifre · <span class="font-mono text-slate-700 dark:text-slate-300">d1–d5</span> distanza · <span class="font-mono text-slate-700 dark:text-slate-300">dp/di</span> pari/dispari · <span class="font-mono text-slate-700 dark:text-slate-300">v1–v5</span> valore cifre</p>
+  <%- include('partials/parity_strip') %>
   <a href="/archivio" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap">Apri archivio completo →</a>
 </div>
 

@@ -19,11 +19,11 @@
           <th class="px-2.5 py-2.5 font-semibold text-slate-900 dark:text-white border-r border-slate-200/80 dark:border-slate-800/80">N5</th>
           <th class="px-2.5 py-2.5 font-medium">vn</th>
           <th class="px-2.5 py-2.5 font-medium border-r border-slate-200/80 dark:border-slate-800/80">vc</th>
-          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">d1</th>
-          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">d2</th>
-          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">d3</th>
-          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">d4</th>
-          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">d5</th>
+          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400" title="Distanza |c1−c2| di N1 (vedi Legenda 1–90)">d1</th>
+          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400" title="Distanza |c1−c2| di N2 (vedi Legenda 1–90)">d2</th>
+          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400" title="Distanza |c1−c2| di N3 (vedi Legenda 1–90)">d3</th>
+          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400" title="Distanza |c1−c2| di N4 (vedi Legenda 1–90)">d4</th>
+          <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400" title="Distanza |c1−c2| di N5 (vedi Legenda 1–90)">d5</th>
           <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">dp</th>
           <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400 border-r border-slate-200/80 dark:border-slate-800/80">di</th>
           <th class="col-extended px-2 py-2.5 font-medium text-slate-500 dark:text-slate-400">v1</th>
@@ -60,11 +60,11 @@
             <% if (showId) { %><td class="px-2.5 py-2 text-slate-400 dark:text-slate-500 border-r border-slate-100 dark:border-slate-800/70"><%= key.id %></td><% } %>
             <td class="sticky left-0 z-10 px-2.5 py-2 font-semibold border-r border-slate-200/70 dark:border-slate-800/80 sticky-col-shadow <%= isSelected ? 'bg-[#fdf2f2] group-hover:bg-[#fce8e8] dark:bg-[#23151d] dark:group-hover:bg-[#2b1822] text-red-700 dark:text-red-400' : 'bg-white group-hover:bg-slate-100 dark:bg-[#121721] dark:group-hover:bg-[#192231] text-slate-900 dark:text-slate-100' %>"><%= key.ruota %></td>
             <td class="px-3 py-2 text-slate-600 dark:text-slate-400 border-r border-slate-100 dark:border-slate-800/70"><%= key.data %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n1)) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200' : 'text-slate-900 dark:text-slate-100' %>"><%= key.n1 %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n2)) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200' : 'text-slate-900 dark:text-slate-100' %>"><%= key.n2 %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n3)) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200' : 'text-slate-900 dark:text-slate-100' %>"><%= key.n3 %></td>
-            <td class="px-2.5 py-2 font-semibold <%= (highlightSet && highlightSet.has(key.n4)) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200' : 'text-slate-900 dark:text-slate-100' %>"><%= key.n4 %></td>
-            <td class="px-2.5 py-2 font-semibold border-r border-slate-200/70 dark:border-slate-800/80 <%= (highlightSet && highlightSet.has(key.n5)) ? 'bg-amber-200/80 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200' : 'text-slate-900 dark:text-slate-100' %>"><%= key.n5 %></td>
+            <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n1) %> <%= (highlightSet && highlightSet.has(key.n1)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n1) %>"><%= key.n1 %></span></td>
+            <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n2) %> <%= (highlightSet && highlightSet.has(key.n2)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n2) %>"><%= key.n2 %></span></td>
+            <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n3) %> <%= (highlightSet && highlightSet.has(key.n3)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n3) %>"><%= key.n3 %></span></td>
+            <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n4) %> <%= (highlightSet && highlightSet.has(key.n4)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n4) %>"><%= key.n4 %></span></td>
+            <td class="px-2 py-1.5 border-r border-slate-200/70 dark:border-slate-800/80"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n5) %> <%= (highlightSet && highlightSet.has(key.n5)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n5) %>"><%= key.n5 %></span></td>
             <td class="px-2.5 py-2 text-slate-700 dark:text-slate-300"><%= key.vn %></td>
             <td class="px-2.5 py-2 text-slate-700 dark:text-slate-300 border-r border-slate-200/70 dark:border-slate-800/80"><%= key.vc %></td>
             <td class="col-extended px-2 py-2 text-slate-600 dark:text-slate-400"><%= key.d1 %></td>
