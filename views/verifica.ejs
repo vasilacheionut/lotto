@@ -5,7 +5,7 @@
     <% if (filterRuota === 'ALL') { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — Archivio <span class="text-red-700 dark:text-red-400">completo</span></h1>
     <% } else { %>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — <%= filterNome %></h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verifica — <span class="text-red-700 dark:text-red-400"><%= filterNome %></span></h1>
     <% } %>
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
       Cerca quante volte compaiono i tuoi numeri su
@@ -82,7 +82,7 @@
 <% if (pagination && pagination.maxPages > 1) { %>
   <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) + '&verifica=' + encodeURIComponent(verifica) + '&verifica_min=' + verifica_min + '&verifica_max=' + verifica_max }) %>
 <% } %>
-<%- include('partials/draw_table', { rows, showId: true, showFound: true, highlightRuota: false, highlightNums: numbers }) %>
+<%- include('partials/draw_table', { rows, showId: true, showFound: true, highlightRuota: filterRuota === 'ALL', accentRuotaText: filterRuota !== 'ALL', highlightNums: numbers }) %>
 <div class="mt-2.5 shrink-0">
   <%- include('partials/parity_strip') %>
 </div>
