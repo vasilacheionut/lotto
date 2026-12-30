@@ -231,12 +231,14 @@ for (let k = 1; k <= 5; k++) {
       const isAll = queryCode === 'ALL';
       const filterRuota = isAll ? 'ALL' : res.locals.ruota;
       const filterNome = isAll ? archivioOption.nome : res.locals.nome;
+      const rawSort = typeof req.query.sort === 'string' ? req.query.sort.toLowerCase() : 'key';
+      const sort = rawSort === 'freq_desc' || rawSort === 'freq_asc' ? rawSort : 'key';
 
       // Peek totalCount on first load or compute page directly
-      const firstProbe = await store.getFrequenzePageAsync(filterRuota, k, 0, 1);
+      const firstProbe = await store.getFrequenzePageAsync(filterRuota, k, 0, 1, 'key');
       const pagination = computePagination(req.query, firstProbe.totalCount, PAGE_SIZE, false);
       const offset = (pagination.page - 1) * PAGE_SIZE;
-      const { rows, totalCount, maxFreq } = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE);
+      const { rows, totalCount, maxFreq } = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE, sort);
 
       res.render('frequenze', {
         title: `Frequenze ${k}`,
@@ -246,6 +248,7 @@ for (let k = 1; k <= 5; k++) {
         filterNome,
         totalCount,
         maxFreq,
+        sort,
         pagination,
         pageSize: PAGE_SIZE,
         viewportLock: true,

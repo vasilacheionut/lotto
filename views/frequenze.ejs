@@ -7,10 +7,20 @@
     <% } else { %>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Frequenze <%= k %> — <%= filterNome %></h1>
     <% } %>
+    <% const sortSuffix = sort !== 'key' ? '&sort=' + encodeURIComponent(sort) : ''; %>
+    <% const nextFreqSort = sort === 'freq_desc' ? 'freq_asc' : sort === 'freq_asc' ? 'key' : 'freq_desc'; %>
+    <% const freqSortTitle = sort === 'freq_desc' ? 'Ordinato decrescente — clicca per crescente' : sort === 'freq_asc' ? 'Ordinato crescente — clicca per tornare a N1–N' + k : 'Clicca per ordinare per frequenza (decrescente)'; %>
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
       Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %>
       <span aria-hidden="true"> · </span>
-      <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche ordinate in ordine crescente (<%= k === 1 ? 'N1: 1–90' : 'N1..N' + k %>)
+      <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche
+      <% if (sort === 'freq_desc') { %>
+        ordinate per frequenza decrescente
+      <% } else if (sort === 'freq_asc') { %>
+        ordinate per frequenza crescente
+      <% } else { %>
+        ordinate in ordine crescente (<%= k === 1 ? 'N1: 1–90' : 'N1..N' + k %>)
+      <% } %>
       <% if (filterRuota === 'ALL') { %>
         <span aria-hidden="true"> · </span>
         Ruota e ultima estrazione da Archivio completo (frequenza sommata su 11 ruote)
@@ -20,7 +30,7 @@
 
   <div class="inline-flex max-w-full shrink-0 items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-1 overflow-x-auto table-scroll self-start sm:self-auto" role="tablist" aria-label="Tipo di frequenza">
     <% for (let i = 1; i <= 5; i++) { %>
-      <a href="/frequenze<%= i %>?ruota=<%= encodeURIComponent(filterRuota) %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">
+      <a href="/frequenze<%= i %>?ruota=<%= encodeURIComponent(filterRuota) %><%= sortSuffix %>" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap <%= k === i ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">
         <%= i %> <%= i === 1 ? 'numero' : 'num.' %>
       </a>
     <% } %>
@@ -29,14 +39,14 @@
 
 <div class="mb-3 shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll">
   <% for (const r of selectableRuote) { %>
-    <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(r.ruota) %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
+    <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(r.ruota) %><%= sortSuffix %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
       <%= r.nome %>
     </a>
   <% } %>
 </div>
 
 <% if (pagination.maxPages > 1) { %>
-  <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) }) %>
+  <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) + sortSuffix }) %>
 <% } %>
 
 <% const barMaxFreq = (typeof maxFreq === 'number' && maxFreq > 0) ? maxFreq : (rows.length ? Math.max(1, rows[0].frequenza) : 1); %>
@@ -50,10 +60,30 @@
           <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80"><%= filterRuota === 'ALL' ? 'Ruota Tutte' : 'Ruota' %></th>
           <th class="px-4 py-2.5 text-xs font-semibold border-r border-slate-200/80 dark:border-slate-800/80">Ultima data</th>
           <% for (let i = 1; i <= k; i++) { %>
-            <th class="px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white">N<%= i %></th>
+            <th class="px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white">
+              <% if (i === 1) { %>
+                <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(filterRuota) %>" title="Ordina per combinazione crescente (N1..N<%= k %>)" class="inline-flex items-center gap-1 hover:text-red-700 dark:hover:text-red-400">
+                  <span>N1</span>
+                  <% if (sort === 'key') { %><span class="text-red-700 dark:text-red-400" aria-hidden="true">↑</span><% } %>
+                </a>
+              <% } else { %>
+                N<%= i %>
+              <% } %>
+            </th>
           <% } %>
           <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80">Ultima estrazione</th>
-          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-right w-44"><%= filterRuota === 'ALL' ? 'Frequenza totale' : 'Frequenza' %></th>
+          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-right w-48">
+            <a href="/frequenze<%= k %>?ruota=<%= encodeURIComponent(filterRuota) %>&sort=<%= nextFreqSort %>" title="<%= freqSortTitle %>" class="inline-flex items-center justify-end gap-1.5 hover:text-red-700 dark:hover:text-red-400 <%= sort !== 'key' ? 'text-red-700 dark:text-red-400' : '' %>" aria-label="<%= freqSortTitle %>">
+              <span><%= filterRuota === 'ALL' ? 'Frequenza totale' : 'Frequenza' %></span>
+              <% if (sort === 'freq_desc') { %>
+                <span class="font-mono text-xs" aria-hidden="true">↓</span>
+              <% } else if (sort === 'freq_asc') { %>
+                <span class="font-mono text-xs" aria-hidden="true">↑</span>
+              <% } else { %>
+                <span class="font-mono text-xs opacity-50" aria-hidden="true">↕</span>
+              <% } %>
+            </a>
+          </th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono tabular-nums text-xs sm:text-sm">
