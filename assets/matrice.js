@@ -15,7 +15,14 @@
 
   var PARITY_ORDER = META.parityOrder;
   var PARITY_META = META.parityMeta;
+  // Theoretical expectations for uniform 5/90 draws (computed dynamically from numeri_lotto.json on load)
   var PARITY_THEO = { PP: 24, PI: 25, IP: 21, II: 20 }; // 90 = IP
+  var THEO_B_POS = [15.1667, 30.3333, 45.5, 60.6667, 75.8333]; // k * 91 / 6
+  var THEO_LEFT_GAP = 91 / 6 - 1; // 14.17
+  var THEO_RIGHT_GAP = 91 / 6 - 1; // 14.17
+  var THEO_SPAN = (4 * 91) / 6; // 60.67
+  var THEO_VN_AVG = 227.5; // 5 * 45.5
+  var L2_THEO_MAX = 86; // max adjacent step in 1..90 (e.g. 1,2,3,4,90)
 
   var DEFAULT_STATE = {
     windowSize: 'all', // 'all' | '100' | '50' | '25' | '10'
@@ -178,46 +185,82 @@
     var storico = results[2];
 
     var distByNum = new Uint8Array(91);
+    var dpByNum = new Uint8Array(91);
+    var vaByNum = new Uint8Array(91);
+    var vcByNum = new Uint8Array(91);
     var parityByNum = new Array(91);
     var numeriByDist = [[], [], [], [], [], [], [], [], [], []];
     var numeriByParity = { PP: [], PI: [], IP: [], II: [] };
+    var natDigitPool = new Uint8Array(10); // count of numbers 1..90 containing natural digit d
+    var l1GroupPool = [0, 0, 0]; // 0-2, 3-5, 6-9
 
     for (var i = 0; i < numeri.length; i++) {
-      var nr = numeri[i].nr;
-      distByNum[nr] = numeri[i].distanza;
-      numeriByDist[numeri[i].distanza].push(nr);
-      var p = getParityClass(nr);
+      var m = numeri[i];
+      var nr = m.nr;
+      if (!Number.isInteger(nr) || nr < 1 || nr > 90) continue;
+      distByNum[nr] = m.distanza;
+      dpByNum[nr] = m.dp ? 1 : 0;
+      vaByNum[nr] = m.valore;
+      vcByNum[nr] = m.valcifre;
+      numeriByDist[m.distanza].push(nr);
+      if (m.distanza <= 2) l1GroupPool[0]++;
+      else if (m.distanza <= 5) l1GroupPool[1]++;
+      else l1GroupPool[2]++;
+      var p = ((m.nr_c1 & 1) === 0 ? 'P' : 'I') + ((m.nr_c2 & 1) === 0 ? 'P' : 'I');
       parityByNum[nr] = p;
       numeriByParity[p].push(nr);
+
+      var dmSingle = naturalDigitsMask([nr]);
+      for (var d = 0; d <= 9; d++) {
+        if (dmSingle & (1 << d)) natDigitPool[d]++;
+      }
     }
 
-    var draws = new Array(storico.length);
+    // Derive PARITY_THEO directly from numeri_lotto.json (single source of truth)
+    for (var pi = 0; pi < PARITY_ORDER.length; pi++) {
+      var pCode = PARITY_ORDER[pi];
+      PARITY_THEO[pCode] = numeriByParity[pCode].length;
+    }
+
+    var selectableRuote = ruote.concat([{ id: 12, ruota: 'ALL', nome: 'Archivio completo' }]);
+    var validRuotaCodes = new Set(selectableRuote.map(function (r) { return r.ruota; }));
+    if (!validRuotaCodes.has(state.ruota)) {
+      state.ruota = validRuotaCodes.has(META.defaultRuota) ? META.defaultRuota : 'ALL';
+    }
+
+    var draws = [];
     var byRuota = {};
     for (var r = 0; r < ruote.length; r++) byRuota[ruote[r].ruota] = [];
 
     for (var i = 0; i < storico.length; i++) {
       var row = storico[i];
       var s = sort5(row[3], row[4], row[5], row[6], row[7]);
+      if (s[0] < 1 || s[4] > 90) continue;
       var rec = {
-        id: i + 1,
+        id: row[0] || (i + 1),
         data: row[1],
         ruota: row[2],
         n: s,
         dm: naturalDigitsMask(s),
       };
-      draws[i] = rec;
+      draws.push(rec);
       if (byRuota[rec.ruota]) byRuota[rec.ruota].push(rec);
     }
 
     dataset = {
       ruote: ruote,
-      selectableRuote: ruote.concat([{ id: 12, ruota: 'ALL', nome: 'Archivio completo' }]),
+      selectableRuote: selectableRuote,
       draws: draws,
       byRuota: byRuota,
       distByNum: distByNum,
+      dpByNum: dpByNum,
+      vaByNum: vaByNum,
+      vcByNum: vcByNum,
       parityByNum: parityByNum,
       numeriByDist: numeriByDist,
       numeriByParity: numeriByParity,
+      natDigitPool: natDigitPool,
+      l1GroupPool: l1GroupPool,
     };
     return dataset;
   }
@@ -333,14 +376,20 @@
 
     var distOcc = new Uint32Array(10); // L1 |c1-c2|
     var distLast = new Int32Array(10).fill(-1);
-    var l3Buckets = [0, 0, 0]; // 0-2 Mici, 3-5 Medii, 6-9 Mari
-    var l3Sum = 0;
+    var dpDrawDist = new Uint32Array(6); // 0..5 even-distance numbers per draw
+    var dpSum = 0;
+    var l1GroupBuckets = [0, 0, 0]; // 0-2 Mici, 3-5 Medii, 6-9 Mari
 
-    var l2Buckets = [0, 0, 0, 0, 0]; // 1-5, 6-10, 11-20, 21-35, 36+
+    var vnSum = 0, vnMin = Infinity, vnMax = 0;
+    var vnBuckets = [0, 0, 0, 0, 0]; // 15-150, 151-200, 201-250, 251-300, 301-440
+    var vcSum = 0, vcMin = Infinity, vcMax = 0;
+
+    var l2Buckets = [0, 0, 0, 0, 0]; // 1-5, 6-10, 11-20, 21-35, 36-86
     var l2TotalSteps = 0;
     var l2Lipite = 0;
     var l2Min = Infinity, l2Max = 0;
     var posSums = [0, 0, 0, 0, 0];
+    var leftGapSum = 0, rightGapSum = 0, spanSum = 0;
 
     for (var i = 0; i < count; i++) {
       var dr = draws[i];
@@ -349,17 +398,22 @@
       var vaMask = 0;
       var evenCount = 0;
       var lowCount = 0;
+      var dpCount = 0;
+      var drawVn = 0;
+      var drawVc = 0;
 
       for (var j = 0; j < 5; j++) {
         var v = ns[j];
         numFreq[v]++;
         numLast[v] = i;
         posSums[j] += v;
+        drawVn += v;
+        drawVc += ds.vcByNum[v];
 
         if ((v & 1) === 0) evenCount++;
         if (v <= 45) lowCount++;
 
-        var va = vaOf(v);
+        var va = ds.vaByNum[v] || vaOf(v);
         vaFreq[va]++;
         vaLast[va] = i;
         vaMask |= (1 << va);
@@ -372,12 +426,31 @@
         var dist = ds.distByNum[v];
         distOcc[dist]++;
         distLast[dist] = i;
-        l3Sum += dist;
-        if (dist <= 2) l3Buckets[0]++;
-        else if (dist <= 5) l3Buckets[1]++;
-        else l3Buckets[2]++;
+        if (ds.dpByNum[v]) dpCount++;
+        if (dist <= 2) l1GroupBuckets[0]++;
+        else if (dist <= 5) l1GroupBuckets[1]++;
+        else l1GroupBuckets[2]++;
       }
 
+      leftGapSum += (ns[0] - 1);
+      rightGapSum += (90 - ns[4]);
+      spanSum += (ns[4] - ns[0]);
+
+      vnSum += drawVn;
+      if (drawVn < vnMin) vnMin = drawVn;
+      if (drawVn > vnMax) vnMax = drawVn;
+      if (drawVn <= 150) vnBuckets[0]++;
+      else if (drawVn <= 200) vnBuckets[1]++;
+      else if (drawVn <= 250) vnBuckets[2]++;
+      else if (drawVn <= 300) vnBuckets[3]++;
+      else vnBuckets[4]++;
+
+      vcSum += drawVc;
+      if (drawVc < vcMin) vcMin = drawVc;
+      if (drawVc > vcMax) vcMax = drawVc;
+
+      dpDrawDist[dpCount]++;
+      dpSum += dpCount;
       evenDist[evenCount]++;
       lowHalfDist[lowCount]++;
 
@@ -505,14 +578,25 @@
       lowHalfDist: lowHalfDist,
       distOcc: distOcc,
       distGap: Array.from(distLast).map(function (l) { return l >= 0 ? latestIdx - l : count; }),
-      l3Buckets: l3Buckets,
-      l3AvgPerDraw: count ? (l3Sum / count) : 0,
+      dpDrawDist: dpDrawDist,
+      dpAvgPerDraw: count ? (dpSum / count) : 0,
+      l1GroupBuckets: l1GroupBuckets,
+      vnAvg: count ? (vnSum / count) : 0,
+      vnMin: vnMin === Infinity ? 0 : vnMin,
+      vnMax: vnMax,
+      vnBuckets: vnBuckets,
+      vcAvg: count ? (vcSum / count) : 0,
+      vcMin: vcMin === Infinity ? 0 : vcMin,
+      vcMax: vcMax,
       l2Buckets: l2Buckets,
       l2TotalSteps: l2TotalSteps,
       l2Lipite: l2Lipite,
       l2Min: l2Min === Infinity ? 0 : l2Min,
       l2Max: l2Max,
       avgPos: avgPos,
+      avgLeftGap: count ? (leftGapSum / count) : 0,
+      avgRightGap: count ? (rightGapSum / count) : 0,
+      avgSpan: count ? (spanSum / count) : 0,
     };
 
     if (statsMemo.size > 24) {
@@ -599,6 +683,37 @@
       '</div></div>';
   }
 
+  function renderActiveFiltersBar() {
+    var balls = state.activeBallFilters.slice().sort(function (a, b) { return a - b; });
+    var digEntries = [];
+    for (var d = 0; d <= 9; d++) {
+      var mode = state.digitModes[String(d)];
+      if (mode === 'req' || mode === 'exc') digEntries.push({ d: d, mode: mode });
+    }
+    if (!balls.length && !digEntries.length) return '';
+
+    var ballChips = balls.map(function (n) {
+      return '<button type="button" data-remove-ball-filter="' + n + '" class="inline-flex items-center gap-1 h-7 pl-1 pr-2 rounded-full border border-sky-400/60 bg-sky-50 dark:bg-sky-950/40 text-xs font-mono font-bold text-sky-800 dark:text-sky-200 cursor-pointer" title="Elimină filtrul">' +
+        '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] ' + ballCls(n) + '">' + n + '</span>&times;</button>';
+    }).join('');
+
+    var digChips = digEntries.map(function (it) {
+      var isReq = it.mode === 'req';
+      return '<button type="button" data-remove-digit-filter="' + it.d + '" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full border text-xs font-mono font-bold cursor-pointer ' +
+        (isReq ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'border-red-500/60 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200') + '" title="Elimină filtrul cifră">' +
+        'Cifra ' + it.d + ' (' + (isReq ? '+' : '&times;') + ') &times;</button>';
+    }).join('');
+
+    var scopeNote = state.filterScope === 'filtered'
+      ? '<span class="text-[11px] font-medium text-sky-700 dark:text-sky-300">Activ pe fereastră</span>'
+      : '<span class="text-[11px] text-slate-500">(pauză — mod „Tot istoricul”)</span>';
+
+    return '<div class="rounded-xl border border-sky-500/35 bg-sky-50/40 dark:bg-sky-950/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
+      '<div class="flex flex-wrap items-center gap-2">' +
+      '<span class="text-xs font-semibold text-sky-900 dark:text-sky-200">Filtre active:</span>' +
+      ballChips + digChips + scopeNote + '</div></div>';
+  }
+
   function renderMainMatrix(stats, genSet, hitSet, filterSet) {
     var items = stats.numItems.slice();
     if (state.mainSortMode === 'freq') items.sort(function (a, b) { return b.freq - a.freq || a.gap - b.gap || a.n - b.n; });
@@ -674,28 +789,31 @@
     }
 
     var contentHtml = '';
+    var dividerSubtitle = '';
     if (state.halfOrParityMode === 'halves') {
+      dividerSubtitle = 'Separator amber 2px între jumătatea 1–45 și 46–90 · combinații exacte C(pool, k)';
       contentHtml =
         '<div class="space-y-4">' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML1 · Pare (1–45) — 22 bile</h3><div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[0].nums) + '</div></div>' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML2 · Impare (1–45) — 23 bile</h3><div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[1].nums) + '</div></div>' +
-        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML3 · Pare (46–90) — 23 bile</h3><div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[2].nums) + '</div></div>' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML4 · Impare (46–90) — 22 bile</h3><div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[3].nums) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML1 · Pare (1–45) — 22 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[0].nums) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML2 · Impare (1–45) — 23 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[1].nums) + '</div></div>' +
+        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML3 · Pare (46–90) — 23 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[2].nums) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML4 · Impare (46–90) — 22 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[3].nums) + '</div></div>' +
         '</div>';
     } else {
+      dividerSubtitle = 'Separator amber 2px între Pare (45 bile) și Impare (45 bile) · combinații exacte C(pool, k)';
       var evens = lines[0].nums.concat(lines[2].nums).sort(function (a, b) { return a - b; });
       var odds = lines[1].nums.concat(lines[3].nums).sort(function (a, b) { return a - b; });
       contentHtml =
         '<div class="space-y-4">' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Pare (P) — 45 bile (22 în 1–45 · 23 în 46–90)</h3><div class="grid grid-cols-5 sm:grid-cols-9 lg:grid-cols-15 gap-1.5">' + renderGroupBalls(evens) + '</div></div>' +
-        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Impare (I) — 45 bile (23 în 1–45 · 22 în 46–90)</h3><div class="grid grid-cols-5 sm:grid-cols-9 lg:grid-cols-15 gap-1.5">' + renderGroupBalls(odds) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Pare (P) — 45 bile (22 în 1–45 · 23 în 46–90)</h3><div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">' + renderGroupBalls(evens) + '</div></div>' +
+        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Impare (I) — 45 bile (23 în 1–45 · 22 în 46–90)</h3><div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">' + renderGroupBalls(odds) + '</div></div>' +
         '</div>';
     }
 
     return '<section id="sec-halves" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4 flex flex-wrap items-center justify-between gap-3">' +
       '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">1–45 / 46–90 &amp; Pare / Impare <span class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400">(ML1–ML4)</span></h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Separator amber 2px între jumătatea 1–45 și 46–90 · combinații exacte C(pool, k)</p></div>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">' + dividerSubtitle + '</p></div>' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' +
       '<button type="button" data-hp-mode="halves" class="h-7 px-3 rounded-md text-xs font-medium cursor-pointer ' + (state.halfOrParityMode === 'halves' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">Jumătăți</button>' +
       '<button type="button" data-hp-mode="parity" class="h-7 px-3 rounded-md text-xs font-medium cursor-pointer ' + (state.halfOrParityMode === 'parity' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">Paritate</button>' +
@@ -735,7 +853,7 @@
       '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">' + cards.join('') + '</div></section>';
   }
 
-  function renderDigitsL4(stats, sliceInfo) {
+  function renderDigitsL4(ds, stats, sliceInfo) {
     var items = stats.digItems.slice();
     if (state.digitSortMode === 'freq') items.sort(function (a, b) { return b.freq - a.freq || a.gap - b.gap || a.d - b.d; });
     else if (state.digitSortMode === 'gap') items.sort(function (a, b) { return b.gap - a.gap || a.freq - b.freq || a.d - b.d; });
@@ -761,9 +879,11 @@
         ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Acum</span>'
         : (it.never ? '–' : '−' + it.gap);
       var pct = stats.count ? ((it.freq / stats.count) * 100).toFixed(1) : '0.0';
+      var poolCnt = ds.natDigitPool[it.d];
 
-      return '<button type="button" data-digit-click="' + it.d + '" class="flex flex-col items-center justify-center gap-1 rounded-xl border p-3 cursor-pointer ' + cls + (isHit ? ' m-ring-hit' : '') + '" title="Click ciclic: Normal → Obligatorie (+) → Exclusă (×)">' +
+      return '<button type="button" data-digit-click="' + it.d + '" class="flex flex-col items-center justify-center gap-0.5 rounded-xl border p-2.5 cursor-pointer ' + cls + (isHit ? ' m-ring-hit' : '') + '" title="Cifra ' + it.d + ' există în ' + poolCnt + '/90 numere · Click ciclic: Normal → Obligatorie (+) → Exclusă (×)">' +
         '<div class="flex items-center gap-1.5"><span class="font-mono text-xl font-extrabold text-slate-900 dark:text-white">' + it.d + '</span>' + badge + '</div>' +
+        '<span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">' + poolCnt + '/90 nr.</span>' +
         '<span class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200">' + fmt(it.freq) + '× (' + pct + '%)</span>' +
         '<span class="font-mono text-[10px] text-slate-500">' + gapTxt + '</span></button>';
     }).join('');
@@ -792,7 +912,7 @@
     return '<section id="sec-digits" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
       '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Matrice Cifre 0–9 <span class="font-mono text-sm font-normal text-slate-500">(Linia 4)</span></h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Cifre naturale (fără zero în față pentru 1–9) · Click ciclic: Normal → <strong>+</strong> Obligatorie → <strong>&times;</strong> Exclusă</p></div>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">În 1–90 cifrele naturale sunt asimetrice: <strong>0</strong> = 9/90, <strong>1–8</strong> = 18/90, <strong>9</strong> = 10/90 (nu există 91–99) · Click ciclic: Normal → <strong>+</strong> → <strong>&times;</strong></p></div>' +
       '<div class="flex flex-wrap items-center gap-2">' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + sortBtns + '</div>' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + hlBtns + '</div>' +
@@ -836,8 +956,8 @@
       var fill = colorMap ? colorMap[i] : '#b91c1c';
       lines += '<line x1="' + bx.toFixed(1) + '" y1="42" x2="' + tx.toFixed(1) + '" y2="72" stroke="#94a3b8" stroke-width="1.2"/>';
       lines += '<circle cx="' + tx.toFixed(1) + '" cy="74" r="3" fill="' + fill + '"/>';
-      balls += '<circle cx="' + bx.toFixed(1) + '" cy="28" r="14" fill="' + fill + '"/>';
-      labels += '<text x="' + bx.toFixed(1) + '" y="32" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">' + (isInteger ? nd.val : nd.val.toFixed(0)) + '</text>';
+      balls += '<circle cx="' + bx.toFixed(1) + '" cy="28" r="15" fill="' + fill + '"/>';
+      labels += '<text x="' + bx.toFixed(1) + '" y="32" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="' + (isInteger ? '11' : '9.5') + '" font-weight="700">' + (isInteger ? nd.val : nd.val.toFixed(1)) + '</text>';
     }
     return '<div><p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">' + title + '</p>' +
       '<div class="overflow-x-auto table-scroll"><svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full min-w-[560px] h-auto block">' +
@@ -861,18 +981,18 @@
 
     return '<section id="sec-margins" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4"><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Margini &amp; Anvergură (1–90)</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Rigle orizontale aliniate · marcaj median vertical 2px la <strong>45 | 46</strong></p></div>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">Rigle orizontale aliniate · marcaj median vertical 2px la <strong>45 | 46</strong> · teoretic 5/90: <span class="font-mono">' + THEO_B_POS.map(function (x) { return x.toFixed(1); }).join(' · ') + '</span></p></div>' +
       '<div class="space-y-4 mb-4">' +
       renderRulerSvg('Media pozițiilor B1–B5 (' + stats.avgPos.map(function (x) { return x.toFixed(1); }).join(' · ') + ')', stats.avgPos, false, ['#475569', '#475569', '#475569', '#475569', '#475569']) +
       (ld ? renderRulerSvg('Ultima extragere: ' + esc(ld.ruota) + ' ' + esc(ld.data) + ' (' + ld.n.join(' · ') + ')', ld.n, true, latestColors) : '') +
       '</div>' +
       '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">leftGap (B1−1)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + leftGap + '</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">rightGap (90−B5)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + rightGap + '</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Anvergură (B5−B1)</p><p class="mt-1 font-mono text-base font-bold text-red-700 dark:text-red-400">' + span + ' <span class="text-[10px] font-normal text-slate-500">/ 89</span></p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">leftGap (B1−1)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + leftGap + '</p><p class="font-mono text-[10px] text-slate-500">medie ' + stats.avgLeftGap.toFixed(1) + ' · teo ' + THEO_LEFT_GAP.toFixed(1) + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">rightGap (90−B5)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + rightGap + '</p><p class="font-mono text-[10px] text-slate-500">medie ' + stats.avgRightGap.toFixed(1) + ' · teo ' + THEO_RIGHT_GAP.toFixed(1) + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Anvergură (B5−B1)</p><p class="mt-1 font-mono text-base font-bold text-red-700 dark:text-red-400">' + span + ' <span class="text-[10px] font-normal text-slate-500">/ 89</span></p><p class="font-mono text-[10px] text-slate-500">medie ' + stats.avgSpan.toFixed(1) + ' · teo ' + THEO_SPAN.toFixed(1) + '</p></div>' +
       '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Pași adiacenți (L2)</p><p class="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white">' + l2Steps.join(' · ') + '</p></div>' +
       '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Rată bile lipite (L2=1)</p><p class="mt-1 font-mono text-base font-bold text-sky-700 dark:text-sky-400">' + lipitePct + '%</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Gap L2 min / max</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + stats.l2Min + ' / ' + stats.l2Max + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Gap L2 min / max</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + stats.l2Min + ' / ' + stats.l2Max + '</p><p class="font-mono text-[10px] text-slate-500">max teoretic ' + L2_THEO_MAX + '</p></div>' +
       '</div></section>';
   }
 
@@ -887,7 +1007,7 @@
     }).join('');
   }
 
-  function renderPatterns(stats) {
+  function renderPatterns(ds, stats) {
     var collapsed = !!state.collapsedSections.patterns;
 
     var parityPairs = [];
@@ -913,19 +1033,25 @@
         '<span class="text-slate-500">' + fmt(s.count) + ' (' + s.pct.toFixed(1) + '%)</span></div>';
     }).join('');
 
-    var l2Labels = ['1–5', '6–10', '11–20', '21–35', '36+'];
+    var l2Labels = ['1–5', '6–10', '11–20', '21–35', '36–86'];
     var l2Items = l2Labels.map(function (lb, i) { return { label: lb, val: stats.l2Buckets[i], cls: 'bg-sky-500' }; });
-    var l3Items = [
-      { label: '0–2 Mici', val: stats.l3Buckets[0], cls: 'bg-emerald-500' },
-      { label: '3–5 Medii', val: stats.l3Buckets[1], cls: 'bg-amber-500' },
-      { label: '6–9 Mari', val: stats.l3Buckets[2], cls: 'bg-rose-500' },
+    var dpItems = [];
+    for (var dpc = 0; dpc <= 5; dpc++) {
+      dpItems.push({ label: dpc + ' dp / ' + (5 - dpc) + ' di', val: stats.dpDrawDist[dpc], cls: 'bg-emerald-500' });
+    }
+    var vnLabels = ['15–150', '151–200', '201–250', '251–300', '301–440'];
+    var vnItems = vnLabels.map(function (lb, i) { return { label: lb, val: stats.vnBuckets[i], cls: 'bg-amber-500' }; });
+    var l1GroupItems = [
+      { label: '0–2 (' + ds.l1GroupPool[0] + '/90)', val: stats.l1GroupBuckets[0], cls: 'bg-emerald-500' },
+      { label: '3–5 (' + ds.l1GroupPool[1] + '/90)', val: stats.l1GroupBuckets[1], cls: 'bg-amber-500' },
+      { label: '6–9 (' + ds.l1GroupPool[2] + '/90)', val: stats.l1GroupBuckets[2], cls: 'bg-rose-500' },
     ];
-    var l4Items = stats.digItems.map(function (d) { return { label: 'Cifra ' + d.d, val: d.freq, cls: 'bg-violet-500' }; });
+    var l4Items = stats.digItems.map(function (d) { return { label: 'Cifra ' + d.d + ' (' + ds.natDigitPool[d.d] + ')', val: d.freq, cls: 'bg-violet-500' }; });
 
     return '<section id="sec-patterns" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="flex items-center justify-between gap-3">' +
       '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Distribuția Tiparelor în Istoric</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Oglindă statistică 1:1 pentru extrageri 5/90 (fără Euro)</p></div>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">Oglindă statistică pentru extrageri Lotto 90 (5 numere din 1–90)</p></div>' +
       '<button type="button" data-collapse="patterns" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? 'Afișează' : 'Ascunde') + '</button></div>' +
       (collapsed ? '' :
         '<div class="mt-4 space-y-4">' +
@@ -944,10 +1070,14 @@
         '<h3 class="text-xs font-bold mb-2.5">Combinații exacte PP · PI · IP · II (Top 12 din ' + stats.exactSigs.length + ')</h3>' +
         '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">' + topSigs + '</div></div>' +
 
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">Somma numere ΣN (vn: 15–440)</h3><p class="text-[11px] text-slate-500 mb-2.5 font-mono">Medie: <strong>' + stats.vnAvg.toFixed(1) + '</strong> · teo ' + THEO_VN_AVG.toFixed(1) + ' · interval ' + stats.vnMin + '–' + stats.vnMax + '</p><div class="space-y-1.5">' + renderDistBarRows(vnItems, Math.max.apply(null, stats.vnBuckets), stats.count, 'bg-amber-500') + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">Distanțe pare / impare (dP · dI)</h3><p class="text-[11px] text-slate-500 mb-2.5 font-mono">Medie dP/extragere: <strong>' + stats.dpAvgPerDraw.toFixed(2) + '</strong> · Σc medie: <strong>' + stats.vcAvg.toFixed(1) + '</strong> (' + stats.vcMin + '–' + stats.vcMax + ')</p><div class="space-y-1.5">' + renderDistBarRows(dpItems, Math.max.apply(null, Array.from(stats.dpDrawDist)), stats.count, 'bg-emerald-500') + '</div></div></div>' +
+
         '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Linia 2 · Pași |nᵢ₊₁ − nᵢ|</h3><div class="space-y-1.5">' + renderDistBarRows(l2Items, Math.max.apply(null, stats.l2Buckets), stats.l2TotalSteps, 'bg-sky-500') + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">Linia 3 · Tranziții |c2 − c1|</h3><p class="text-[11px] text-slate-500 mb-2.5">Medie sumă pe extragere: <strong class="font-mono">' + stats.l3AvgPerDraw.toFixed(1) + '</strong></p><div class="space-y-1.5">' + renderDistBarRows(l3Items, Math.max.apply(null, stats.l3Buckets), stats.totalBalls) + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Linia 4 · Cifre 0–9 (Prezente %)</h3><div class="space-y-1.5">' + renderDistBarRows(l4Items, stats.count, stats.count, 'bg-violet-500') + '</div></div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Pași adiacenți L2 (|nᵢ₊₁ − nᵢ|)</h3><div class="space-y-1.5">' + renderDistBarRows(l2Items, Math.max.apply(null, stats.l2Buckets), stats.l2TotalSteps, 'bg-sky-500') + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Grupe Distanțe L1 (|c1 − c2|)</h3><div class="space-y-1.5">' + renderDistBarRows(l1GroupItems, Math.max.apply(null, stats.l1GroupBuckets), stats.totalBalls) + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Linia 4 · Cifre naturale 0–9 (X/90)</h3><div class="space-y-1.5">' + renderDistBarRows(l4Items, stats.count, stats.count, 'bg-violet-500') + '</div></div></div>' +
         '</div>') +
       '</section>';
   }
@@ -958,48 +1088,65 @@
     var parityCards = PARITY_ORDER.map(function (cls) {
       var meta = PARITY_META[cls];
       var occ = stats.parityOcc[cls];
-      var pct = stats.totalBalls ? ((occ / stats.totalBalls) * 100).toFixed(1) : '0.0';
+      var pctVal = stats.totalBalls ? (occ / stats.totalBalls) * 100 : 0;
+      var pct = pctVal.toFixed(1);
       var theoNum = PARITY_THEO[cls];
-      var theoPct = ((theoNum / 90) * 100).toFixed(1);
+      var theoVal = (theoNum / 90) * 100;
+      var theoPct = theoVal.toFixed(1);
+      var delta = pctVal - theoVal;
+      var deltaTxt = (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' pp';
+      var deltaCls = Math.abs(delta) < 0.3 ? 'text-slate-500' : (delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
       var gap = stats.parityGap[cls];
       var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Acum</span>' : '−' + gap;
+      var barW = Math.min(100, Math.round((pctVal / 40) * 100));
+      var tickLeft = Math.min(100, Math.round((theoVal / 40) * 100));
       return '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
         '<div class="flex items-center justify-between gap-2 mb-2">' +
         '<span class="inline-flex items-center gap-2 font-mono text-sm font-bold"><span class="w-3 h-3 rounded-[3px] ' + meta.ballClass + '"></span>' + cls + ' · ' + meta.colorName + '</span>' +
         '<span class="font-mono text-xs text-slate-500">Gap ' + gapTxt + '</span></div>' +
         '<div class="flex items-baseline justify-between font-mono tabular-nums">' +
         '<span class="text-xl font-bold text-slate-900 dark:text-white">' + pct + '%</span>' +
-        '<span class="text-xs text-slate-500">Teoretic: ' + theoNum + '/90 (' + theoPct + '%)</span></div>' +
-        '<p class="mt-1 font-mono text-[11px] text-slate-500">' + fmt(occ) + ' apariții' + (cls === 'IP' ? ' · include 90 = IP' : '') + '</p>' +
-        '<div class="mt-2 h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ' + meta.ballClass + '" style="width:' + Math.min(100, Math.round(parseFloat(pct) * 2.5)) + '%"></div></div></div>';
+        '<span class="text-xs font-semibold ' + deltaCls + '">' + deltaTxt + '</span></div>' +
+        '<p class="mt-0.5 font-mono text-[11px] text-slate-500">' + fmt(occ) + '× · Teoretic: ' + theoNum + '/90 (' + theoPct + '%)' + (cls === 'IP' ? ' · 90=IP' : '') + '</p>' +
+        '<div class="relative mt-2 h-2 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
+        '<div class="h-full rounded-full ' + meta.ballClass + '" style="width:' + barW + '%"></div>' +
+        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="Teoretic ' + theoPct + '%"></span></div></div>';
     }).join('');
 
-    var maxDOcc = Math.max.apply(null, Array.from(stats.distOcc)) || 1;
     var distRows = '';
     for (var d = 0; d <= 9; d++) {
       var occ = stats.distOcc[d];
-      var pct = stats.totalBalls ? ((occ / stats.totalBalls) * 100).toFixed(1) : '0.0';
+      var pctVal = stats.totalBalls ? (occ / stats.totalBalls) * 100 : 0;
+      var pct = pctVal.toFixed(1);
       var cnt = ds.numeriByDist[d].length;
-      var theoPct = ((cnt / 90) * 100).toFixed(1);
+      var theoVal = (cnt / 90) * 100;
+      var theoPct = theoVal.toFixed(1);
+      var delta = pctVal - theoVal;
+      var deltaTxt = (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' pp';
+      var deltaCls = Math.abs(delta) < 0.3 ? 'text-slate-500' : (delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
       var gap = stats.distGap[d];
       var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Acum</span>' : '−' + gap;
-      var w = Math.max(2, Math.round((occ / maxDOcc) * 100));
+      var scaleMax = 25;
+      var w = Math.min(100, Math.max(2, Math.round((pctVal / scaleMax) * 100)));
+      var tickLeft = Math.min(100, Math.round((theoVal / scaleMax) * 100));
       distRows += '<div class="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3 py-2">' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">' +
-        '<span class="font-bold text-sky-700 dark:text-sky-400">L1 = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · teoretic ' + theoPct + '%)</span></span>' +
-        '<span><strong>' + pct + '%</strong> · ' + fmt(occ) + '× · Gap ' + gapTxt + '</span></div>' +
-        '<div class="mt-1.5 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-sky-500" style="width:' + w + '%"></div></div></div>';
+        '<span class="font-bold text-sky-700 dark:text-sky-400">L1 = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · teo ' + theoPct + '%)</span></span>' +
+        '<span><strong>' + pct + '%</strong> <span class="' + deltaCls + '">(' + deltaTxt + ')</span> · ' + fmt(occ) + '× · Gap ' + gapTxt + '</span></div>' +
+        '<div class="relative mt-1.5 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
+        '<div class="h-full rounded-full bg-sky-500" style="width:' + w + '%"></div>' +
+        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="Teoretic ' + theoPct + '%"></span></div></div>';
     }
 
     return '<section id="sec-parity-l1" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="flex items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Paritate PP / PI / IP / II &amp; Linia 1 (L1)</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Conectate la fereastra activă · așteptare teoretică 1–90 (90 = IP)</p></div>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Paritate PP / PI / IP / II &amp; Distanțe L1</h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">Conectate la fereastra activă · liniuța verticală marchează așteptarea teoretică 1–90 (90 = IP)</p></div>' +
       '<button type="button" data-collapse="parityL1" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? 'Afișează' : 'Ascunde') + '</button></div>' +
       (collapsed ? '' :
         '<div class="mt-4 space-y-5">' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + parityCards + '</div>' +
-        '<div id="sec-l1" class="space-y-2"><h3 class="text-sm font-bold text-slate-900 dark:text-white">Linia 1 · |c1 − c2| (0–9) — fereastră activă</h3>' + distRows + '</div>' +
+        '<div id="sec-l1" class="space-y-2"><h3 class="text-sm font-bold text-slate-900 dark:text-white">Distanțe |c1 − c2| (0–9) — scară 0–25% cu reper teoretic</h3>' + distRows + '</div>' +
         '</div>') +
       '</section>';
   }
@@ -1085,15 +1232,27 @@
     var filterSet = new Set(state.activeBallFilters);
     var hitSet = (state.revealTarget && sliceInfo.nextDraw) ? new Set(sliceInfo.nextDraw.n) : new Set();
 
+    if (stats.count === 0) {
+      root.innerHTML =
+        renderActiveFiltersBar() +
+        renderGeneratorCart() +
+        '<div class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-10 text-center space-y-3">' +
+        '<p class="text-base font-bold text-slate-900 dark:text-white">Nicio extragere 1–90 nu corespunde filtrelor active</p>' +
+        '<p class="text-xs text-slate-500 dark:text-slate-400">Elimină una dintre bilele sau cifrele filtrate pentru a vedea statistica.</p>' +
+        '<button type="button" id="m-empty-reset-filters" class="h-9 px-4 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">Resetează filtrele</button></div>';
+      return;
+    }
+
     root.innerHTML =
+      renderActiveFiltersBar() +
       renderGeneratorCart() +
       renderCutoffCard(sliceInfo, stats) +
       renderMainMatrix(stats, genSet, hitSet, filterSet) +
       renderHalvesAndML(stats, genSet, hitSet, filterSet) +
       renderVA(stats, genSet, hitSet, filterSet) +
-      renderDigitsL4(stats, sliceInfo) +
+      renderDigitsL4(dataset, stats, sliceInfo) +
       renderMargins(stats) +
-      renderPatterns(stats) +
+      renderPatterns(dataset, stats) +
       renderParityAndL1(dataset, stats);
 
     setupScrollSpy();
@@ -1176,13 +1335,56 @@
       render();
     });
 
+    // Auto-expand collapsed target section when clicking jump link
+    document.querySelectorAll('.m-jump-link').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var id = a.dataset.jump;
+        if (id === 'sec-l1' && state.collapsedSections.parityL1) {
+          e.preventDefault();
+          state.collapsedSections.parityL1 = false;
+          saveState();
+          render();
+          document.getElementById('sec-l1')?.scrollIntoView({ behavior: 'smooth' });
+        } else if (id === 'sec-patterns' && state.collapsedSections.patterns) {
+          e.preventDefault();
+          state.collapsedSections.patterns = false;
+          saveState();
+          render();
+          document.getElementById('sec-patterns')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
     // Delegated clicks inside #matrice-root
     document.getElementById('matrice-root')?.addEventListener('click', function (e) {
       var target = e.target.closest('button');
       if (!target) return;
 
+      if (target.id === 'm-empty-reset-filters') {
+        state.activeBallFilters = [];
+        state.digitModes = {};
+        state.filterScope = 'all';
+        saveState();
+        render();
+        return;
+      }
+      if (target.dataset.removeBallFilter) {
+        var rn = parseInt(target.dataset.removeBallFilter, 10);
+        state.activeBallFilters = state.activeBallFilters.filter(function (x) { return x !== rn; });
+        if (!hasActiveFilters()) state.filterScope = 'all';
+        render();
+        return;
+      }
+      if (target.dataset.removeDigitFilter !== undefined) {
+        delete state.digitModes[String(target.dataset.removeDigitFilter)];
+        if (!hasActiveFilters()) state.filterScope = 'all';
+        saveState();
+        render();
+        return;
+      }
       if (target.dataset.ball) {
         var n = parseInt(target.dataset.ball, 10);
+        if (!Number.isInteger(n) || n < 1 || n > 90) return;
         if (state.interactionMode === 'gen') {
           toggleInArray(state.selectedForGen, n);
           saveState();
