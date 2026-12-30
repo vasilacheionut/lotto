@@ -444,7 +444,7 @@ app.post('/verifica.php', redirectPhp('/verifica', 307));
 // ---------- Legenda PP / PI / IP / II (1..90) ----------
 function handleLegenda(req, res) {
   const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
-  const isAll = !queryCode || queryCode === 'ALL';
+  const isAll = queryCode === 'ALL';
   const filterRuota = isAll ? 'ALL' : res.locals.ruota;
   const filterNome = isAll ? archivioOption.nome : res.locals.nome;
   const legendStats = store.getParityLegendStats(filterRuota);
@@ -461,7 +461,7 @@ app.get('/legenda.php', redirectPhp('/legenda'));
 // ---------- Matrice avanzata (1..90, ML1-ML4, VA 1-9, Cifre L4, Margini, Tipare) ----------
 function handleMatrice(req, res) {
   const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
-  const isAll = !queryCode || queryCode === 'ALL';
+  const isAll = queryCode === 'ALL';
   const filterRuota = isAll ? 'ALL' : res.locals.ruota;
   const filterNome = isAll ? archivioOption.nome : res.locals.nome;
   res.render('matrice', {

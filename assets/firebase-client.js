@@ -103,6 +103,7 @@ const WHEEL_PATHS = new Set([
   '/frequenze4', '/frequenze4.php',
   '/frequenze5', '/frequenze5.php',
   '/verifica', '/verifica.php',
+  '/legenda', '/legenda.php',
   '/matrice', '/matrice.php',
 ]);
 

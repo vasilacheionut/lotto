@@ -1460,10 +1460,25 @@
     var clearBtn = document.getElementById('m-clear-filters-btn');
     if (clearBtn) clearBtn.classList.toggle('hidden', !hasF);
 
+    var rInfo = ds.selectableRuote.find(function (r) { return r.ruota === state.ruota; });
+    var rLabel = state.ruota === 'ALL' ? (lang === 'ro' ? 'Arhiva Completă' : 'Archivio Completo') : (rInfo ? rInfo.nome : state.ruota);
+
+    var titleWheel = document.getElementById('m-active-ruota-name');
+    if (titleWheel) titleWheel.textContent = rLabel;
+
+    document.querySelectorAll('.m-ruota-chip').forEach(function (chip) {
+      var act = chip.dataset.ruotaChip === state.ruota;
+      chip.className = 'm-ruota-chip px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border cursor-pointer ' +
+        (act
+          ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white'
+          : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800');
+      if (chip.dataset.ruotaChip === 'ALL') {
+        chip.textContent = lang === 'ro' ? 'Arhiva Completă' : 'Archivio Completo';
+      }
+    });
+
     var sub = document.getElementById('matrice-subtitle');
     if (sub) {
-      var rInfo = ds.selectableRuote.find(function (r) { return r.ruota === state.ruota; });
-      var rLabel = state.ruota === 'ALL' ? (lang === 'ro' ? 'Arhiva Completă' : 'Archivio Completo') : (rInfo ? rInfo.nome : state.ruota);
       sub.textContent = rLabel + ' · ' + fmt(sliceInfo.windowDraws.length) + ' ' + t('subtitleDraws') + (sliceInfo.useFilter ? t('subtitleFiltered') : '') + ' · ' + t('subtitleDesc');
     }
   }
@@ -1534,11 +1549,26 @@
     else arr.splice(idx, 1);
   }
 
+  function selectRuota(code) {
+    if (!code || code === state.ruota) return;
+    state.ruota = code;
+    state.revealTarget = false;
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('ruota', code);
+      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch {}
+    render();
+  }
+
   function bindEvents() {
     document.getElementById('m-ruota-select')?.addEventListener('change', function (e) {
-      state.ruota = e.target.value;
-      state.revealTarget = false;
-      render();
+      selectRuota(e.target.value);
+    });
+    document.querySelectorAll('.m-ruota-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        selectRuota(chip.dataset.ruotaChip);
+      });
     });
     document.querySelectorAll('.m-win-btn').forEach(function (b) {
       b.addEventListener('click', function () {

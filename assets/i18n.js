@@ -212,7 +212,7 @@
 
       // Configura Ruota
       cfgTitle: 'Configura ruota preferita',
-      cfgSubDefault: "Seleziona una delle 11 ruote reali da evidenziare nell'archivio e aprire automaticamente in Ruota, Frequenze e Verifica.",
+      cfgSubDefault: "Seleziona una delle 11 ruote reali da evidenziare nell'archivio e aprire automaticamente in Ruota, Frequenze, Verifica, Legenda e Matrice.",
       cfgAuthWall: 'Accedi per salvare la tua ruota preferita nel tuo account.',
       cfgCardTitle: 'Ruote del Lotto (BA–VE)',
       cfgCountLabel: '11 ruote',
@@ -561,7 +561,7 @@
 
       // Configura Ruota
       cfgTitle: 'Configurează roata preferată',
-      cfgSubDefault: 'Selectează una dintre cele 11 roți reale pentru evidențiere în arhivă și deschidere automată în Roată, Frecvențe și Verificare.',
+      cfgSubDefault: 'Selectează una dintre cele 11 roți reale pentru evidențiere în arhivă și deschidere automată în Roată, Frecvențe, Verificare, Legendă și Matrice.',
       cfgAuthWall: 'Autentifică-te pentru a salva roata preferată în cont.',
       cfgCardTitle: 'Roțile Lotto (BA–VE)',
       cfgCountLabel: '11 roți',

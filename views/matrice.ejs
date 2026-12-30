@@ -4,7 +4,7 @@
 <div class="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-      <span data-i18n="navMatrice">Matrice</span> <span class="text-red-700 dark:text-red-400">1–90</span>
+      <span data-i18n="navMatrice">Matrice</span> <span class="text-slate-400 dark:text-slate-500 font-normal">1–90</span> <span class="text-slate-300 dark:text-slate-700 font-normal">—</span> <span id="m-active-ruota-name" class="text-red-700 dark:text-red-400"><%= filterRuota === 'ALL' ? 'Archivio Completo' : filterNome %></span>
     </h1>
     <p id="matrice-subtitle" data-i18n="matSubtitleInit" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
       Analisi statistica descrittiva su estrazioni 5/90 · Nessuna previsione di gioco
@@ -15,6 +15,18 @@
     <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400/30 m-ring-gen"></span> <span data-i18n="legendGen">Selezionato</span></span>
     <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500/30 m-ring-hit"></span> <span data-i18n="legendHit">Colpo target</span></span>
   </div>
+</div>
+
+<!-- Wheel filter chips (consistent with Ruota, Frequenze, Verifica, Legenda) -->
+<div id="m-ruota-chips" class="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll" role="group" aria-label="Ruota">
+  <button type="button" data-ruota-chip="ALL" class="m-ruota-chip px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border cursor-pointer <%= filterRuota === 'ALL' ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>" data-i18n="archivioCompleto">
+    Archivio Completo
+  </button>
+  <% for (const r of allRuote) { %>
+    <button type="button" data-ruota-chip="<%= r.ruota %>" class="m-ruota-chip px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border cursor-pointer <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
+      <%= r.nome %>
+    </button>
+  <% } %>
 </div>
 
 <!-- Sticky Control Bar -->
