@@ -7,7 +7,7 @@ const store = require('./lib/store');
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
-const PAGE_SIZE = 50; // Strict server-side pagination (25-50 rows/page)
+const PAGE_SIZE = 90; // Server-side pagination: 90 rows/page (all 90 numbers on Frequenze 1)
 
 // Compute static asset version once at startup for safe long-term caching
 function getAssetVersion() {
@@ -236,7 +236,7 @@ for (let k = 1; k <= 5; k++) {
       const firstProbe = await store.getFrequenzePageAsync(filterRuota, k, 0, 1);
       const pagination = computePagination(req.query, firstProbe.totalCount, PAGE_SIZE, false);
       const offset = (pagination.page - 1) * PAGE_SIZE;
-      const { rows, totalCount } = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE);
+      const { rows, totalCount, maxFreq } = await store.getFrequenzePageAsync(filterRuota, k, offset, PAGE_SIZE);
 
       res.render('frequenze', {
         title: `Frequenze ${k}`,
@@ -245,6 +245,7 @@ for (let k = 1; k <= 5; k++) {
         filterRuota,
         filterNome,
         totalCount,
+        maxFreq,
         pagination,
         pageSize: PAGE_SIZE,
         viewportLock: true,

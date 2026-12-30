@@ -10,7 +10,7 @@
     <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
       Combinazioni di <%= k %> <%= k === 1 ? 'numero' : 'numeri' %>
       <span aria-hidden="true"> · </span>
-      <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche ordinate per frequenza
+      <%= totalCount.toLocaleString('it-IT') %> combinazioni uniche ordinate in ordine crescente (<%= k === 1 ? 'N1: 1–90' : 'N1..N' + k %>)
       <% if (filterRuota === 'ALL') { %>
         <span aria-hidden="true"> · </span>
         Ruota e ultima estrazione da Archivio completo (frequenza sommata su 11 ruote)
@@ -39,8 +39,8 @@
   <%- include('partials/pagination', { pagination, position: 'top', extraQuery: 'ruota=' + encodeURIComponent(filterRuota) }) %>
 <% } %>
 
-<% const maxFreq = rows.length ? Math.max(1, rows[0].frequenza) : 1; %>
-<% const archivioPageSize = (typeof pageSize === 'number' && pageSize > 0) ? pageSize : 50; %>
+<% const barMaxFreq = (typeof maxFreq === 'number' && maxFreq > 0) ? maxFreq : (rows.length ? Math.max(1, rows[0].frequenza) : 1); %>
+<% const archivioPageSize = (typeof pageSize === 'number' && pageSize > 0) ? pageSize : 90; %>
 <div class="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] overflow-hidden flex flex-col lg:min-h-0">
   <div class="overflow-auto table-scroll lg:min-h-0">
     <table class="w-full text-sm text-center whitespace-nowrap border-collapse">
@@ -52,15 +52,13 @@
           <% for (let i = 1; i <= k; i++) { %>
             <th class="px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white">N<%= i %></th>
           <% } %>
-          <% if (filterRuota === 'ALL') { %>
-            <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80">Ultima estrazione</th>
-          <% } %>
+          <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80">Ultima estrazione</th>
           <th class="px-4 py-2.5 text-xs font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-right w-44"><%= filterRuota === 'ALL' ? 'Frequenza totale' : 'Frequenza' %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono tabular-nums text-xs sm:text-sm">
         <% for (const key of rows) { %>
-          <% const pct = Math.max(4, Math.round((key.frequenza / maxFreq) * 100)); %>
+          <% const pct = Math.max(4, Math.round((key.frequenza / barMaxFreq) * 100)); %>
           <% const isPreferredWheel = filterRuota === 'ALL' && key.ruota === ruota; %>
           <% const comboNums = new Set(); for (let i = 1; i <= k; i++) { comboNums.add(key['n' + i]); } %>
           <% const drawPage = key.drawId ? Math.ceil(key.drawId / archivioPageSize) : 1; %>
@@ -71,22 +69,20 @@
             <% for (let i = 1; i <= k; i++) { const v = key['n' + i]; %>
               <td class="px-3 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(v) %>" title="<%= parityTitle(v) %>"><%= v %></span></td>
             <% } %>
-            <% if (filterRuota === 'ALL') { %>
-              <td class="px-4 py-1.5 border-l border-slate-100 dark:border-slate-800/70">
-                <div class="inline-flex items-center justify-center gap-2">
-                  <% if (key.drawId) { %>
-                    <a href="/archivio?page=<%= drawPage %>" title="Apri in Archivio completo" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">#<%= key.drawId %></a>
-                  <% } %>
-                  <% if (key.drawNums && key.drawNums.length) { %>
-                    <span class="inline-flex items-center gap-1.5">
-                      <% for (const num of key.drawNums) { const isHit = comboNums.has(num); %>
-                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold tabular-nums <%= parityBallClass(num) %> <%= isHit ? 'ball-match-ring' : 'opacity-65' %>" title="<%= parityTitle(num) %>"><%= num %></span>
-                      <% } %>
-                    </span>
-                  <% } %>
-                </div>
-              </td>
-            <% } %>
+            <td class="px-4 py-1.5 border-l border-slate-100 dark:border-slate-800/70">
+              <div class="inline-flex items-center justify-center gap-2">
+                <% if (key.drawId) { %>
+                  <a href="/archivio?page=<%= drawPage %>" title="Apri in Archivio completo" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2">#<%= key.drawId %></a>
+                <% } %>
+                <% if (key.drawNums && key.drawNums.length) { %>
+                  <span class="inline-flex items-center gap-1.5">
+                    <% for (const num of key.drawNums) { const isHit = comboNums.has(num); %>
+                      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold tabular-nums <%= parityBallClass(num) %> <%= isHit ? 'ball-match-ring' : 'opacity-65' %>" title="<%= parityTitle(num) %>"><%= num %></span>
+                    <% } %>
+                  </span>
+                <% } %>
+              </div>
+            </td>
             <td class="px-4 py-2 border-l border-slate-100 dark:border-slate-800/70">
               <div class="flex items-center justify-end gap-2.5">
                 <div class="hidden sm:block w-24 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden" aria-hidden="true">
