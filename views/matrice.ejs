@@ -7,13 +7,13 @@
       Matrice <span class="text-red-700 dark:text-red-400">1–90</span>
     </h1>
     <p id="matrice-subtitle" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      Analiză statistică descriptivă pe extrageri 5/90 · Fără promisiuni de predicție
+      Analisi statistica descrittiva su estrazioni 5/90 · Nessuna previsione di gioco
     </p>
   </div>
   <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-400/30 m-ring-now"></span> Acum (gap 0)</span>
-    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400/30 m-ring-gen"></span> Marcat (Gen)</span>
-    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500/30 m-ring-hit"></span> Lovitură țintă</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-400/30 m-ring-now"></span> <span data-i18n="legendNow">Ora (gap 0)</span></span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400/30 m-ring-gen"></span> <span data-i18n="legendGen">Selezionato (Gen)</span></span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500/30 m-ring-hit"></span> <span data-i18n="legendHit">Colpo target</span></span>
   </div>
 </div>
 
@@ -25,8 +25,8 @@
     <select id="m-ruota-select" class="h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] px-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100 cursor-pointer"></select>
 
     <!-- Analysis Window -->
-    <div id="m-window-group" class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5" role="group" aria-label="Fereastră de analiză">
-      <button type="button" data-win="all" class="m-win-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Toate</button>
+    <div id="m-window-group" class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5" role="group" aria-label="Finestra di analisi">
+      <button type="button" data-win="all" data-i18n="winAll" class="m-win-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Tutte</button>
       <button type="button" data-win="100" class="m-win-btn h-7 px-2 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">100</button>
       <button type="button" data-win="50" class="m-win-btn h-7 px-2 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">50</button>
       <button type="button" data-win="25" class="m-win-btn h-7 px-2 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">25</button>
@@ -34,42 +34,46 @@
     </div>
 
     <!-- History vs Filtered toggle -->
-    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5" role="group" aria-label="Sursă extrageri">
-      <button type="button" data-scope="all" class="m-scope-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Tot istoricul</button>
-      <button type="button" data-scope="filtered" class="m-scope-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Filtrat Extrageri</button>
+    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5" role="group" aria-label="Sorgente estrazioni">
+      <button type="button" data-scope="all" data-i18n="scopeAll" class="m-scope-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Tutto lo storico</button>
+      <button type="button" data-scope="filtered" data-i18n="scopeFiltered" class="m-scope-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Filtrate</button>
     </div>
 
     <!-- Interaction mode -->
-    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5" role="group" aria-label="Mod interacțiune bile">
-      <button type="button" data-interact="filter" class="m-int-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Filtrează</button>
-      <button type="button" data-interact="gen" class="m-int-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Pt. Generator</button>
+    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5" role="group" aria-label="Modalità click">
+      <button type="button" data-interact="filter" data-i18n="intFilter" class="m-int-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Filtra</button>
+      <button type="button" data-interact="gen" data-i18n="intGen" class="m-int-btn h-7 px-2.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer">Per Generatore</button>
     </div>
 
-    <!-- Cutoff Date Picker -->
+    <!-- Cutoff Date Picker + IT/RO toggle -->
     <div class="flex items-center gap-1 ml-auto">
+      <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 gap-0.5 mr-1" role="group" aria-label="Lingua / Limba">
+        <button type="button" data-lang-set="it" class="m-lang-btn h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer">IT</button>
+        <button type="button" data-lang-set="ro" class="m-lang-btn h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer">RO</button>
+      </div>
       <span class="hidden md:inline text-[11px] font-medium text-slate-500 dark:text-slate-400">Cutoff:</span>
-      <button type="button" id="m-cutoff-prev" class="h-8 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" title="Cu o extragere înapoi">&laquo;</button>
-      <input type="date" id="m-cutoff-date" class="h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] px-2 text-xs font-mono text-slate-900 dark:text-slate-100" title="Data cutoff pentru simulare pe dată trecută">
-      <button type="button" id="m-cutoff-reset" class="h-8 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap cursor-pointer">Ultima</button>
+      <button type="button" id="m-cutoff-prev" class="h-8 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" title="Indietro di un'estrazione">&laquo;</button>
+      <input type="date" id="m-cutoff-date" class="h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] px-2 text-xs font-mono text-slate-900 dark:text-slate-100" title="Data cutoff per simulazione storica">
+      <button type="button" id="m-cutoff-reset" data-i18n="cutoffReset" class="h-8 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap cursor-pointer">Ultima</button>
     </div>
   </div>
 
   <!-- Jump Links + Active Selection Cart Strip -->
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <nav id="m-jump-nav" class="flex items-center gap-1 overflow-x-auto table-scroll pb-0.5 max-w-full" aria-label="Navigare rapidă secțiuni">
+    <nav id="m-jump-nav" class="flex items-center gap-1 overflow-x-auto table-scroll pb-0.5 max-w-full" aria-label="Navigazione rapida">
       <a href="#sec-matrix" data-jump="sec-matrix" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">1–90</a>
-      <a href="#sec-halves" data-jump="sec-halves" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Jumătăți</a>
+      <a href="#sec-halves" data-jump="sec-halves" data-i18n="jumpHalves" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Metà</a>
       <a href="#sec-va" data-jump="sec-va" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">VA 1–9</a>
-      <a href="#sec-digits" data-jump="sec-digits" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Cifre L4</a>
-      <a href="#sec-margins" data-jump="sec-margins" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Margini</a>
-      <a href="#sec-patterns" data-jump="sec-patterns" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Tipare</a>
-      <a href="#sec-parity-l1" data-jump="sec-parity-l1" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Paritate</a>
-      <a href="#sec-l1" data-jump="sec-l1" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Distanțe L1</a>
+      <a href="#sec-digits" data-jump="sec-digits" data-i18n="jumpDigits" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Cifre L4</a>
+      <a href="#sec-margins" data-jump="sec-margins" data-i18n="jumpMargins" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Margini</a>
+      <a href="#sec-patterns" data-jump="sec-patterns" data-i18n="jumpPatterns" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Pattern</a>
+      <a href="#sec-parity-l1" data-jump="sec-parity-l1" data-i18n="jumpParity" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Parità</a>
+      <a href="#sec-l1" data-jump="sec-l1" data-i18n="jumpL1" class="m-jump-link px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">Distanze L1</a>
     </nav>
 
     <div class="flex flex-wrap items-center gap-1.5">
-      <button type="button" id="m-select-now-btn" class="h-7 px-2.5 rounded-md border border-yellow-500/60 bg-yellow-50 dark:bg-yellow-950/40 text-yellow-800 dark:text-yellow-300 hover:bg-yellow-100 dark:hover:bg-yellow-900/50 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Selectează Acum</button>
-      <button type="button" id="m-clear-filters-btn" class="hidden h-7 px-2.5 rounded-md border border-sky-400/60 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Resetează filtre</button>
+      <button type="button" id="m-select-now-btn" data-i18n="selectNow" class="h-7 px-2.5 rounded-md border border-yellow-500/60 bg-yellow-50 dark:bg-yellow-950/40 text-yellow-800 dark:text-yellow-300 hover:bg-yellow-100 dark:hover:bg-yellow-900/50 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Seleziona Ora</button>
+      <button type="button" id="m-clear-filters-btn" data-i18n="resetFilters" class="hidden h-7 px-2.5 rounded-md border border-sky-400/60 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Azzera filtri</button>
     </div>
   </div>
 </div>
@@ -77,8 +81,8 @@
 <!-- Root container rendered dynamically & memoized by /assets/matrice.js -->
 <div id="matrice-root" class="space-y-5 pb-8">
   <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-10 text-center">
-    <p class="text-sm font-semibold text-slate-900 dark:text-white">Se încarcă matricea 1–90...</p>
-    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Calcule instant din arhiva istorică (funcționează și offline)</p>
+    <p class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="loadingTitle">Caricamento matrice 1–90...</p>
+    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="loadingSub">Calcolo istantaneo dall'archivio storico (funziona anche offline)</p>
   </div>
 </div>
 

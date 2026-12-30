@@ -3,6 +3,7 @@ const fs = require('fs');
 const express = require('express');
 const compression = require('compression');
 const store = require('./lib/store');
+const { requireAdmin } = require('./lib/auth-verify');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -12,7 +13,15 @@ const PAGE_SIZE = 90; // Server-side pagination: 90 rows/page (all 90 numbers on
 // Compute static asset version once at startup for safe long-term caching
 function getAssetVersion() {
   let maxMtime = 0;
-  for (const rel of ['assets/app.css', 'assets/firebase-client.js', 'assets/pwa.js', 'assets/offline-engine.js', 'assets/matrice.js']) {
+  for (const rel of [
+    'assets/app.css',
+    'assets/firebase-client.js',
+    'assets/pwa.js',
+    'assets/offline-engine.js',
+    'assets/matrice.js',
+    'assets/verifica.js',
+    'assets/table-controls.js',
+  ]) {
     try {
       const st = fs.statSync(path.join(__dirname, rel));
       if (st.mtimeMs > maxMtime) maxMtime = st.mtimeMs;
@@ -33,8 +42,13 @@ app.disable('x-powered-by');
 
 // Gzip/Deflate compression for HTML, CSS, JS, and JSON responses
 app.use(compression({ threshold: 512, level: 6 }));
+const jsonParserSmall = express.json({ limit: '16kb' });
+const jsonParserImport = express.json({ limit: '512kb' });
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
-app.use(express.json({ limit: '16kb' }));
+app.use((req, res, next) => {
+  if (req.path === '/api/draws/import') return next();
+  return jsonParserSmall(req, res, next);
+});
 
 // Serve favicon with long cache
 app.get('/favicon.ico', (req, res) => {
@@ -55,13 +69,18 @@ app.get(['/manifest.webmanifest', '/manifest.json'], (req, res) => {
   return res.sendFile(manifestPath);
 });
 
+const swTemplatePath = path.join(__dirname, 'public', 'sw.js');
+const swTemplate = fs.existsSync(swTemplatePath) ? fs.readFileSync(swTemplatePath, 'utf8') : null;
+
 app.get('/sw.js', (req, res) => {
-  const swPath = path.join(__dirname, 'public', 'sw.js');
-  if (!fs.existsSync(swPath)) return res.status(404).end();
+  if (swTemplate === null && !fs.existsSync(swTemplatePath)) return res.status(404).end();
+  const raw = swTemplate !== null ? swTemplate : fs.readFileSync(swTemplatePath, 'utf8');
+  const swVersion = `lotto90-${assetVersion}-${store.getDataVersion()}`;
+  const rendered = raw.replace(/const CACHE_VERSION = '[^']+';/, `const CACHE_VERSION = '${swVersion}';`);
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.setHeader('Service-Worker-Allowed', '/');
-  return res.sendFile(swPath);
+  return res.send(rendered);
 });
 
 app.get('/offline.html', (req, res) => {
@@ -247,13 +266,21 @@ function computePagination(query, totalCount, maxOnPage = PAGE_SIZE, defaultLast
   };
 }
 
+function redirectPhp(targetPath, status = 301) {
+  return (req, res) => {
+    const qIdx = req.originalUrl.indexOf('?');
+    const qs = qIdx !== -1 ? req.originalUrl.slice(qIdx) : '';
+    return res.redirect(status, targetPath + qs);
+  };
+}
+
 // ---------- Home ----------
 function handleHome(req, res) {
   const rows = store.getArchivioLatest(22);
   res.render('index', { title: 'Home', rows, viewportLock: true });
 }
 app.get('/', handleHome);
-app.get('/index.php', handleHome);
+app.get('/index.php', redirectPhp('/'));
 
 // ---------- Archivio (strictly paginated, 50 rows/page) ----------
 function handleArchivio(req, res) {
@@ -263,7 +290,7 @@ function handleArchivio(req, res) {
   res.render('archivio', { title: 'Archivio completo', rows, pagination, viewportLock: true });
 }
 app.get('/archivio', handleArchivio);
-app.get('/archivio.php', handleArchivio);
+app.get('/archivio.php', redirectPhp('/archivio'));
 
 // ---------- Ruota (strictly paginated, 50 rows/page) ----------
 function handleRuota(req, res) {
@@ -273,7 +300,7 @@ function handleRuota(req, res) {
   res.render('ruota', { title: `Ruota ${res.locals.nome}`, rows, pagination, viewportLock: true });
 }
 app.get('/ruota', handleRuota);
-app.get('/ruota.php', handleRuota);
+app.get('/ruota.php', redirectPhp('/ruota'));
 
 // ---------- Frequenze 1..5 (async persistent binary cache + LRU) ----------
 for (let k = 1; k <= 5; k++) {
@@ -310,7 +337,7 @@ for (let k = 1; k <= 5; k++) {
     }
   };
   app.get(`/frequenze${k}`, handler);
-  app.get(`/frequenze${k}.php`, handler);
+  app.get(`/frequenze${k}.php`, redirectPhp(`/frequenze${k}`));
 }
 
 // ---------- Verifica (90-bit bitmask scan, paginated 50 rows/page) ----------
@@ -375,6 +402,7 @@ function handleVerifica(req, res) {
     verifica_min,
     verifica_max,
     totalMatches: result.totalMatches,
+    verificaStats: result.stats,
     elapsedMs: result.elapsedMs,
     adjustedNotice,
     pagination,
@@ -382,7 +410,8 @@ function handleVerifica(req, res) {
   });
 }
 app.all('/verifica', handleVerifica);
-app.all('/verifica.php', handleVerifica);
+app.get('/verifica.php', redirectPhp('/verifica', 301));
+app.post('/verifica.php', redirectPhp('/verifica', 307));
 
 // ---------- Legenda PP / PI / IP / II (1..90) ----------
 function handleLegenda(req, res) {
@@ -399,7 +428,7 @@ function handleLegenda(req, res) {
   });
 }
 app.get('/legenda', handleLegenda);
-app.get('/legenda.php', handleLegenda);
+app.get('/legenda.php', redirectPhp('/legenda'));
 
 // ---------- Matrice avanzata (1..90, ML1-ML4, VA 1-9, Cifre L4, Margini, Tipare) ----------
 function handleMatrice(req, res) {
@@ -414,62 +443,87 @@ function handleMatrice(req, res) {
   });
 }
 app.get('/matrice', handleMatrice);
-app.get('/matrice.php', handleMatrice);
+app.get('/matrice.php', redirectPhp('/matrice'));
 
 // ---------- Configura Ruota (persisted in Firestore) ----------
 function handleConfigura(req, res) {
   res.render('configura', { title: 'Configura Ruota' });
 }
 app.get('/configura', handleConfigura);
-app.get('/configura.php', handleConfigura);
+app.get('/configura.php', redirectPhp('/configura'));
 
 // ---------- Auth views (Firebase Auth) ----------
 function handleLogin(req, res) {
   res.render('login', { title: 'Accedi' });
 }
 app.get('/login', handleLogin);
-app.get('/login.php', handleLogin);
+app.get('/login.php', redirectPhp('/login'));
 
 function handleRegister(req, res) {
   res.render('register', { title: 'Registrazione' });
 }
 app.get('/register', handleRegister);
-app.get('/register.php', handleRegister);
-app.get('/registrati.php', handleRegister);
+app.get('/register.php', redirectPhp('/register'));
+app.get('/registrati.php', redirectPhp('/register'));
 
 app.get('/logout', (req, res) => res.redirect('/login'));
-app.get('/logout.php', (req, res) => res.redirect('/login'));
+app.get('/logout.php', redirectPhp('/login'));
 
 // ---------- Profilo (Firestore) ----------
 function handleProfilo(req, res) {
   res.render('profilo', { title: 'Mio profilo' });
 }
 app.get('/profilo', handleProfilo);
-app.get('/profilo.php', handleProfilo);
+app.get('/profilo.php', redirectPhp('/profilo'));
 
 // ---------- Admin: Users (Firestore) ----------
 function handleUsers(req, res) {
   res.render('users', { title: 'Gestione utenti' });
 }
 app.get('/users', handleUsers);
-app.get('/users.php', handleUsers);
+app.get('/users.php', redirectPhp('/users'));
 
 function handleUsersUpdate(req, res) {
   const targetUid = typeof req.query.id === 'string' ? req.query.id : '';
   res.render('users_update', { title: 'Modifica utente', targetUid });
 }
 app.get('/users_update', handleUsersUpdate);
-app.get('/users_update.php', handleUsersUpdate);
+app.get('/users_update.php', redirectPhp('/users_update'));
 
 // ---------- Admin: Update / Non-blocking async cache rebuild ----------
 function handleUpdate(req, res) {
   res.render('update', { title: 'Aggiorna cache' });
 }
 app.get('/update', handleUpdate);
-app.get('/update.php', handleUpdate);
+app.get('/update.php', redirectPhp('/update'));
+
+// ---------- Export CSV for Verifica (formula-injection safe, max 10,000 rows) ----------
+app.get('/api/export/verifica', (req, res) => {
+  const reqRuota = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : '';
+  const filterRuota = reqRuota === 'ALL'
+    ? 'ALL'
+    : (ruotaByCode.has(reqRuota) ? reqRuota : res.locals.ruota);
+  const verifica = String(req.query.verifica || '').trim().slice(0, 128);
+  const parsedMin = req.query.verifica_min !== undefined && req.query.verifica_min !== '' ? Number(req.query.verifica_min) : 1;
+  const parsedMax = req.query.verifica_max !== undefined && req.query.verifica_max !== '' ? Number(req.query.verifica_max) : 5;
+  let verificaMin = Number.isNaN(parsedMin) ? 1 : Math.max(0, Math.min(5, Math.trunc(parsedMin)));
+  let verificaMax = Number.isNaN(parsedMax) ? 5 : Math.max(0, Math.min(5, Math.trunc(parsedMax)));
+  if (verificaMin > verificaMax) {
+    const tmp = verificaMin;
+    verificaMin = verificaMax;
+    verificaMax = tmp;
+  }
+
+  const csv = store.exportVerificaCsv(filterRuota, verifica, verificaMin, verificaMax, 10000);
+  const safeCode = filterRuota.replace(/[^A-Z0-9]/g, '');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="verifica_${safeCode}.csv"`);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.send(csv);
+});
 
 let lastRebuildMs = 0;
-app.post('/api/rebuild', (req, res) => {
+app.post('/api/rebuild', requireAdmin, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const now = Date.now();
   if (now - lastRebuildMs < 3000) {
@@ -486,6 +540,25 @@ app.post('/api/rebuild', (req, res) => {
 app.get('/api/rebuild/status', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json(store.getRebuildStatus());
+});
+
+// ---------- Admin: Import new historical draws (post-2022) ----------
+app.post('/api/draws/import', jsonParserImport, requireAdmin, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const payload = req.body && (req.body.data !== undefined ? req.body.data : req.body.draws);
+  if (payload === undefined || payload === null || (typeof payload === 'string' && !payload.trim())) {
+    return res.status(400).json({ error: 'Inserisci almeno una riga CSV o un array JSON di estrazioni.' });
+  }
+  const dryRun = Boolean(req.body && req.body.dryRun);
+  try {
+    const result = store.importNewDraws(payload, { dryRun });
+    const statusCode = !dryRun && result.added > 0 ? 201 : 200;
+    return res.status(statusCode).json(result);
+  } catch (err) {
+    const msg = err && err.message ? err.message : 'Errore durante l\'importazione.';
+    const statusCode = msg.toLowerCase().includes('rigenerazione') ? 409 : 400;
+    return res.status(statusCode).json({ error: msg });
+  }
 });
 
 // Error handling middleware

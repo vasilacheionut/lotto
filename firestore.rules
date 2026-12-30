@@ -39,6 +39,10 @@ service cloud.firestore {
       return code is string && code in ['BA', 'CA', 'FI', 'GE', 'MI', 'NA', 'RN', 'PA', 'RM', 'TO', 'VE'];
     }
 
+    function isValidCheckRuotaCode(code) {
+      return isValidRuotaCode(code) || code == 'ALL';
+    }
+
     // 3. Entity Validation Blueprints
     function isValidUserProfile(data, expectedUid) {
       return data.keys().hasAll([
@@ -87,7 +91,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['userId', 'ruotaCode', 'numbersText', 'numbers', 'minMatch', 'maxMatch', 'matchCount', 'createdAt'])
         && isValidId(data.userId)
         && data.userId == expectedUserId
-        && isValidRuotaCode(data.ruotaCode)
+        && isValidCheckRuotaCode(data.ruotaCode)
         && data.numbersText is string && data.numbersText.size() >= 1 && data.numbersText.size() <= 64
         && data.numbers is list && data.numbers.size() >= 1 && data.numbers.size() <= 10 && data.numbers[0] is int
         && data.minMatch is int && data.minMatch >= 0 && data.minMatch <= 5

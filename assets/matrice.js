@@ -42,10 +42,259 @@
     revealTarget: false,
   };
 
+  var LANG_KEY = 'lotto_lang';
+  var I18N = {
+    it: {
+      legendNow: 'Ora (gap 0)',
+      legendGen: 'Selezionato (Gen)',
+      legendHit: 'Colpo target',
+      winAll: 'Tutte',
+      scopeAll: 'Tutto lo storico',
+      scopeFiltered: 'Filtrate',
+      intFilter: 'Filtra',
+      intGen: 'Per Generatore',
+      cutoffReset: 'Ultima',
+      cutoffPrevTitle: "Indietro di un'estrazione",
+      cutoffDateTitle: 'Data cutoff per simulazione storica',
+      jumpHalves: 'Metà',
+      jumpDigits: 'Cifre L4',
+      jumpMargins: 'Margini',
+      jumpPatterns: 'Pattern',
+      jumpParity: 'Parità',
+      jumpL1: 'Distanze L1',
+      selectNow: 'Seleziona Ora',
+      resetFilters: 'Azzera filtri',
+      loadingTitle: 'Caricamento matrice 1–90...',
+      loadingSub: "Calcolo istantaneo dall'archivio storico (funziona anche offline)",
+      nowBadge: 'Ora',
+      subtitleDraws: 'estrazioni in finestra',
+      subtitleFiltered: ' (filtrate)',
+      subtitleDesc: 'statistica descrittiva',
+      emptyTitle: 'Nessuna estrazione 1–90 corrisponde ai filtri attivi',
+      emptySub: 'Rimuovi uno dei numeri o delle cifre filtrate per vedere le statistiche.',
+      nextDrawTitle: 'Prossima estrazione reale',
+      afterCutoff: 'Dopo cutoff',
+      simDesc: 'simulazione descrittiva',
+      hideCompare: 'Nascondi confronto',
+      showCompare: 'Mostra & Confronta',
+      hitHot10: 'Colpi Top 10 Caldi',
+      hitCold10: 'Colpi Top 10 Ritardatari',
+      hitHotDig: 'Top 3 Cifre L4 Calde',
+      hitColdDig: 'Top 3 Cifre L4 Ritard.',
+      cartTitle: 'Carrello Generatore',
+      cartEmpty: 'Clicca sui numeri in modalità "Per Generatore" per selezionarli.',
+      verifyHistory: 'Verifica nello storico',
+      saveVerifica: 'Salva in Verifica',
+      saving: 'Salvataggio...',
+      savedOk: 'Salvata!',
+      loginToSave: 'Accedi prima',
+      copy: 'Copia',
+      copied: 'Copiato!',
+      clear: 'Svuota',
+      activeFilters: 'Filtri attivi:',
+      digitLabel: 'Cifra',
+      filterActiveNote: 'Attivo sulla finestra',
+      filterPausedNote: '(in pausa — modalità "Tutto lo storico")',
+      matrixTitle: 'Matrice 1–90',
+      drawsAnalyzed: 'estrazioni analizzate',
+      latestLabel: 'Ultima:',
+      sortFreq: 'Frequenti',
+      sortGap: 'Ritardatari',
+      hlHot10: 'Top 10 Caldi',
+      hlCold10: 'Top 10 Ritardatari',
+      halvesTitle: '1–45 / 46–90 &amp; Pari / Dispari',
+      halvesSub: 'Separatore ambra 2px tra la metà 1–45 e 46–90 · combinazioni esatte C(pool, k)',
+      paritySub: 'Separatore ambra 2px tra Pari (45 numeri) e Dispari (45 numeri) · combinazioni esatte C(pool, k)',
+      tabHalves: 'Metà',
+      tabParity: 'Parità',
+      ml1: 'ML1 · Pari (1–45)',
+      ml2: 'ML2 · Dispari (1–45)',
+      ml3: 'ML3 · Pari (46–90)',
+      ml4: 'ML4 · Dispari (46–90)',
+      ballsWord: 'numeri',
+      evensHead: 'Pari (P) — 45 numeri (22 in 1–45 · 23 in 46–90)',
+      oddsHead: 'Dispari (I) — 45 numeri (23 in 1–45 · 22 in 46–90)',
+      vaTitle: 'Valore assoluto (1–9)',
+      vaSub: 'Riduzione teosofica: esattamente 10 numeri per gruppo (9 × 10 = 90)',
+      vaLeader: 'Leader storico',
+      vaAbsent: 'Più ritardatario VA',
+      vaAvg: 'Media distinti per estrazione',
+      digitsTitle: 'Matrice Cifre 0–9',
+      digitsSub: 'In 1–90 le cifre naturali sono asimmetriche: <strong>0</strong> = 9/90, <strong>1–8</strong> = 18/90, <strong>9</strong> = 10/90 (non esistono 91–99) · Click ciclico: Normale → <strong>+</strong> → <strong>&times;</strong>',
+      hlHot3: 'Top 3 Calde',
+      hlCold3: 'Top 3 Ritard.',
+      digitsDistTitle: 'Distribuzione cifre distinte per estrazione · Media:',
+      marginsTitle: 'Margini &amp; Ampiezza (1–90)',
+      marginsSub: 'Righelli orizzontali allineati · tacca mediana verticale 2px su <strong>45 | 46</strong> · teorico 5/90:',
+      avgPosTitle: 'Media posizioni B1–B5',
+      latestDrawTitle: 'Ultima estrazione:',
+      avgWord: 'media',
+      theoWord: 'teo',
+      spanTitle: 'Ampiezza (B5−B1)',
+      adjStepsTitle: 'Passi adiacenti (L2)',
+      consecRateTitle: 'Tasso consecutivi (L2=1)',
+      theoMaxWord: 'max teorico',
+      patternsTitle: 'Distribuzione Pattern nello Storico',
+      patternsSub: 'Specchio statistico per estrazioni Lotto 90 (5 numeri su 1–90)',
+      showBtn: 'Mostra',
+      hideBtn: 'Nascondi',
+      parityPI: 'Parità (P · I)',
+      halvesCard: 'Metà (1–45 · 46–90)',
+      distinctColors: 'Colori distinti (X/4)',
+      colorsWord: 'colori',
+      parityMatrixTitle: 'Matrice Classi PP / PI / IP / II per estrazione (0×–5×)',
+      classCol: 'Classe',
+      exactCombosTitle: 'Combinazioni esatte PP · PI · IP · II',
+      ofWord: 'su',
+      vnTitle: 'Somma numeri ΣN (vn: 15–440)',
+      dpTitle: 'Distanze pari / dispari (dP · dI)',
+      dpAvgLabel: 'Media dP/estrazione:',
+      l2StepsTitle: 'Passi adiacenti L2 (|nᵢ₊₁ − nᵢ|)',
+      l1GroupsTitle: 'Gruppi Distanze L1 (|c1 − c2|)',
+      l4DigitsTitle: 'Linea 4 · Cifre naturali 0–9 (X/90)',
+      parityL1Title: 'Parità PP / PI / IP / II &amp; Distanze L1',
+      parityL1Sub: 'Collegate alla finestra attiva · la tacca verticale segna il valore teorico 1–90 (90 = IP)',
+      theoLabel: 'Teorico:',
+      l1DistTitle: 'Distanze |c1 − c2| (0–9) — scala 0–25% con riferimento teorico',
+      errTitle: "Impossibile caricare l'archivio locale",
+      errSub: 'Collegati una volta a Internet per salvare i dati offline.',
+    },
+    ro: {
+      legendNow: 'Acum (gap 0)',
+      legendGen: 'Marcat (Gen)',
+      legendHit: 'Lovitură țintă',
+      winAll: 'Toate',
+      scopeAll: 'Tot istoricul',
+      scopeFiltered: 'Filtrat Extrageri',
+      intFilter: 'Filtrează',
+      intGen: 'Pt. Generator',
+      cutoffReset: 'Ultima',
+      cutoffPrevTitle: 'Cu o extragere înapoi',
+      cutoffDateTitle: 'Data cutoff pentru simulare pe dată trecută',
+      jumpHalves: 'Jumătăți',
+      jumpDigits: 'Cifre L4',
+      jumpMargins: 'Margini',
+      jumpPatterns: 'Tipare',
+      jumpParity: 'Paritate',
+      jumpL1: 'Distanțe L1',
+      selectNow: 'Selectează Acum',
+      resetFilters: 'Resetează filtre',
+      loadingTitle: 'Se încarcă matricea 1–90...',
+      loadingSub: 'Calcule instant din arhiva istorică (funcționează și offline)',
+      nowBadge: 'Acum',
+      subtitleDraws: 'extrageri în fereastră',
+      subtitleFiltered: ' (filtrat)',
+      subtitleDesc: 'statistică descriptivă',
+      emptyTitle: 'Nicio extragere 1–90 nu corespunde filtrelor active',
+      emptySub: 'Elimină una dintre bilele sau cifrele filtrate pentru a vedea statistica.',
+      nextDrawTitle: 'Extragerea următoare reală',
+      afterCutoff: 'După cutoff',
+      simDesc: 'simulare descriptivă',
+      hideCompare: 'Ascunde comparația',
+      showCompare: 'Arată & Compară',
+      hitHot10: 'Lovituri Top 10 Fierbinți',
+      hitCold10: 'Lovituri Top 10 Absente',
+      hitHotDig: 'Top 3 Cifre L4 Fierbinți',
+      hitColdDig: 'Top 3 Cifre L4 Absente',
+      cartTitle: 'Coș Generator',
+      cartEmpty: 'Click pe bile în modul „Pt. Generator” pentru a le marca.',
+      verifyHistory: 'Verifică în istoric',
+      saveVerifica: 'Salvează în Verifica',
+      saving: 'Se salvează...',
+      savedOk: 'Salvat!',
+      loginToSave: 'Autentifică-te întâi',
+      copy: 'Copiază',
+      copied: 'Copiat!',
+      clear: 'Golește',
+      activeFilters: 'Filtre active:',
+      digitLabel: 'Cifra',
+      filterActiveNote: 'Activ pe fereastră',
+      filterPausedNote: '(pauză — mod „Tot istoricul”)',
+      matrixTitle: 'Matricea 1–90',
+      drawsAnalyzed: 'extrageri analizate',
+      latestLabel: 'Ultima:',
+      sortFreq: 'Dese',
+      sortGap: 'Absente',
+      hlHot10: 'Top 10 Fierbinți',
+      hlCold10: 'Top 10 Absente',
+      halvesTitle: '1–45 / 46–90 &amp; Pare / Impare',
+      halvesSub: 'Separator amber 2px între jumătatea 1–45 și 46–90 · combinații exacte C(pool, k)',
+      paritySub: 'Separator amber 2px între Pare (45 bile) și Impare (45 bile) · combinații exacte C(pool, k)',
+      tabHalves: 'Jumătăți',
+      tabParity: 'Paritate',
+      ml1: 'ML1 · Pare (1–45)',
+      ml2: 'ML2 · Impare (1–45)',
+      ml3: 'ML3 · Pare (46–90)',
+      ml4: 'ML4 · Impare (46–90)',
+      ballsWord: 'bile',
+      evensHead: 'Pare (P) — 45 bile (22 în 1–45 · 23 în 46–90)',
+      oddsHead: 'Impare (I) — 45 bile (23 în 1–45 · 22 în 46–90)',
+      vaTitle: 'Valoare absolută (1–9)',
+      vaSub: 'Reducere teosofică: exact 10 bile per grup (9 × 10 = 90)',
+      vaLeader: 'Lider istoric',
+      vaAbsent: 'Cea mai absentă VA',
+      vaAvg: 'Medie distincte per extragere',
+      digitsTitle: 'Matrice Cifre 0–9',
+      digitsSub: 'În 1–90 cifrele naturale sunt asimetrice: <strong>0</strong> = 9/90, <strong>1–8</strong> = 18/90, <strong>9</strong> = 10/90 (nu există 91–99) · Click ciclic: Normal → <strong>+</strong> → <strong>&times;</strong>',
+      hlHot3: 'Top 3 Fierbinți',
+      hlCold3: 'Top 3 Absente',
+      digitsDistTitle: 'Distribuție cifre distincte per extragere · Medie:',
+      marginsTitle: 'Margini &amp; Anvergură (1–90)',
+      marginsSub: 'Rigle orizontale aliniate · marcaj median vertical 2px la <strong>45 | 46</strong> · teoretic 5/90:',
+      avgPosTitle: 'Media pozițiilor B1–B5',
+      latestDrawTitle: 'Ultima extragere:',
+      avgWord: 'medie',
+      theoWord: 'teo',
+      spanTitle: 'Anvergură (B5−B1)',
+      adjStepsTitle: 'Pași adiacenți (L2)',
+      consecRateTitle: 'Rată bile lipite (L2=1)',
+      theoMaxWord: 'max teoretic',
+      patternsTitle: 'Distribuția Tiparelor în Istoric',
+      patternsSub: 'Oglindă statistică pentru extrageri Lotto 90 (5 numere din 1–90)',
+      showBtn: 'Afișează',
+      hideBtn: 'Ascunde',
+      parityPI: 'Paritate (P · I)',
+      halvesCard: 'Jumătăți (1–45 · 46–90)',
+      distinctColors: 'Culori distincte (X/4)',
+      colorsWord: 'culori',
+      parityMatrixTitle: 'Matrice Clase PP / PI / IP / II pe extragere (0×–5×)',
+      classCol: 'Clasă',
+      exactCombosTitle: 'Combinații exacte PP · PI · IP · II',
+      ofWord: 'din',
+      vnTitle: 'Somma numere ΣN (vn: 15–440)',
+      dpTitle: 'Distanțe pare / impare (dP · dI)',
+      dpAvgLabel: 'Medie dP/extragere:',
+      l2StepsTitle: 'Pași adiacenți L2 (|nᵢ₊₁ − nᵢ|)',
+      l1GroupsTitle: 'Grupe Distanțe L1 (|c1 − c2|)',
+      l4DigitsTitle: 'Linia 4 · Cifre naturale 0–9 (X/90)',
+      parityL1Title: 'Paritate PP / PI / IP / II &amp; Distanțe L1',
+      parityL1Sub: 'Conectate la fereastra activă · liniuța verticală marchează așteptarea teoretică 1–90 (90 = IP)',
+      theoLabel: 'Teoretic:',
+      l1DistTitle: 'Distanțe |c1 − c2| (0–9) — scară 0–25% cu reper teoretic',
+      errTitle: 'Nu s-a putut încărca arhiva locală',
+      errSub: 'Conectează-te o dată la internet pentru a salva datele offline.',
+    },
+  };
+
+  function loadLang() {
+    try {
+      var l = localStorage.getItem(LANG_KEY);
+      if (l === 'ro' || l === 'it') return l;
+    } catch {}
+    return 'it';
+  }
+
+  var lang = loadLang();
+  function t(key) {
+    var dict = I18N[lang] || I18N.it;
+    return dict[key] !== undefined ? dict[key] : (I18N.it[key] || key);
+  }
+
   var state = loadState();
   var dataset = null;
   var statsMemo = new Map();
   var scrollObserver = null;
+  var lastRenderedStats = null;
 
   function loadState() {
     var out = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -620,10 +869,10 @@
     var rings = getBallRingClass(n, latestSet, genSet, hitSet, filterSet);
     var isHit = hitSet && hitSet.has(n);
     var gapBadge = item.gap === 0 && !item.never
-      ? '<span class="px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">Acum</span>'
+      ? '<span class="px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">' + t('nowBadge') + '</span>'
       : (item.never ? '<span class="text-slate-400">–</span>' : '<span class="text-slate-500 dark:text-slate-400">−' + item.gap + '</span>');
     var cellBg = isHit ? 'm-cell-hit' : (extraCellCls || 'bg-slate-50/70 dark:bg-[#161c28] border-slate-200/80 dark:border-slate-800');
-    return '<button type="button" data-ball="' + n + '" class="m-ball-btn flex flex-col items-center justify-center gap-1 rounded-xl border p-2 transition hover:border-red-500/70 cursor-pointer ' + cellBg + '" title="' + (n < 10 ? '0' + n : n) + ' · ' + PARITY_META[getParityClass(n)].label + ' · ' + item.freq + '× · ' + (item.gap === 0 && !item.never ? 'Acum' : 'gap ' + item.gap) + '">' +
+    return '<button type="button" data-ball="' + n + '" class="m-ball-btn flex flex-col items-center justify-center gap-1 rounded-xl border p-2 transition hover:border-red-500/70 cursor-pointer ' + cellBg + '" title="' + (n < 10 ? '0' + n : n) + ' · ' + PARITY_META[getParityClass(n)].label + ' · ' + item.freq + '× · ' + (item.gap === 0 && !item.never ? t('nowBadge') : 'gap ' + item.gap) + '">' +
       '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold tabular-nums ' + ballCls(n) + ' ' + rings + '">' + n + '</span>' +
       '<span class="flex items-center gap-1 font-mono text-[10px] leading-none tabular-nums"><span class="font-semibold text-slate-700 dark:text-slate-200">' + item.freq + '×</span>' + gapBadge + '</span>' +
       '</button>';
@@ -647,18 +896,18 @@
 
     return '<section class="rounded-2xl border border-emerald-500/40 dark:border-emerald-500/35 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 sm:p-5">' +
       '<div class="flex flex-wrap items-center justify-between gap-3">' +
-      '<div><h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Extragerea următoare reală</h2>' +
-      '<p class="text-xs text-slate-600 dark:text-slate-400">După cutoff <span class="font-mono font-semibold">' + esc(sliceInfo.cutoffDraw ? sliceInfo.cutoffDraw.data : '') + '</span> · simulare descriptivă</p></div>' +
+      '<div><h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">' + t('nextDrawTitle') + '</h2>' +
+      '<p class="text-xs text-slate-600 dark:text-slate-400">' + t('afterCutoff') + ' <span class="font-mono font-semibold">' + esc(sliceInfo.cutoffDraw ? sliceInfo.cutoffDraw.data : '') + '</span> · ' + t('simDesc') + '</p></div>' +
       '<button type="button" id="m-toggle-reveal" class="h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">' +
-      (revealed ? 'Ascunde comparația' : 'Arată & Compară') + '</button></div>' +
+      (revealed ? t('hideCompare') : t('showCompare')) + '</button></div>' +
       (revealed
         ? '<div class="mt-4 pt-4 border-t border-emerald-500/25 space-y-4">' +
           '<div class="flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">' + esc(next.ruota) + ' · ' + esc(next.data) + ' (#' + next.id + ')</span><div class="flex flex-wrap items-center gap-2.5">' + ballsHtml + '</div></div>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">' +
-          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">Lovituri Top 10 Fierbinți</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + hotHits.length + '/10</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (hotHits.length ? hotHits.join(', ') : '–') + '</p></div>' +
-          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">Lovituri Top 10 Absente</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + coldHits.length + '/10</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (coldHits.length ? coldHits.join(', ') : '–') + '</p></div>' +
-          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">Top 3 Cifre L4 Fierbinți</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + hotDigHits.length + '/3</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (hotDigHits.length ? hotDigHits.join(', ') : '–') + '</p></div>' +
-          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">Top 3 Cifre L4 Absente</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + coldDigHits.length + '/3</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (coldDigHits.length ? coldDigHits.join(', ') : '–') + '</p></div>' +
+          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">' + t('hitHot10') + '</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + hotHits.length + '/10</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (hotHits.length ? hotHits.join(', ') : '–') + '</p></div>' +
+          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">' + t('hitCold10') + '</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + coldHits.length + '/10</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (coldHits.length ? coldHits.join(', ') : '–') + '</p></div>' +
+          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">' + t('hitHotDig') + '</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + hotDigHits.length + '/3</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (hotDigHits.length ? hotDigHits.join(', ') : '–') + '</p></div>' +
+          '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121721] p-3"><p class="text-slate-500">' + t('hitColdDig') + '</p><p class="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">' + coldDigHits.length + '/3</p><p class="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">' + (coldDigHits.length ? coldDigHits.join(', ') : '–') + '</p></div>' +
           '</div></div>'
         : '') +
       '</section>';
@@ -668,18 +917,19 @@
     if (!state.selectedForGen.length && state.interactionMode !== 'gen') return '';
     var list = state.selectedForGen.slice().sort(function (a, b) { return a - b; });
     var chips = list.map(function (n) {
-      return '<button type="button" data-ball="' + n + '" class="m-ball-btn inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold tabular-nums ' + ballCls(n) + ' m-ring-gen cursor-pointer" title="Elimină ' + n + '">' + n + '</button>';
+      return '<button type="button" data-ball="' + n + '" class="m-ball-btn inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold tabular-nums ' + ballCls(n) + ' m-ring-gen cursor-pointer" title="' + n + '">' + n + '</button>';
     }).join('');
     var verificaHref = list.length ? '/verifica?ruota=' + encodeURIComponent(state.ruota) + '&verifica=' + encodeURIComponent(list.join(',')) : '/verifica';
     return '<div class="rounded-xl border border-yellow-500/40 bg-yellow-50/50 dark:bg-yellow-950/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3">' +
       '<div class="flex flex-wrap items-center gap-2.5">' +
-      '<span class="text-xs font-semibold text-yellow-900 dark:text-yellow-300">Coș Generator (' + list.length + '):</span>' +
-      (chips || '<span class="text-xs text-slate-500">Click pe bile în modul „Pt. Generator” pentru a le marca.</span>') +
+      '<span class="text-xs font-semibold text-yellow-900 dark:text-yellow-300">' + t('cartTitle') + ' (' + list.length + '):</span>' +
+      (chips || '<span class="text-xs text-slate-500">' + t('cartEmpty') + '</span>') +
       '</div>' +
-      '<div class="flex items-center gap-2">' +
-      (list.length ? '<a href="' + verificaHref + '" class="h-8 px-3 inline-flex items-center rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap">Verifică în istoric</a>' : '') +
-      (list.length ? '<button type="button" id="m-copy-gen" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium cursor-pointer">Copiază</button>' : '') +
-      (list.length ? '<button type="button" id="m-clear-gen" class="h-8 px-3 rounded-lg border border-red-300 dark:border-red-900 text-red-700 dark:text-red-400 text-xs font-medium cursor-pointer">Golește</button>' : '') +
+      '<div class="flex flex-wrap items-center gap-2">' +
+      (list.length ? '<a href="' + verificaHref + '" class="h-8 px-3 inline-flex items-center rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap">' + t('verifyHistory') + '</a>' : '') +
+      (list.length ? '<button type="button" id="m-save-gen" class="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">' + t('saveVerifica') + '</button>' : '') +
+      (list.length ? '<button type="button" id="m-copy-gen" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#121721] text-xs font-medium cursor-pointer">' + t('copy') + '</button>' : '') +
+      (list.length ? '<button type="button" id="m-clear-gen" class="h-8 px-3 rounded-lg border border-red-300 dark:border-red-900 text-red-700 dark:text-red-400 text-xs font-medium cursor-pointer">' + t('clear') + '</button>' : '') +
       '</div></div>';
   }
 
@@ -700,17 +950,17 @@
     var digChips = digEntries.map(function (it) {
       var isReq = it.mode === 'req';
       return '<button type="button" data-remove-digit-filter="' + it.d + '" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full border text-xs font-mono font-bold cursor-pointer ' +
-        (isReq ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'border-red-500/60 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200') + '" title="Elimină filtrul cifră">' +
-        'Cifra ' + it.d + ' (' + (isReq ? '+' : '&times;') + ') &times;</button>';
+        (isReq ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'border-red-500/60 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200') + '">' +
+        t('digitLabel') + ' ' + it.d + ' (' + (isReq ? '+' : '&times;') + ') &times;</button>';
     }).join('');
 
     var scopeNote = state.filterScope === 'filtered'
-      ? '<span class="text-[11px] font-medium text-sky-700 dark:text-sky-300">Activ pe fereastră</span>'
-      : '<span class="text-[11px] text-slate-500">(pauză — mod „Tot istoricul”)</span>';
+      ? '<span class="text-[11px] font-medium text-sky-700 dark:text-sky-300">' + t('filterActiveNote') + '</span>'
+      : '<span class="text-[11px] text-slate-500">' + t('filterPausedNote') + '</span>';
 
     return '<div class="rounded-xl border border-sky-500/35 bg-sky-50/40 dark:bg-sky-950/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
       '<div class="flex flex-wrap items-center gap-2">' +
-      '<span class="text-xs font-semibold text-sky-900 dark:text-sky-200">Filtre active:</span>' +
+      '<span class="text-xs font-semibold text-sky-900 dark:text-sky-200">' + t('activeFilters') + '</span>' +
       ballChips + digChips + scopeNote + '</div></div>';
   }
 
@@ -729,8 +979,8 @@
 
     var sortBtns = [
       ['num', '1–90'],
-      ['freq', 'Dese'],
-      ['gap', 'Absente'],
+      ['freq', t('sortFreq')],
+      ['gap', t('sortGap')],
     ].map(function (p) {
       var act = state.mainSortMode === p[0];
       return '<button type="button" data-main-sort="' + p[0] + '" class="h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ' + (act ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">' + p[1] + '</button>';
@@ -738,8 +988,8 @@
 
     var hlBtns = [
       ['normal', 'Normal'],
-      ['hot10', 'Top 10 Fierbinți'],
-      ['cold10', 'Top 10 Absente'],
+      ['hot10', t('hlHot10')],
+      ['cold10', t('hlCold10')],
     ].map(function (p) {
       var act = state.highlightMode === p[0];
       return '<button type="button" data-main-hl="' + p[0] + '" class="h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ' + (act ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">' + p[1] + '</button>';
@@ -747,11 +997,12 @@
 
     return '<section id="sec-matrix" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Matricea 1–90</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">' + fmt(stats.count) + ' extrageri analizate' + (stats.latestDraw ? ' · Ultima: <strong class="font-mono">' + esc(stats.latestDraw.ruota) + ' ' + esc(stats.latestDraw.data) + '</strong> (' + stats.latestDraw.n.join(', ') + ')' : '') + '</p></div>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('matrixTitle') + '</h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">' + fmt(stats.count) + ' ' + t('drawsAnalyzed') + (stats.latestDraw ? ' · ' + t('latestLabel') + ' <strong class="font-mono">' + esc(stats.latestDraw.ruota) + ' ' + esc(stats.latestDraw.data) + '</strong> (' + stats.latestDraw.n.join(', ') + ')' : '') + '</p></div>' +
       '<div class="flex flex-wrap items-center gap-2">' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + sortBtns + '</div>' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + hlBtns + '</div>' +
+      '<button type="button" id="m-export-csv" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161c28] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap cursor-pointer">CSV</button>' +
       '</div></div>' +
       '<div class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-9 lg:grid-cols-10 gap-2">' + grid + '</div></section>';
   }
@@ -759,10 +1010,10 @@
   function renderHalvesAndML(stats, genSet, hitSet, filterSet) {
     var latestNums = stats.latestDraw ? stats.latestDraw.n : [];
     var lines = [
-      { id: 'ML1', label: 'ML1 · Pare (1–45)', nums: [], poolSize: 22, half: 1, parity: 0 },
-      { id: 'ML2', label: 'ML2 · Impare (1–45)', nums: [], poolSize: 23, half: 1, parity: 1 },
-      { id: 'ML3', label: 'ML3 · Pare (46–90)', nums: [], poolSize: 23, half: 2, parity: 0 },
-      { id: 'ML4', label: 'ML4 · Impare (46–90)', nums: [], poolSize: 22, half: 2, parity: 1 },
+      { id: 'ML1', label: t('ml1'), nums: [], poolSize: 22, half: 1, parity: 0 },
+      { id: 'ML2', label: t('ml2'), nums: [], poolSize: 23, half: 1, parity: 1 },
+      { id: 'ML3', label: t('ml3'), nums: [], poolSize: 23, half: 2, parity: 0 },
+      { id: 'ML4', label: t('ml4'), nums: [], poolSize: 22, half: 2, parity: 1 },
     ];
     for (var n = 1; n <= 90; n++) {
       if (n <= 45 && n % 2 === 0) lines[0].nums.push(n);
@@ -791,32 +1042,32 @@
     var contentHtml = '';
     var dividerSubtitle = '';
     if (state.halfOrParityMode === 'halves') {
-      dividerSubtitle = 'Separator amber 2px între jumătatea 1–45 și 46–90 · combinații exacte C(pool, k)';
+      dividerSubtitle = t('halvesSub');
       contentHtml =
         '<div class="space-y-4">' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML1 · Pare (1–45) — 22 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[0].nums) + '</div></div>' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML2 · Impare (1–45) — 23 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[1].nums) + '</div></div>' +
-        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML3 · Pare (46–90) — 23 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[2].nums) + '</div></div>' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">ML4 · Impare (46–90) — 22 bile</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[3].nums) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">' + t('ml1') + ' — 22 ' + t('ballsWord') + '</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[0].nums) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">' + t('ml2') + ' — 23 ' + t('ballsWord') + '</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[1].nums) + '</div></div>' +
+        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">' + t('ml3') + ' — 23 ' + t('ballsWord') + '</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5">' + renderGroupBalls(lines[2].nums) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">' + t('ml4') + ' — 22 ' + t('ballsWord') + '</h3><div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-11 gap-1.5">' + renderGroupBalls(lines[3].nums) + '</div></div>' +
         '</div>';
     } else {
-      dividerSubtitle = 'Separator amber 2px între Pare (45 bile) și Impare (45 bile) · combinații exacte C(pool, k)';
+      dividerSubtitle = t('paritySub');
       var evens = lines[0].nums.concat(lines[2].nums).sort(function (a, b) { return a - b; });
       var odds = lines[1].nums.concat(lines[3].nums).sort(function (a, b) { return a - b; });
       contentHtml =
         '<div class="space-y-4">' +
-        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Pare (P) — 45 bile (22 în 1–45 · 23 în 46–90)</h3><div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">' + renderGroupBalls(evens) + '</div></div>' +
-        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Impare (I) — 45 bile (23 în 1–45 · 22 în 46–90)</h3><div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">' + renderGroupBalls(odds) + '</div></div>' +
+        '<div><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">' + t('evensHead') + '</h3><div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">' + renderGroupBalls(evens) + '</div></div>' +
+        '<div class="m-amber-divider pt-4"><h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">' + t('oddsHead') + '</h3><div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">' + renderGroupBalls(odds) + '</div></div>' +
         '</div>';
     }
 
     return '<section id="sec-halves" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4 flex flex-wrap items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">1–45 / 46–90 &amp; Pare / Impare <span class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400">(ML1–ML4)</span></h2>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('halvesTitle') + ' <span class="font-mono text-sm font-semibold text-amber-600 dark:text-amber-400">(ML1–ML4)</span></h2>' +
       '<p class="text-xs text-slate-500 dark:text-slate-400">' + dividerSubtitle + '</p></div>' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' +
-      '<button type="button" data-hp-mode="halves" class="h-7 px-3 rounded-md text-xs font-medium cursor-pointer ' + (state.halfOrParityMode === 'halves' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">Jumătăți</button>' +
-      '<button type="button" data-hp-mode="parity" class="h-7 px-3 rounded-md text-xs font-medium cursor-pointer ' + (state.halfOrParityMode === 'parity' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">Paritate</button>' +
+      '<button type="button" data-hp-mode="halves" class="h-7 px-3 rounded-md text-xs font-medium cursor-pointer ' + (state.halfOrParityMode === 'halves' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">' + t('tabHalves') + '</button>' +
+      '<button type="button" data-hp-mode="parity" class="h-7 px-3 rounded-md text-xs font-medium cursor-pointer ' + (state.halfOrParityMode === 'parity' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">' + t('tabParity') + '</button>' +
       '</div></div>' +
       '<div class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">' + summaryCards + '</div>' +
       contentHtml + '</section>';
@@ -830,7 +1081,7 @@
     for (var va = 1; va <= 9; va++) {
       var info = stats.vaItems[va - 1];
       var gapTxt = info.gap === 0 && !info.never
-        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">Acum</span>'
+        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">' + t('nowBadge') + '</span>'
         : (info.never ? '–' : '−' + info.gap);
       var balls = groups[va].map(function (n) {
         var r = getBallRingClass(n, stats.latestSet, genSet, hitSet, filterSet);
@@ -844,12 +1095,12 @@
     }
 
     return '<section id="sec-va" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
-      '<div class="mb-4"><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Valoare absolută (1–9) <span class="font-mono text-xs font-normal text-slate-500">((n − 1) % 9) + 1</span></h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Reducere teosofică: exact 10 bile per grup (9 × 10 = 90)</p></div>' +
+      '<div class="mb-4"><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('vaTitle') + ' <span class="font-mono text-xs font-normal text-slate-500">((n − 1) % 9) + 1</span></h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('vaSub') + '</p></div>' +
       '<div class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-4 py-3"><p class="text-xs text-slate-500">Lider istoric</p><p class="mt-1 font-mono text-lg font-bold text-red-700 dark:text-red-400">VA ' + stats.vaLeader.va + ' <span class="text-xs font-normal text-slate-500">(' + fmt(stats.vaLeader.freq) + '×)</span></p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-4 py-3"><p class="text-xs text-slate-500">Cea mai absentă VA</p><p class="mt-1 font-mono text-lg font-bold text-sky-700 dark:text-sky-400">VA ' + stats.vaMostAbsent.va + ' <span class="text-xs font-normal text-slate-500">(gap ' + stats.vaMostAbsent.gap + ')</span></p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-4 py-3"><p class="text-xs text-slate-500">Medie distincte per extragere</p><p class="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">' + stats.vaAvgDistinct.toFixed(2) + ' <span class="text-xs font-normal text-slate-500">/ 9</span></p></div></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-4 py-3"><p class="text-xs text-slate-500">' + t('vaLeader') + '</p><p class="mt-1 font-mono text-lg font-bold text-red-700 dark:text-red-400">VA ' + stats.vaLeader.va + ' <span class="text-xs font-normal text-slate-500">(' + fmt(stats.vaLeader.freq) + '×)</span></p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-4 py-3"><p class="text-xs text-slate-500">' + t('vaAbsent') + '</p><p class="mt-1 font-mono text-lg font-bold text-sky-700 dark:text-sky-400">VA ' + stats.vaMostAbsent.va + ' <span class="text-xs font-normal text-slate-500">(gap ' + stats.vaMostAbsent.gap + ')</span></p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-4 py-3"><p class="text-xs text-slate-500">' + t('vaAvg') + '</p><p class="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">' + stats.vaAvgDistinct.toFixed(2) + ' <span class="text-xs font-normal text-slate-500">/ 9</span></p></div></div>' +
       '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">' + cards.join('') + '</div></section>';
   }
 
@@ -876,12 +1127,12 @@
           : (isHit ? '<span class="px-1 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">HIT</span>' : ''));
 
       var gapTxt = it.gap === 0 && !it.never
-        ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Acum</span>'
+        ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">' + t('nowBadge') + '</span>'
         : (it.never ? '–' : '−' + it.gap);
       var pct = stats.count ? ((it.freq / stats.count) * 100).toFixed(1) : '0.0';
       var poolCnt = ds.natDigitPool[it.d];
 
-      return '<button type="button" data-digit-click="' + it.d + '" class="flex flex-col items-center justify-center gap-0.5 rounded-xl border p-2.5 cursor-pointer ' + cls + (isHit ? ' m-ring-hit' : '') + '" title="Cifra ' + it.d + ' există în ' + poolCnt + '/90 numere · Click ciclic: Normal → Obligatorie (+) → Exclusă (×)">' +
+      return '<button type="button" data-digit-click="' + it.d + '" class="flex flex-col items-center justify-center gap-0.5 rounded-xl border p-2.5 cursor-pointer ' + cls + (isHit ? ' m-ring-hit' : '') + '" title="' + t('digitLabel') + ' ' + it.d + ' (' + poolCnt + '/90)">' +
         '<div class="flex items-center gap-1.5"><span class="font-mono text-xl font-extrabold text-slate-900 dark:text-white">' + it.d + '</span>' + badge + '</div>' +
         '<span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">' + poolCnt + '/90 nr.</span>' +
         '<span class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200">' + fmt(it.freq) + '× (' + pct + '%)</span>' +
@@ -900,26 +1151,26 @@
         '<span class="w-24 text-right text-slate-600 dark:text-slate-300">' + fmt(val) + ' (' + pct + '%)</span></div>';
     }).join('');
 
-    var sortBtns = [['num', '0–9'], ['freq', 'Dese'], ['gap', 'Absente']].map(function (p) {
+    var sortBtns = [['num', '0–9'], ['freq', t('sortFreq')], ['gap', t('sortGap')]].map(function (p) {
       var act = state.digitSortMode === p[0];
       return '<button type="button" data-dig-sort="' + p[0] + '" class="h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ' + (act ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">' + p[1] + '</button>';
     }).join('');
-    var hlBtns = [['normal', 'Normal'], ['hot3', 'Top 3 Fierbinți'], ['cold3', 'Top 3 Absente']].map(function (p) {
+    var hlBtns = [['normal', 'Normal'], ['hot3', t('hlHot3')], ['cold3', t('hlCold3')]].map(function (p) {
       var act = state.digitHighlightMode === p[0];
       return '<button type="button" data-dig-hl="' + p[0] + '" class="h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ' + (act ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400') + '">' + p[1] + '</button>';
     }).join('');
 
     return '<section id="sec-digits" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Matrice Cifre 0–9 <span class="font-mono text-sm font-normal text-slate-500">(Linia 4)</span></h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">În 1–90 cifrele naturale sunt asimetrice: <strong>0</strong> = 9/90, <strong>1–8</strong> = 18/90, <strong>9</strong> = 10/90 (nu există 91–99) · Click ciclic: Normal → <strong>+</strong> → <strong>&times;</strong></p></div>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('digitsTitle') + ' <span class="font-mono text-sm font-normal text-slate-500">(L4)</span></h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('digitsSub') + '</p></div>' +
       '<div class="flex flex-wrap items-center gap-2">' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + sortBtns + '</div>' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + hlBtns + '</div>' +
       '</div></div>' +
       '<div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2 mb-4">' + grid + '</div>' +
       '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
-      '<p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">Distribuție cifre distincte per extragere · Medie: <span class="font-mono">' + stats.digAvgDistinct.toFixed(2) + ' / 10</span></p>' +
+      '<p class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">' + t('digitsDistTitle') + ' <span class="font-mono">' + stats.digAvgDistinct.toFixed(2) + ' / 10</span></p>' +
       '<div class="space-y-1.5">' + distHtml + '</div></div></section>';
   }
 
@@ -980,19 +1231,19 @@
     var lipitePct = stats.l2TotalSteps ? ((stats.l2Lipite / stats.l2TotalSteps) * 100).toFixed(1) : '0.0';
 
     return '<section id="sec-margins" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
-      '<div class="mb-4"><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Margini &amp; Anvergură (1–90)</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Rigle orizontale aliniate · marcaj median vertical 2px la <strong>45 | 46</strong> · teoretic 5/90: <span class="font-mono">' + THEO_B_POS.map(function (x) { return x.toFixed(1); }).join(' · ') + '</span></p></div>' +
+      '<div class="mb-4"><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('marginsTitle') + '</h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('marginsSub') + ' <span class="font-mono">' + THEO_B_POS.map(function (x) { return x.toFixed(1); }).join(' · ') + '</span></p></div>' +
       '<div class="space-y-4 mb-4">' +
-      renderRulerSvg('Media pozițiilor B1–B5 (' + stats.avgPos.map(function (x) { return x.toFixed(1); }).join(' · ') + ')', stats.avgPos, false, ['#475569', '#475569', '#475569', '#475569', '#475569']) +
-      (ld ? renderRulerSvg('Ultima extragere: ' + esc(ld.ruota) + ' ' + esc(ld.data) + ' (' + ld.n.join(' · ') + ')', ld.n, true, latestColors) : '') +
+      renderRulerSvg(t('avgPosTitle') + ' (' + stats.avgPos.map(function (x) { return x.toFixed(1); }).join(' · ') + ')', stats.avgPos, false, ['#475569', '#475569', '#475569', '#475569', '#475569']) +
+      (ld ? renderRulerSvg(t('latestDrawTitle') + ' ' + esc(ld.ruota) + ' ' + esc(ld.data) + ' (' + ld.n.join(' · ') + ')', ld.n, true, latestColors) : '') +
       '</div>' +
       '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">leftGap (B1−1)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + leftGap + '</p><p class="font-mono text-[10px] text-slate-500">medie ' + stats.avgLeftGap.toFixed(1) + ' · teo ' + THEO_LEFT_GAP.toFixed(1) + '</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">rightGap (90−B5)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + rightGap + '</p><p class="font-mono text-[10px] text-slate-500">medie ' + stats.avgRightGap.toFixed(1) + ' · teo ' + THEO_RIGHT_GAP.toFixed(1) + '</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Anvergură (B5−B1)</p><p class="mt-1 font-mono text-base font-bold text-red-700 dark:text-red-400">' + span + ' <span class="text-[10px] font-normal text-slate-500">/ 89</span></p><p class="font-mono text-[10px] text-slate-500">medie ' + stats.avgSpan.toFixed(1) + ' · teo ' + THEO_SPAN.toFixed(1) + '</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Pași adiacenți (L2)</p><p class="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white">' + l2Steps.join(' · ') + '</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Rată bile lipite (L2=1)</p><p class="mt-1 font-mono text-base font-bold text-sky-700 dark:text-sky-400">' + lipitePct + '%</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Gap L2 min / max</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + stats.l2Min + ' / ' + stats.l2Max + '</p><p class="font-mono text-[10px] text-slate-500">max teoretic ' + L2_THEO_MAX + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">leftGap (B1−1)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + leftGap + '</p><p class="font-mono text-[10px] text-slate-500">' + t('avgWord') + ' ' + stats.avgLeftGap.toFixed(1) + ' · ' + t('theoWord') + ' ' + THEO_LEFT_GAP.toFixed(1) + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">rightGap (90−B5)</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + rightGap + '</p><p class="font-mono text-[10px] text-slate-500">' + t('avgWord') + ' ' + stats.avgRightGap.toFixed(1) + ' · ' + t('theoWord') + ' ' + THEO_RIGHT_GAP.toFixed(1) + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">' + t('spanTitle') + '</p><p class="mt-1 font-mono text-base font-bold text-red-700 dark:text-red-400">' + span + ' <span class="text-[10px] font-normal text-slate-500">/ 89</span></p><p class="font-mono text-[10px] text-slate-500">' + t('avgWord') + ' ' + stats.avgSpan.toFixed(1) + ' · ' + t('theoWord') + ' ' + THEO_SPAN.toFixed(1) + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">' + t('adjStepsTitle') + '</p><p class="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white">' + l2Steps.join(' · ') + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">' + t('consecRateTitle') + '</p><p class="mt-1 font-mono text-base font-bold text-sky-700 dark:text-sky-400">' + lipitePct + '%</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Gap L2 min / max</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + stats.l2Min + ' / ' + stats.l2Max + '</p><p class="font-mono text-[10px] text-slate-500">' + t('theoMaxWord') + ' ' + L2_THEO_MAX + '</p></div>' +
       '</div></section>';
   }
 
@@ -1015,7 +1266,7 @@
     var halfPairs = [];
     for (var h = 0; h <= 5; h++) halfPairs.push({ label: h + ' / ' + (5 - h), val: stats.lowHalfDist[h] });
     var colorDist = [];
-    for (var c = 1; c <= 4; c++) colorDist.push({ label: c + ' / 4 culori', val: stats.distinctColorBuckets[c] });
+    for (var c = 1; c <= 4; c++) colorDist.push({ label: c + ' / 4 ' + t('colorsWord'), val: stats.distinctColorBuckets[c] });
 
     var matrixRows = PARITY_ORDER.map(function (cls) {
       var cells = '';
@@ -1046,38 +1297,38 @@
       { label: '3–5 (' + ds.l1GroupPool[1] + '/90)', val: stats.l1GroupBuckets[1], cls: 'bg-amber-500' },
       { label: '6–9 (' + ds.l1GroupPool[2] + '/90)', val: stats.l1GroupBuckets[2], cls: 'bg-rose-500' },
     ];
-    var l4Items = stats.digItems.map(function (d) { return { label: 'Cifra ' + d.d + ' (' + ds.natDigitPool[d.d] + ')', val: d.freq, cls: 'bg-violet-500' }; });
+    var l4Items = stats.digItems.map(function (d) { return { label: t('digitLabel') + ' ' + d.d + ' (' + ds.natDigitPool[d.d] + ')', val: d.freq, cls: 'bg-violet-500' }; });
 
     return '<section id="sec-patterns" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="flex items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Distribuția Tiparelor în Istoric</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Oglindă statistică pentru extrageri Lotto 90 (5 numere din 1–90)</p></div>' +
-      '<button type="button" data-collapse="patterns" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? 'Afișează' : 'Ascunde') + '</button></div>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('patternsTitle') + '</h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('patternsSub') + '</p></div>' +
+      '<button type="button" data-collapse="patterns" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? t('showBtn') : t('hideBtn')) + '</button></div>' +
       (collapsed ? '' :
         '<div class="mt-4 space-y-4">' +
         '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Paritate (P · I)</h3><div class="space-y-1.5">' + renderDistBarRows(parityPairs, Math.max.apply(null, Array.from(stats.evenDist)), stats.count, 'bg-blue-600') + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Jumătăți (1–45 · 46–90)</h3><div class="space-y-1.5">' + renderDistBarRows(halfPairs, Math.max.apply(null, Array.from(stats.lowHalfDist)), stats.count, 'bg-amber-500') + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Culori distincte (X/4)</h3><div class="space-y-1.5">' + renderDistBarRows(colorDist, Math.max.apply(null, Array.from(stats.distinctColorBuckets)), stats.count, 'bg-emerald-600') + '</div></div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">' + t('parityPI') + '</h3><div class="space-y-1.5">' + renderDistBarRows(parityPairs, Math.max.apply(null, Array.from(stats.evenDist)), stats.count, 'bg-blue-600') + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">' + t('halvesCard') + '</h3><div class="space-y-1.5">' + renderDistBarRows(halfPairs, Math.max.apply(null, Array.from(stats.lowHalfDist)), stats.count, 'bg-amber-500') + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">' + t('distinctColors') + '</h3><div class="space-y-1.5">' + renderDistBarRows(colorDist, Math.max.apply(null, Array.from(stats.distinctColorBuckets)), stats.count, 'bg-emerald-600') + '</div></div></div>' +
 
         '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
-        '<h3 class="text-xs font-bold mb-3">Matrice Clase PP / PI / IP / II pe extragere (0×–5×)</h3>' +
+        '<h3 class="text-xs font-bold mb-3">' + t('parityMatrixTitle') + '</h3>' +
         '<div class="overflow-x-auto table-scroll"><table class="w-full text-xs text-center font-mono tabular-nums min-w-[420px]">' +
-        '<thead><tr class="text-slate-500"><th class="px-3 py-1.5 text-left">Clasă</th><th>0×</th><th>1×</th><th>2×</th><th>3×</th><th>4×</th><th>5×</th><th>Total</th></tr></thead>' +
+        '<thead><tr class="text-slate-500"><th class="px-3 py-1.5 text-left">' + t('classCol') + '</th><th>0×</th><th>1×</th><th>2×</th><th>3×</th><th>4×</th><th>5×</th><th>Total</th></tr></thead>' +
         '<tbody>' + matrixRows + '</tbody></table></div></div>' +
 
         '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
-        '<h3 class="text-xs font-bold mb-2.5">Combinații exacte PP · PI · IP · II (Top 12 din ' + stats.exactSigs.length + ')</h3>' +
+        '<h3 class="text-xs font-bold mb-2.5">' + t('exactCombosTitle') + ' (Top 12 ' + t('ofWord') + ' ' + stats.exactSigs.length + ')</h3>' +
         '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">' + topSigs + '</div></div>' +
 
         '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">Somma numere ΣN (vn: 15–440)</h3><p class="text-[11px] text-slate-500 mb-2.5 font-mono">Medie: <strong>' + stats.vnAvg.toFixed(1) + '</strong> · teo ' + THEO_VN_AVG.toFixed(1) + ' · interval ' + stats.vnMin + '–' + stats.vnMax + '</p><div class="space-y-1.5">' + renderDistBarRows(vnItems, Math.max.apply(null, stats.vnBuckets), stats.count, 'bg-amber-500') + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">Distanțe pare / impare (dP · dI)</h3><p class="text-[11px] text-slate-500 mb-2.5 font-mono">Medie dP/extragere: <strong>' + stats.dpAvgPerDraw.toFixed(2) + '</strong> · Σc medie: <strong>' + stats.vcAvg.toFixed(1) + '</strong> (' + stats.vcMin + '–' + stats.vcMax + ')</p><div class="space-y-1.5">' + renderDistBarRows(dpItems, Math.max.apply(null, Array.from(stats.dpDrawDist)), stats.count, 'bg-emerald-500') + '</div></div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">' + t('vnTitle') + '</h3><p class="text-[11px] text-slate-500 mb-2.5 font-mono">' + t('avgWord') + ': <strong>' + stats.vnAvg.toFixed(1) + '</strong> · ' + t('theoWord') + ' ' + THEO_VN_AVG.toFixed(1) + ' · ' + stats.vnMin + '–' + stats.vnMax + '</p><div class="space-y-1.5">' + renderDistBarRows(vnItems, Math.max.apply(null, stats.vnBuckets), stats.count, 'bg-amber-500') + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-1">' + t('dpTitle') + '</h3><p class="text-[11px] text-slate-500 mb-2.5 font-mono">' + t('dpAvgLabel') + ' <strong>' + stats.dpAvgPerDraw.toFixed(2) + '</strong> · Σc ' + t('avgWord') + ': <strong>' + stats.vcAvg.toFixed(1) + '</strong> (' + stats.vcMin + '–' + stats.vcMax + ')</p><div class="space-y-1.5">' + renderDistBarRows(dpItems, Math.max.apply(null, Array.from(stats.dpDrawDist)), stats.count, 'bg-emerald-500') + '</div></div></div>' +
 
         '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Pași adiacenți L2 (|nᵢ₊₁ − nᵢ|)</h3><div class="space-y-1.5">' + renderDistBarRows(l2Items, Math.max.apply(null, stats.l2Buckets), stats.l2TotalSteps, 'bg-sky-500') + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Grupe Distanțe L1 (|c1 − c2|)</h3><div class="space-y-1.5">' + renderDistBarRows(l1GroupItems, Math.max.apply(null, stats.l1GroupBuckets), stats.totalBalls) + '</div></div>' +
-        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">Linia 4 · Cifre naturale 0–9 (X/90)</h3><div class="space-y-1.5">' + renderDistBarRows(l4Items, stats.count, stats.count, 'bg-violet-500') + '</div></div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">' + t('l2StepsTitle') + '</h3><div class="space-y-1.5">' + renderDistBarRows(l2Items, Math.max.apply(null, stats.l2Buckets), stats.l2TotalSteps, 'bg-sky-500') + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">' + t('l1GroupsTitle') + '</h3><div class="space-y-1.5">' + renderDistBarRows(l1GroupItems, Math.max.apply(null, stats.l1GroupBuckets), stats.totalBalls) + '</div></div>' +
+        '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4"><h3 class="text-xs font-bold mb-3">' + t('l4DigitsTitle') + '</h3><div class="space-y-1.5">' + renderDistBarRows(l4Items, stats.count, stats.count, 'bg-violet-500') + '</div></div></div>' +
         '</div>') +
       '</section>';
   }
@@ -1097,7 +1348,7 @@
       var deltaTxt = (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' pp';
       var deltaCls = Math.abs(delta) < 0.3 ? 'text-slate-500' : (delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
       var gap = stats.parityGap[cls];
-      var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Acum</span>' : '−' + gap;
+      var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">' + t('nowBadge') + '</span>' : '−' + gap;
       var barW = Math.min(100, Math.round((pctVal / 40) * 100));
       var tickLeft = Math.min(100, Math.round((theoVal / 40) * 100));
       return '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
@@ -1107,10 +1358,10 @@
         '<div class="flex items-baseline justify-between font-mono tabular-nums">' +
         '<span class="text-xl font-bold text-slate-900 dark:text-white">' + pct + '%</span>' +
         '<span class="text-xs font-semibold ' + deltaCls + '">' + deltaTxt + '</span></div>' +
-        '<p class="mt-0.5 font-mono text-[11px] text-slate-500">' + fmt(occ) + '× · Teoretic: ' + theoNum + '/90 (' + theoPct + '%)' + (cls === 'IP' ? ' · 90=IP' : '') + '</p>' +
+        '<p class="mt-0.5 font-mono text-[11px] text-slate-500">' + fmt(occ) + '× · ' + t('theoLabel') + ' ' + theoNum + '/90 (' + theoPct + '%)' + (cls === 'IP' ? ' · 90=IP' : '') + '</p>' +
         '<div class="relative mt-2 h-2 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
         '<div class="h-full rounded-full ' + meta.ballClass + '" style="width:' + barW + '%"></div>' +
-        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="Teoretic ' + theoPct + '%"></span></div></div>';
+        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="' + t('theoLabel') + ' ' + theoPct + '%"></span></div></div>';
     }).join('');
 
     var distRows = '';
@@ -1125,28 +1376,28 @@
       var deltaTxt = (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' pp';
       var deltaCls = Math.abs(delta) < 0.3 ? 'text-slate-500' : (delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
       var gap = stats.distGap[d];
-      var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Acum</span>' : '−' + gap;
+      var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">' + t('nowBadge') + '</span>' : '−' + gap;
       var scaleMax = 25;
       var w = Math.min(100, Math.max(2, Math.round((pctVal / scaleMax) * 100)));
       var tickLeft = Math.min(100, Math.round((theoVal / scaleMax) * 100));
       distRows += '<div class="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3 py-2">' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">' +
-        '<span class="font-bold text-sky-700 dark:text-sky-400">L1 = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · teo ' + theoPct + '%)</span></span>' +
+        '<span class="font-bold text-sky-700 dark:text-sky-400">L1 = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · ' + t('theoWord') + ' ' + theoPct + '%)</span></span>' +
         '<span><strong>' + pct + '%</strong> <span class="' + deltaCls + '">(' + deltaTxt + ')</span> · ' + fmt(occ) + '× · Gap ' + gapTxt + '</span></div>' +
         '<div class="relative mt-1.5 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
         '<div class="h-full rounded-full bg-sky-500" style="width:' + w + '%"></div>' +
-        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="Teoretic ' + theoPct + '%"></span></div></div>';
+        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="' + t('theoLabel') + ' ' + theoPct + '%"></span></div></div>';
     }
 
     return '<section id="sec-parity-l1" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="flex items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Paritate PP / PI / IP / II &amp; Distanțe L1</h2>' +
-      '<p class="text-xs text-slate-500 dark:text-slate-400">Conectate la fereastra activă · liniuța verticală marchează așteptarea teoretică 1–90 (90 = IP)</p></div>' +
-      '<button type="button" data-collapse="parityL1" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? 'Afișează' : 'Ascunde') + '</button></div>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('parityL1Title') + '</h2>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('parityL1Sub') + '</p></div>' +
+      '<button type="button" data-collapse="parityL1" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? t('showBtn') : t('hideBtn')) + '</button></div>' +
       (collapsed ? '' :
         '<div class="mt-4 space-y-5">' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + parityCards + '</div>' +
-        '<div id="sec-l1" class="space-y-2"><h3 class="text-sm font-bold text-slate-900 dark:text-white">Distanțe |c1 − c2| (0–9) — scară 0–25% cu reper teoretic</h3>' + distRows + '</div>' +
+        '<div id="sec-l1" class="space-y-2"><h3 class="text-sm font-bold text-slate-900 dark:text-white">' + t('l1DistTitle') + '</h3>' + distRows + '</div>' +
         '</div>') +
       '</section>';
   }
@@ -1189,13 +1440,24 @@
       dateInput.max = sliceInfo.baseList[sliceInfo.baseList.length - 1] ? sliceInfo.baseList[sliceInfo.baseList.length - 1].data : '';
     }
 
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('.m-lang-btn').forEach(function (b) {
+      var act = b.dataset.langSet === lang;
+      b.className = 'm-lang-btn h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer ' + (act ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400');
+    });
+    var prevBtn = document.getElementById('m-cutoff-prev');
+    if (prevBtn) prevBtn.title = t('cutoffPrevTitle');
+    if (dateInput) dateInput.title = t('cutoffDateTitle');
+
     var clearBtn = document.getElementById('m-clear-filters-btn');
     if (clearBtn) clearBtn.classList.toggle('hidden', !hasF);
 
     var sub = document.getElementById('matrice-subtitle');
     if (sub) {
       var rInfo = ds.selectableRuote.find(function (r) { return r.ruota === state.ruota; });
-      sub.textContent = (rInfo ? rInfo.nome : state.ruota) + ' · ' + fmt(sliceInfo.windowDraws.length) + ' extrageri în fereastră' + (sliceInfo.useFilter ? ' (filtrat)' : '') + ' · statistică descriptivă';
+      sub.textContent = (rInfo ? rInfo.nome : state.ruota) + ' · ' + fmt(sliceInfo.windowDraws.length) + ' ' + t('subtitleDraws') + (sliceInfo.useFilter ? t('subtitleFiltered') : '') + ' · ' + t('subtitleDesc');
     }
   }
 
@@ -1226,6 +1488,7 @@
     if (!root || !dataset) return;
     var sliceInfo = getFilteredAndWindowed(dataset);
     var stats = computeStats(dataset, sliceInfo);
+    lastRenderedStats = stats;
     syncToolbar(dataset, sliceInfo);
 
     var genSet = new Set(state.selectedForGen);
@@ -1237,9 +1500,9 @@
         renderActiveFiltersBar() +
         renderGeneratorCart() +
         '<div class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-10 text-center space-y-3">' +
-        '<p class="text-base font-bold text-slate-900 dark:text-white">Nicio extragere 1–90 nu corespunde filtrelor active</p>' +
-        '<p class="text-xs text-slate-500 dark:text-slate-400">Elimină una dintre bilele sau cifrele filtrate pentru a vedea statistica.</p>' +
-        '<button type="button" id="m-empty-reset-filters" class="h-9 px-4 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">Resetează filtrele</button></div>';
+        '<p class="text-base font-bold text-slate-900 dark:text-white">' + t('emptyTitle') + '</p>' +
+        '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('emptySub') + '</p>' +
+        '<button type="button" id="m-empty-reset-filters" class="h-9 px-4 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">' + t('resetFilters') + '</button></div>';
       return;
     }
 
@@ -1288,6 +1551,14 @@
       b.addEventListener('click', function () {
         state.interactionMode = b.dataset.interact;
         saveState();
+        render();
+      });
+    });
+    document.querySelectorAll('.m-lang-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var next = b.dataset.langSet === 'ro' ? 'ro' : 'it';
+        lang = next;
+        try { localStorage.setItem(LANG_KEY, next); } catch {}
         render();
       });
     });
@@ -1460,10 +1731,56 @@
         var txt = state.selectedForGen.slice().sort(function (a, b) { return a - b; }).join(', ');
         if (navigator.clipboard && txt) {
           navigator.clipboard.writeText(txt).then(function () {
-            target.textContent = 'Copiat!';
-            setTimeout(function () { target.textContent = 'Copiază'; }, 1200);
+            target.textContent = t('copied');
+            setTimeout(function () { target.textContent = t('copy'); }, 1200);
           }).catch(function () {});
         }
+        return;
+      }
+      if (target.id === 'm-save-gen') {
+        var list = state.selectedForGen.slice().sort(function (a, b) { return a - b; });
+        if (!list.length) return;
+        if (!window.LottoApp || !window.LottoApp.getState || !window.LottoApp.getState().user) {
+          target.textContent = t('loginToSave');
+          setTimeout(function () { target.textContent = t('saveVerifica'); }, 1600);
+          return;
+        }
+        target.disabled = true;
+        target.textContent = t('saving');
+        window.LottoApp.saveCheck(state.ruota, list.join(', '), list, 1, Math.min(5, list.length), 0)
+          .then(function () {
+            target.textContent = t('savedOk');
+            setTimeout(function () { target.textContent = t('saveVerifica'); target.disabled = false; }, 1400);
+          })
+          .catch(function () {
+            target.textContent = t('loginToSave');
+            setTimeout(function () { target.textContent = t('saveVerifica'); target.disabled = false; }, 1600);
+          });
+        return;
+      }
+      if (target.id === 'm-export-csv' && lastRenderedStats) {
+        function cell(v) {
+          var s = v == null ? '' : String(v);
+          if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+          return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+        var items = lastRenderedStats.numItems.slice();
+        if (state.mainSortMode === 'freq') items.sort(function (a, b) { return b.freq - a.freq || a.gap - b.gap || a.n - b.n; });
+        else if (state.mainSortMode === 'gap') items.sort(function (a, b) { return b.gap - a.gap || a.freq - b.freq || a.n - b.n; });
+        var lines = ['Numero,ClasseParita,Frequenza,Gap,VA'];
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          lines.push([it.n, getParityClass(it.n), it.freq, it.never ? '' : it.gap, vaOf(it.n)].map(cell).join(','));
+        }
+        var blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'matrice_1_90_' + state.ruota + '_' + state.windowSize + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
     });
   }
@@ -1478,8 +1795,8 @@
     } catch {
       root.innerHTML =
         '<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121721] p-8 text-center">' +
-        '<p class="text-sm font-semibold text-slate-900 dark:text-white">Nu s-a putut încărca arhiva locală</p>' +
-        '<p class="mt-1 text-xs text-slate-500">Conectează-te o dată la internet pentru a salva datele offline.</p></div>';
+        '<p class="text-sm font-semibold text-slate-900 dark:text-white">' + t('errTitle') + '</p>' +
+        '<p class="mt-1 text-xs text-slate-500">' + t('errSub') + '</p></div>';
     }
   }
 

@@ -140,7 +140,7 @@
         },
         "ruotaCode": {
           "type": "string",
-          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE"]
+          "enum": ["BA", "CA", "FI", "GE", "MI", "NA", "RN", "PA", "RM", "TO", "VE", "ALL"]
         },
         "numbersText": {
           "type": "string",

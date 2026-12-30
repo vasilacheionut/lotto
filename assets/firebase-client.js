@@ -103,6 +103,7 @@ const WHEEL_PATHS = new Set([
   '/frequenze4', '/frequenze4.php',
   '/frequenze5', '/frequenze5.php',
   '/verifica', '/verifica.php',
+  '/matrice', '/matrice.php',
 ]);
 
 function readSessionCache(key, maxAgeMs) {
@@ -581,6 +582,15 @@ const LottoApp = {
   },
   getState() {
     return { ...currentState };
+  },
+  async getIdToken(forceRefresh = false) {
+    await ensureReady();
+    if (!currentState.user) return null;
+    try {
+      return await currentState.user.getIdToken(Boolean(forceRefresh));
+    } catch {
+      return null;
+    }
   },
   formatAuthError(err) {
     const code = err?.code || '';
