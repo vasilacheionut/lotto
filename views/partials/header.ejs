@@ -51,21 +51,21 @@
         <div>
           <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">Consultazione</p>
           <nav class="space-y-1">
-            <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/' || activePath === '/index.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/' || activePath === '/index.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
               </svg>
               <span>Panoramica</span>
             </a>
 
-            <a href="/archivio" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/archivio' || activePath === '/archivio.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/archivio" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/archivio' || activePath === '/archivio.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
               <span>Archivio <span class="text-red-700 dark:text-red-400 font-semibold">completo</span></span>
             </a>
 
-            <a href="/ruota" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/ruota' || activePath === '/ruota.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/ruota" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/ruota' || activePath === '/ruota.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="8.5" />
                 <circle cx="12" cy="12" r="2.5" />
@@ -74,14 +74,14 @@
               <span class="truncate">Ruota <span id="nav-ruota-name" class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span></span>
             </a>
 
-            <a href="/frequenze1" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath.startsWith('/frequenze') ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/frequenze1" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath.startsWith('/frequenze') ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 19V11M12 19V5M19 19v-8" />
               </svg>
               <span>Frequenze</span>
             </a>
 
-            <a href="/verifica" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/verifica' || activePath === '/verifica.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/verifica" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/verifica' || activePath === '/verifica.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="7" />
                 <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
@@ -89,7 +89,7 @@
               <span>Verifica</span>
             </a>
 
-            <a href="/legenda" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/legenda' || activePath === '/legenda.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/legenda" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/legenda' || activePath === '/legenda.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <rect x="4" y="4" width="6" height="6" rx="1.5" />
                 <rect x="14" y="4" width="6" height="6" rx="1.5" />
@@ -104,7 +104,7 @@
         <div>
           <p class="px-3 mb-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">Account</p>
           <nav class="space-y-1">
-            <a href="/configura" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/configura' || activePath === '/configura.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a href="/configura" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/configura' || activePath === '/configura.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
@@ -112,7 +112,7 @@
               <span>Configura Ruota</span>
             </a>
 
-            <a id="sidebar-profilo-link" href="/profilo" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/profilo' || activePath === '/profilo.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a id="sidebar-profilo-link" href="/profilo" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/profilo' || activePath === '/profilo.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <circle cx="12" cy="8" r="4" />
                 <path stroke-linecap="round" d="M4 20c1.5-3.5 4.8-5 8-5s6.5 1.5 8 5" />
@@ -120,14 +120,14 @@
               <span>Mio profilo</span>
             </a>
 
-            <a id="nav-users-link" href="/users" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/users' || activePath === '/users.php' || activePath.startsWith('/users_update') ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a id="nav-users-link" href="/users" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/users' || activePath === '/users.php' || activePath.startsWith('/users_update') ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 14a4 4 0 014 4v1H4v-1a4 4 0 014-4m4-3a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
               </svg>
               <span>Gestione utenti</span>
             </a>
 
-            <a id="nav-update-link" href="/update" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/update' || activePath === '/update.php' ? 'bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
+            <a id="nav-update-link" href="/update" class="hidden items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap <%= activePath === '/update' || activePath === '/update.php' ? 'nav-active-pill bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100' %>">
               <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0114-5.3L20 9m0-5v5h-5M20 12a8 8 0 01-14 5.3L4 15m0 5v-5h5" />
               </svg>

@@ -149,6 +149,91 @@
   box-shadow: 0 0 0 2.5px #ffffff;
 }
 
+/* Keep sticky Ruota column perfectly synced with zebra rows and hover in both themes */
+.draw-row-odd { background-color: #ffffff; }
+.draw-row-even { background-color: #f8fafc; }
+.draw-row-odd:hover,
+.draw-row-even:hover { background-color: #f1f5f9; }
+.draw-row-odd > .sticky-ruota { background-color: #ffffff; }
+.draw-row-even > .sticky-ruota { background-color: #f8fafc; }
+.draw-row-odd:hover > .sticky-ruota,
+.draw-row-even:hover > .sticky-ruota { background-color: #f1f5f9; }
+
+.draw-row-selected { background-color: rgba(254, 242, 242, 0.78); }
+.draw-row-selected:hover { background-color: rgba(254, 226, 226, 0.85); }
+.draw-row-selected > .sticky-ruota { background-color: #fdf2f2; color: #b91c1c; }
+.draw-row-selected:hover > .sticky-ruota { background-color: #fce8e8; }
+
+.dark .draw-row-odd { background-color: #121721; }
+.dark .draw-row-even { background-color: #151b27; }
+.dark .draw-row-odd:hover,
+.dark .draw-row-even:hover { background-color: #192231; }
+.dark .draw-row-odd > .sticky-ruota { background-color: #121721; }
+.dark .draw-row-even > .sticky-ruota { background-color: #151b27; }
+.dark .draw-row-odd:hover > .sticky-ruota,
+.dark .draw-row-even:hover > .sticky-ruota { background-color: #192231; }
+
+.dark .draw-row-selected { background-color: rgba(69, 10, 10, 0.34); }
+.dark .draw-row-selected:hover { background-color: rgba(69, 10, 10, 0.5); }
+.dark .draw-row-selected > .sticky-ruota { background-color: #23151d; color: #f87171; }
+.dark .draw-row-selected:hover > .sticky-ruota { background-color: #2d1823; }
+
+/* Repeated digit highlight badges in c1 / c2 statistical columns */
+.digit-zero {
+  color: #cbd5e1;
+}
+
+.dark .digit-zero {
+  color: #334155;
+}
+
+.digit-one {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.dark .digit-one {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.digit-repeat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 0.375rem;
+  background-color: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  font-weight: 700;
+}
+
+.dark .digit-repeat {
+  background-color: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+/* Active sidebar item subtle left accent bar */
+.nav-active-pill {
+  position: relative;
+}
+
+.nav-active-pill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  border-radius: 9999px;
+  background-color: #b91c1c;
+}
+
+.dark .nav-active-pill::before {
+  background-color: #f87171;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
