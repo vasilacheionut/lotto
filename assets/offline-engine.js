@@ -419,7 +419,7 @@
       '<th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" data-i18n="tblColParita">Parità cifre</th>' +
       '<th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColSomme">Somme</th>' +
       '<th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]"><span data-i18n="tblGrpDist">Distanze</span> <span class="normal-case">|c1−c2|</span></th>' +
-      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]"><span data-i18n="tblGrpValShort">&Sigma; cifre</span> <span class="normal-case">(v = c1+c2)</span></th>' +
+      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]"><span data-i18n="tblGrpValShort">&Sigma; cifre</span> <span class="normal-case">(c1+c2)</span></th>' +
       '<th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]"><span data-i18n="tblGrpDecine">Decine</span> <span class="normal-case">(c1)</span></th>' +
       '<th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]"><span data-i18n="tblGrpUnita">Unità</span> <span class="normal-case">(c2)</span></th>' +
       (showFound ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle" data-i18n="tblColFound">Trovati</th>' : '') +
@@ -442,11 +442,11 @@
       '<th class="col-grp-dist px-1.5 py-1.5 font-medium text-sky-700/80 dark:text-sky-400/80 bg-sky-500/[0.03] border-r border-sky-200/70 dark:border-sky-900/60">d5</th>' +
       '<th class="col-grp-dist px-1.5 py-1.5 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06]">dP</th>' +
       '<th class="col-grp-dist px-1.5 py-1.5 font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/[0.06] tbl-grp-sep">dI</th>' +
-      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v1</th>' +
-      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v2</th>' +
-      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v3</th>' +
-      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">v4</th>' +
-      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03] tbl-grp-sep">v5</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">&Sigma;1</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">&Sigma;2</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">&Sigma;3</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03]">&Sigma;4</th>' +
+      '<th class="col-grp-val px-1.5 py-1.5 font-medium text-emerald-700/80 dark:text-emerald-400/80 bg-emerald-500/[0.03] tbl-grp-sep">&Sigma;5</th>' +
       c1Head + c2Head +
       '</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono tabular-nums">' + body + '</tbody></table></div></div>';
   }
@@ -982,7 +982,6 @@
       cleanPath === '/ruota' ||
       /^\/frequenze[1-5]$/.test(cleanPath) ||
       cleanPath === '/verifica' ||
-      cleanPath === '/legenda' ||
       cleanPath === '/configura';
 
     if (!supported) return;
@@ -999,7 +998,6 @@
       else if (cleanPath === '/ruota') renderRuotaOffline(main, s, sp);
       else if (/^\/frequenze[1-5]$/.test(cleanPath)) renderFrequenzeOffline(main, s, sp, parseInt(cleanPath.slice(-1), 10));
       else if (cleanPath === '/verifica') renderVerificaOffline(main, s, sp);
-      else if (cleanPath === '/legenda') renderLegendaOffline(main, s, sp);
       else if (cleanPath === '/configura') renderConfiguraOffline(main, s);
       if (window.LottoI18n && window.LottoI18n.apply) {
         window.LottoI18n.apply(main);

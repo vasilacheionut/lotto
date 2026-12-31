@@ -1333,7 +1333,7 @@
       '</section>';
   }
 
-  function renderParityAndL1(ds, stats) {
+  function renderParityAndL1(ds, stats, genSet, hitSet, filterSet) {
     var collapsed = !!state.collapsedSections.parityL1;
 
     var parityCards = PARITY_ORDER.map(function (cls) {
@@ -1351,6 +1351,10 @@
       var gapTxt = gap === 0 && stats.count > 0 ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">' + t('nowBadge') + '</span>' : '−' + gap;
       var barW = Math.min(100, Math.round((pctVal / 40) * 100));
       var tickLeft = Math.min(100, Math.round((theoVal / 40) * 100));
+      var classBalls = (ds.numeriByParity[cls] || []).map(function (n) {
+        var r = getBallRingClass(n, stats.latestSet, genSet, hitSet, filterSet);
+        return '<button type="button" data-ball="' + n + '" class="m-ball-btn inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold tabular-nums ' + meta.ballClass + ' ' + r + ' cursor-pointer" title="' + n + ' · ' + cls + '">' + n + '</button>';
+      }).join('');
       return '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
         '<div class="flex items-center justify-between gap-2 mb-2">' +
         '<span class="inline-flex items-center gap-2 font-mono text-sm font-bold"><span class="w-3 h-3 rounded-[3px] ' + meta.ballClass + '"></span>' + cls + ' · ' + (lang === 'ro' ? ({ Blu: 'Albastru', Verde: 'Verde', Viola: 'Violet', Rosso: 'Roșu' }[meta.colorName] || meta.colorName) : meta.colorName) + '</span>' +
@@ -1361,7 +1365,8 @@
         '<p class="mt-0.5 font-mono text-[11px] text-slate-500">' + fmt(occ) + '× · ' + t('theoLabel') + ' ' + theoNum + '/90 (' + theoPct + '%)' + (cls === 'IP' ? ' · 90=IP' : '') + '</p>' +
         '<div class="relative mt-2 h-2 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
         '<div class="h-full rounded-full ' + meta.ballClass + '" style="width:' + barW + '%"></div>' +
-        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="' + t('theoLabel') + ' ' + theoPct + '%"></span></div></div>';
+        '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="' + t('theoLabel') + ' ' + theoPct + '%"></span></div>' +
+        '<div class="mt-3.5 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-1.5">' + classBalls + '</div></div>';
     }).join('');
 
     var distRows = '';
@@ -1380,11 +1385,16 @@
       var scaleMax = 25;
       var w = Math.min(100, Math.max(2, Math.round((pctVal / scaleMax) * 100)));
       var tickLeft = Math.min(100, Math.round((theoVal / scaleMax) * 100));
-      distRows += '<div class="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3 py-2">' +
+      var distBalls = (ds.numeriByDist[d] || []).map(function (n) {
+        var r = getBallRingClass(n, stats.latestSet, genSet, hitSet, filterSet);
+        return '<button type="button" data-ball="' + n + '" class="m-ball-btn inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full font-mono text-xs font-bold tabular-nums ' + ballCls(n) + ' ' + r + ' cursor-pointer" title="' + n + ' · d=' + d + '">' + n + '</button>';
+      }).join('');
+      distRows += '<div class="rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-2.5">' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">' +
         '<span class="font-bold text-sky-700 dark:text-sky-400">d = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · ' + t('theoWord') + ' ' + theoPct + '%)</span></span>' +
         '<span><strong>' + pct + '%</strong> <span class="' + deltaCls + '">(' + deltaTxt + ')</span> · ' + fmt(occ) + '× · Gap ' + gapTxt + '</span></div>' +
-        '<div class="relative mt-1.5 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
+        '<div class="mt-2 flex flex-wrap gap-1.5">' + distBalls + '</div>' +
+        '<div class="relative mt-2 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
         '<div class="h-full rounded-full bg-sky-500" style="width:' + w + '%"></div>' +
         '<span class="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-700 dark:bg-slate-200" style="left:' + tickLeft + '%" title="' + t('theoLabel') + ' ' + theoPct + '%"></span></div></div>';
     }
@@ -1396,8 +1406,8 @@
       '<button type="button" data-collapse="parityL1" class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#161c28] text-xs font-semibold cursor-pointer whitespace-nowrap">' + (collapsed ? t('showBtn') : t('hideBtn')) + '</button></div>' +
       (collapsed ? '' :
         '<div class="mt-4 space-y-5">' +
-        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + parityCards + '</div>' +
-        '<div id="sec-l1" class="space-y-2"><h3 class="text-sm font-bold text-slate-900 dark:text-white">' + t('l1DistTitle') + '</h3>' + distRows + '</div>' +
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">' + parityCards + '</div>' +
+        '<div id="sec-l1" class="space-y-2.5"><h3 class="text-sm font-bold text-slate-900 dark:text-white">' + t('l1DistTitle') + '</h3>' + distRows + '</div>' +
         '</div>') +
       '</section>';
   }
@@ -1538,7 +1548,7 @@
       renderDigitsL4(dataset, stats, sliceInfo) +
       renderMargins(stats) +
       renderPatterns(dataset, stats) +
-      renderParityAndL1(dataset, stats);
+      renderParityAndL1(dataset, stats, genSet, hitSet, filterSet);
 
     setupScrollSpy();
   }

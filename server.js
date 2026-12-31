@@ -487,18 +487,16 @@ app.all('/verifica', handleVerifica);
 app.get('/verifica.php', redirectPhp('/verifica', 301));
 app.post('/verifica.php', redirectPhp('/verifica', 307));
 
-// ---------- Legenda PP / PI / IP / II (1..90) ----------
+// ---------- Legenda 1–90 (reference guide for table symbols & Matrice sections) ----------
 function handleLegenda(req, res) {
   const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : null;
   const isAll = queryCode === 'ALL';
   const filterRuota = isAll ? 'ALL' : res.locals.ruota;
   const filterNome = isAll ? archivioOption.nome : res.locals.nome;
-  const legendStats = store.getParityLegendStats(filterRuota);
   res.render('legenda', {
-    title: 'Legenda PP / PI / IP / II',
+    title: 'Legenda 1–90',
     filterRuota,
     filterNome,
-    legendStats,
   });
 }
 app.get('/legenda', handleLegenda);

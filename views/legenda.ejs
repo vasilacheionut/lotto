@@ -3,143 +3,267 @@
 <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
   <div>
     <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-      <span data-i18n="legTitle">Classi Parità Cifre</span> <span class="font-mono text-lg font-semibold text-slate-500 dark:text-slate-400">(PP / PI / IP / II)</span>
+      <span data-i18n="legGuideTitle">Legenda</span> <span class="text-slate-400 dark:text-slate-500 font-normal">1–90</span>
     </h1>
-    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-      <span data-i18n="legSubPrefix">Tutti i 90 numeri del Lotto ·</span>
-      <% if (filterRuota === 'ALL') { %>
-        <span data-i18n="legSubInc">Incidenza reale su</span> <span class="font-semibold text-slate-900 dark:text-white" data-i18n="archivioCompleto">Archivio Completo</span>
-      <% } else { %>
-        <span data-i18n="legSubInc">Incidenza reale su</span> <span class="font-semibold text-red-700 dark:text-red-400"><%= filterNome %> (<%= filterRuota %>)</span>
-      <% } %>
-      · <%= legendStats.drawsCount.toLocaleString('it-IT') %> <span data-i18n="archDrawsSuffix">estrazioni</span> (<%= legendStats.totalOccurrences.toLocaleString('it-IT') %> <span data-i18n="legExtractedNums">numeri estratti</span>)
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400" data-i18n="legGuideSub">
+      Guida rapida ai simboli, colori, anelli e sezioni usati in Matrice, Archivio e Verifica.
     </p>
   </div>
-  <a href="/archivio?ruota=ALL" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap self-start sm:self-auto" data-i18n="openArchivioLink">
-    Apri Archivio Completo →
-  </a>
-</div>
-
-<!-- Wheel filter chips -->
-<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll">
-  <a href="/legenda?ruota=ALL" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= filterRuota === 'ALL' ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>" data-i18n="archivioCompleto">
-    Archivio Completo
-  </a>
-  <% for (const r of allRuote) { %>
-    <a href="/legenda?ruota=<%= encodeURIComponent(r.ruota) %>" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border <%= r.ruota === filterRuota ? 'border-red-700 dark:border-red-500 bg-red-700 dark:bg-red-600 text-white' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800' %>">
-      <%= r.nome %>
+  <div class="flex flex-wrap items-center gap-2 shrink-0">
+    <a href="/matrice#sec-parity-l1" class="h-9 px-3.5 inline-flex items-center rounded-lg bg-red-700 hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 text-xs font-semibold text-white whitespace-nowrap" data-i18n="legOpenMatriceStats">
+      Statistiche 1–90 in Matrice →
     </a>
-  <% } %>
+    <a href="/archivio?ruota=ALL" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap" data-i18n="openArchivioLink">
+      Apri Archivio Completo →
+    </a>
+  </div>
 </div>
 
-<% const latestDraw = legendStats.latestDraw; %>
-<% const latestSet = latestDraw ? new Set([latestDraw.n1, latestDraw.n2, latestDraw.n3, latestDraw.n4, latestDraw.n5]) : new Set(); %>
-
-<!-- Main 2x2 Card matching PP / PI / IP / II layout for 1..90 -->
+<!-- 1. Colori & Classi Parità (PP / PI / IP / II) -->
 <section class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="legCardTitle">
-      Classi Parità Cifre (PP / PI / IP / II) — 1 a 90
-    </h2>
-    <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="legCardSub">
-      Incidenza reale nelle estrazioni
-    </span>
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-    <% for (const group of legendStats.groups) { %>
-      <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 sm:p-5">
-        <div class="mb-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-3 h-3 rounded-[3px] shrink-0 <%= group.ballClass %>" aria-hidden="true"></span>
-            <span class="font-mono text-sm font-bold text-slate-900 dark:text-white"><%= group.code %></span>
-            <span class="text-slate-400 dark:text-slate-600">·</span>
-            <span class="text-sm text-slate-600 dark:text-slate-300 truncate" data-i18n="color<%= group.colorName %>"><%= group.colorName %></span>
-            <span class="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">· <span data-i18n="parityLabel<%= group.code %>"><%= group.label %></span></span>
-          </div>
-          <div class="font-mono text-xs sm:text-sm tabular-nums whitespace-nowrap shrink-0" title="<%= group.occurrences.toLocaleString('it-IT') %> estrazioni su <%= legendStats.totalOccurrences.toLocaleString('it-IT') %>">
-            <span class="font-bold text-slate-900 dark:text-white"><%= group.pct %>%</span>
-            <span class="text-slate-500 dark:text-slate-400 ml-1">(<%= group.numbersCount %>)</span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <% for (const n of group.numbers) { const isLatest = latestSet.has(n); %>
-            <span
-              class="inline-flex items-center justify-center w-9 h-9 rounded-full font-mono text-xs sm:text-sm font-bold tabular-nums select-all <%= group.ballClass %> <%= isLatest ? 'ball-latest-ring' : '' %>"
-              title="<%= parityTitle(n) %><%= isLatest ? ' · Ultima estrazione' : '' %>"
-            ><%= n %></span>
-          <% } %>
-        </div>
-      </div>
-    <% } %>
-  </div>
-
-  <!-- Rule explanation & latest draw reference -->
-  <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-    <p>
-      <span data-i18n-html="legRuleHtml">Regola: ogni cifra viene valutata singolarmente (<strong class="text-slate-900 dark:text-slate-200">P</strong> = pari, <strong class="text-slate-900 dark:text-slate-200">I</strong> = dispari). I numeri da 1 a 9 sono considerati con lo zero davanti (<span class="font-mono">01..09</span>, con <span class="font-mono">0</span> pari).</span>
-      <span class="inline-flex items-center gap-1 ml-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-pp">22</span> PP</span> ·
-      <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-pi">21</span> PI</span> ·
-      <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-ip">12</span> IP</span> ·
-      <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ball-ii">11</span> II</span>.
-    </p>
-    <% if (latestDraw) { %>
-      <div class="flex items-center gap-2 whitespace-nowrap shrink-0">
-        <span><span data-i18n="legLatestRef">Cerchiati: ultima estrazione</span> <strong class="font-mono text-slate-800 dark:text-slate-200"><%= latestDraw.ruota %> <%= latestDraw.data %></strong></span>
-      </div>
-    <% } %>
-  </div>
-</section>
-
-<!-- Digit Distance |c1 - c2| (0-9) Card for 1..90 (matches d1..d5 table columns) -->
-<section class="mt-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="legDistTitle">
-        Distanza |c1 − c2| (0–9) — 1 a 90
+      <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="legSecParityTitle">
+        Colori delle sfere — Classi Parità Cifre
       </h2>
-      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n="legDistSub">
-        Corrisponde alle colonne d1–d5 nelle tabelle estrazioni (es. 08 → |0−8| = 8, 90 → |9−0| = 9)
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n-html="legRuleHtml">
+        Regola: ogni cifra viene valutata singolarmente (<strong class="text-slate-900 dark:text-slate-200">P</strong> = pari, <strong class="text-slate-900 dark:text-slate-200">I</strong> = dispari). I numeri da 1 a 9 sono considerati con lo zero davanti (<span class="font-mono">01..09</span>, con <span class="font-mono">0</span> pari).
       </p>
     </div>
-    <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="legDistRight">
-      Incidenza reale
-    </span>
+    <a href="/matrice#sec-parity-l1" class="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline whitespace-nowrap" data-i18n="legSeeLiveStats">
+      Vedi incidenza reale in Matrice →
+    </a>
   </div>
 
-  <div class="space-y-2.5">
-    <% for (const row of legendStats.distanceGroups) { %>
-      <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3 sm:px-4 sm:py-3.5">
-        <div class="flex items-start sm:items-center justify-between gap-3">
-          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <span class="font-mono text-sm font-bold text-sky-600 dark:text-sky-400 w-5 pt-1.5 sm:pt-0 shrink-0 tabular-nums"><%= row.dist %>:</span>
-            <div class="flex flex-wrap gap-1.5 sm:gap-2 min-w-0">
-              <% for (const n of row.numbers) { const isLatest = latestSet.has(n); %>
-                <span
-                  class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-mono text-xs sm:text-sm font-bold tabular-nums select-all <%= parityBallClass(n) %> <%= isLatest ? 'ball-latest-ring' : '' %>"
-                  title="<%= parityTitle(n) %><%= isLatest ? ' · Ultima estrazione' : '' %>"
-                ><%= n %></span>
-              <% } %>
-            </div>
-          </div>
-          <div class="font-mono text-xs sm:text-sm tabular-nums text-right whitespace-nowrap shrink-0 pt-1.5 sm:pt-0" title="<%= row.occurrences.toLocaleString('it-IT') %> estrazioni su <%= legendStats.totalOccurrences.toLocaleString('it-IT') %> · <%= row.numbersCount %> numeri">
-            <span class="font-semibold text-slate-800 dark:text-slate-200"><%= row.pct %>%</span>
-            <span class="hidden md:inline text-xs text-slate-400 dark:text-slate-500 ml-1">(<%= row.numbersCount %>)</span>
-          </div>
-        </div>
-        <div class="mt-2.5 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden" aria-hidden="true">
-          <div class="dist-bar h-full rounded-full bg-sky-500 dark:bg-sky-400" data-pct="<%= row.barPct %>"></div>
-        </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-2 font-mono text-sm font-bold text-slate-900 dark:text-white">
+          <span class="w-3 h-3 rounded-[3px] ball-pp" aria-hidden="true"></span>PP
+        </span>
+        <span class="font-mono text-xs text-slate-500 dark:text-slate-400">20 / 90</span>
       </div>
-    <% } %>
+      <p class="text-xs font-medium text-slate-700 dark:text-slate-300"><span data-i18n="colorBlu">Blu</span> · <span data-i18n="parityLabelPP">Pari · Pari</span></p>
+      <div class="mt-2.5 flex items-center gap-1.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-pp">2</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-pp">24</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-pp">86</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-2 font-mono text-sm font-bold text-slate-900 dark:text-white">
+          <span class="w-3 h-3 rounded-[3px] ball-pi" aria-hidden="true"></span>PI
+        </span>
+        <span class="font-mono text-xs text-slate-500 dark:text-slate-400">25 / 90</span>
+      </div>
+      <p class="text-xs font-medium text-slate-700 dark:text-slate-300"><span data-i18n="colorVerde">Verde</span> · <span data-i18n="parityLabelPI">Pari · Dispari</span></p>
+      <div class="mt-2.5 flex items-center gap-1.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-pi">7</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-pi">29</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-pi">83</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-2 font-mono text-sm font-bold text-slate-900 dark:text-white">
+          <span class="w-3 h-3 rounded-[3px] ball-ip" aria-hidden="true"></span>IP
+        </span>
+        <span class="font-mono text-xs text-slate-500 dark:text-slate-400">21 / 90</span>
+      </div>
+      <p class="text-xs font-medium text-slate-700 dark:text-slate-300"><span data-i18n="colorViola">Viola</span> · <span data-i18n="parityLabelIP">Dispari · Pari</span></p>
+      <div class="mt-2.5 flex items-center gap-1.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-ip">12</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-ip">54</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-ip">90</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-2 font-mono text-sm font-bold text-slate-900 dark:text-white">
+          <span class="w-3 h-3 rounded-[3px] ball-ii" aria-hidden="true"></span>II
+        </span>
+        <span class="font-mono text-xs text-slate-500 dark:text-slate-400">24 / 90</span>
+      </div>
+      <p class="text-xs font-medium text-slate-700 dark:text-slate-300"><span data-i18n="colorRosso">Rosso</span> · <span data-i18n="parityLabelII">Dispari · Dispari</span></p>
+      <div class="mt-2.5 flex items-center gap-1.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-ii">11</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-ii">37</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-mono text-xs font-bold ball-ii">79</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<script>
-  document.querySelectorAll('.dist-bar[data-pct]').forEach(function (el) {
-    el.style.width = el.getAttribute('data-pct') + '%';
-  });
-</script>
+<!-- 2. Anelli & Stati visivi in Matrice 1–90 -->
+<section class="mt-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
+  <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1" data-i18n="legSecRingsTitle">
+    Anelli ed evidenziazioni in Matrice 1–90
+  </h2>
+  <p class="text-xs text-slate-500 dark:text-slate-400 mb-4" data-i18n="legSecRingsSub">
+    Significato dei bordi attorno alle sfere e dei colori delle celle nelle analisi interattive.
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3.5 flex items-start gap-3">
+      <span class="mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold ball-pp m-ring-now shrink-0">24</span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white" data-i18n="legRingNowTitle">Ora (gap 0)</p>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n="legRingNowDesc">Numero uscito nell'ultima estrazione della finestra attiva (o alla data Cutoff).</p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3.5 flex items-start gap-3">
+      <span class="mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold ball-pi m-ring-gen shrink-0">29</span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white" data-i18n="legRingSelTitle">Selezionato (Per Verifica)</p>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n="legRingSelDesc">Numero aggiunto al carrello di verifica tramite click in modalità «Per Verifica».</p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3.5 flex items-start gap-3">
+      <span class="mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold ball-ii m-ring-hit shrink-0">37</span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white" data-i18n="legRingHitTitle">Colpo target (Cutoff)</p>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n="legRingHitDesc">Numero uscito realmente nell'estrazione successiva al Cutoff quando sveli il confronto.</p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3.5 flex items-start gap-3">
+      <span class="mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full font-mono text-xs font-bold ball-ip m-ring-filter shrink-0">12</span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white" data-i18n="legRingFilterTitle">Filtro attivo</p>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" data-i18n="legRingFilterDesc">Numero selezionato in modalità «Filtra» per isolare solo le estrazioni che lo contengono.</p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border p-3.5 m-cell-hot flex items-start gap-3">
+      <span class="mt-1 inline-block w-3 h-3 rounded-sm bg-red-500 shrink-0" aria-hidden="true"></span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white" data-i18n="legCellHotTitle">Cella calda (Top 10 / Top 3)</p>
+        <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300" data-i18n="legCellHotDesc">Numeri o cifre con la frequenza più alta nella finestra selezionata.</p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border p-3.5 m-cell-cold flex items-start gap-3">
+      <span class="mt-1 inline-block w-3 h-3 rounded-sm bg-sky-500 shrink-0" aria-hidden="true"></span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white" data-i18n="legCellColdTitle">Cella ritardataria</p>
+        <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300" data-i18n="legCellColdDesc">Numeri o cifre con il gap (assenza) più lungo nella finestra selezionata.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Dizionario Colonne Tabella & Filtri -->
+<section class="mt-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
+  <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1" data-i18n="legSecColsTitle">
+    Simboli delle tabelle e dei filtri avanzati
+  </h2>
+  <p class="text-xs text-slate-500 dark:text-slate-400 mb-4" data-i18n="legSecColsSub">
+    In Archivio e Verifica puoi cliccare direttamente sulle celle delle colonne per compilare i filtri avanzati.
+  </p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-slate-900 dark:text-white">N1–N5</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColN">I 5 numeri estratti ordinati in senso crescente (1–90).</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-rose-700 dark:text-rose-400">PP / PI / IP / II</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColParity">Quanti dei 5 numeri appartengono a ciascuna classe di parità cifre.</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-slate-900 dark:text-white">&Sigma;N</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColSN">Somma dei 5 numeri estratti: N1+N2+N3+N4+N5 (intervallo 15–440).</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-slate-900 dark:text-white">&Sigma;c</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColSC">Somma totale delle cifre dell'estrazione: &Sigma;1+&Sigma;2+&Sigma;3+&Sigma;4+&Sigma;5 (5–85).</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-sky-700 dark:text-sky-400">d1–d5 <span class="font-normal text-slate-500">|c1−c2|</span></span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColD">Differenza assoluta tra le due cifre di ciascun numero (0–9).</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-sky-700 dark:text-sky-400">dP / dI</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColDP">Quante distanze d1–d5 sono pari (PP/II) o dispari (PI/IP). Sempre dP+dI = 5.</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-emerald-700 dark:text-emerald-400">&Sigma;1–&Sigma;5 <span class="font-normal text-slate-500">(c1+c2)</span></span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColSig">Somma delle due cifre di ciascun singolo numero (1–18).</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-violet-700 dark:text-violet-400">c1 (0–9)</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColC1">Decina (prima cifra): quanti numeri hanno decina 0–9 (1–9 contati come 01–09).</p>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3.5 py-3">
+      <span class="font-mono font-bold text-amber-700 dark:text-amber-400">c2 (0–9)</span>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legColC2">Unità (seconda cifra): quanti numeri terminano con la cifra 0–9.</p>
+    </div>
+  </div>
+
+  <!-- Concrete worked examples -->
+  <div class="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-3 text-xs font-mono text-slate-600 dark:text-slate-300">
+    <span class="font-sans font-semibold text-slate-500 dark:text-slate-400" data-i18n="legExamplesLabel">Esempi:</span>
+    <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#161c28] px-2.5 py-1">
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold ball-pp">8</span>
+      <span>08 · PP · d=|0−8|=8 · &Sigma;=8</span>
+    </span>
+    <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#161c28] px-2.5 py-1">
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold ball-ii">37</span>
+      <span>37 · II · d=|3−7|=4 · &Sigma;=10</span>
+    </span>
+    <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#161c28] px-2.5 py-1">
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold ball-ip">90</span>
+      <span>90 · IP · d=|9−0|=9 · &Sigma;=9</span>
+    </span>
+  </div>
+</section>
+
+<!-- 4. Sezioni e metriche di Matrice 1–90 -->
+<section class="mt-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6">
+  <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white mb-1" data-i18n="legSecMatTitle">
+    Sezioni e controlli di Matrice 1–90
+  </h2>
+  <p class="text-xs text-slate-500 dark:text-slate-400 mb-4" data-i18n="legSecMatSub">
+    Tutte le analisi statistiche reali su PP/PI/IP/II e Distanze |c1−c2| vivono ora in Matrice e si aggiornano per ruota, finestra e Cutoff.
+  </p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+    <a href="/matrice#sec-halves" class="block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 hover:border-red-300 dark:hover:border-red-700/70">
+      <p class="font-bold text-slate-900 dark:text-white"><span data-i18n="legMatHalvesTitle">Metà &amp; Parità</span> <span class="font-mono text-amber-600 dark:text-amber-400">(ML1–ML4)</span></p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legMatHalvesDesc">Divide i 90 numeri in 4 quadranti (1–45 / 46–90 × Pari / Dispari: 22, 23, 23, 22 numeri) e confronta frequenza e ritardo.</p>
+    </a>
+
+    <a href="/matrice#sec-va" class="block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 hover:border-red-300 dark:hover:border-red-700/70">
+      <p class="font-bold text-slate-900 dark:text-white"><span data-i18n="legMatVATitle">Valore assoluto</span> <span class="font-mono text-slate-500">(VA 1–9)</span></p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legMatVADesc">Riduzione teosofica ((n−1) % 9) + 1: 9 gruppi perfettamente bilanciati da 10 numeri ciascuno (es. 10 → 1, 29 → 2, 90 → 9).</p>
+    </a>
+
+    <a href="/matrice#sec-digits" class="block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 hover:border-red-300 dark:hover:border-red-700/70">
+      <p class="font-bold text-slate-900 dark:text-white"><span data-i18n="legMatDigTitle">Matrice Cifre 0–9</span> <span class="font-mono text-slate-500">(c1/c2)</span></p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legMatDigDesc">Asimmetria naturale in 1–90: 0 appare in 9 numeri, 1–8 in 18 numeri e 9 in 10 numeri. Click ciclico: Normale → includi (+) → escludi (×).</p>
+    </a>
+
+    <a href="/matrice#sec-margins" class="block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 hover:border-red-300 dark:hover:border-red-700/70">
+      <p class="font-bold text-slate-900 dark:text-white" data-i18n="legMatMargTitle">Margini, Ampiezza &amp; Passi |&Delta;N|</p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legMatMargDesc">leftGap (B1−1), rightGap (90−B5), ampiezza (B5−B1), passi adiacenti |nᵢ₊₁ − nᵢ| e percentuale di numeri consecutivi (|&Delta;N|=1).</p>
+    </a>
+
+    <a href="/matrice#sec-patterns" class="block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 hover:border-red-300 dark:hover:border-red-700/70">
+      <p class="font-bold text-slate-900 dark:text-white" data-i18n="legMatPatTitle">Pattern nello storico</p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legMatPatDesc">Distribuzioni reali di parità, metà, colori distinti, classi PP/PI/IP/II per estrazione, somme &Sigma;N, dP/dI e gruppi di distanza d.</p>
+    </a>
+
+    <a href="/matrice#sec-parity-l1" class="block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4 hover:border-red-300 dark:hover:border-red-700/70">
+      <p class="font-bold text-slate-900 dark:text-white" data-i18n="legMatPLTitle">Parità PP/PI/IP/II &amp; Distanze |c1−c2|</p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n="legMatPLDesc">Incidenza reale vs attesa teorica con tutti i 90 numeri cliccabili raggruppati per classe e per distanza d = 0–9.</p>
+    </a>
+  </div>
+</section>
 
 <%- include('partials/footer') %>
