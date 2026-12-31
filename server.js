@@ -298,12 +298,12 @@ function handleHome(req, res) {
 app.get('/', handleHome);
 app.get('/index.php', redirectPhp('/'));
 
-// ---------- Archivio (unified: Archivio Completo + single wheel, 90 rows/page, optional advanced filters) ----------
+// ---------- Archivio (unified: follows active wheel by default; ?ruota=ALL shows Archivio Completo) ----------
 function handleArchivio(req, res) {
   const queryCode = typeof req.query.ruota === 'string' ? req.query.ruota.toUpperCase() : '';
-  const isAll = !queryCode || queryCode === 'ALL' || !ruotaByCode.has(queryCode);
-  const filterRuota = isAll ? 'ALL' : queryCode;
-  const filterNome = isAll ? archivioOption.nome : ruotaByCode.get(filterRuota).nome;
+  const isAll = queryCode === 'ALL';
+  const filterRuota = isAll ? 'ALL' : (ruotaByCode.has(queryCode) ? queryCode : res.locals.ruota);
+  const filterNome = isAll ? archivioOption.nome : (ruotaByCode.get(filterRuota)?.nome || res.locals.nome);
   const filters = store.parseDrawFilters(req.query);
 
   let pagination;

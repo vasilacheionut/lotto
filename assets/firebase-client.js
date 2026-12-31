@@ -95,6 +95,7 @@ const CHECKS_TTL_MS = 5 * 60 * 1000;   // 5 min
 
 const WHEEL_PATHS = new Set([
   '/', '/index.php',
+  '/archivio', '/archivio.php',
   '/frequenze1', '/frequenze1.php',
   '/frequenze2', '/frequenze2.php',
   '/frequenze3', '/frequenze3.php',
@@ -265,7 +266,7 @@ function appendActiveRuotaToNavLinks(code, force = false) {
   if (!code || !getRuotaByCode(code)) return;
   const selector = force
     ? '#app-sidebar a[href], header a[href], footer a[href]'
-    : '#app-sidebar a[href], header a[href], footer a[href], main a[href="/verifica"], main a[href="/frequenze1"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
+    : '#app-sidebar a[href], header a[href], footer a[href], main a[href="/archivio"], main a[href="/verifica"], main a[href="/frequenze1"], main a[href="/archivio.php"], main a[href="/verifica.php"], main a[href="/frequenze1.php"]';
   const links = document.querySelectorAll(selector);
   for (const a of links) {
     const rawHref = a.getAttribute('href');

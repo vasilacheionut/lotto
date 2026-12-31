@@ -525,7 +525,7 @@
       '<button type="submit" class="h-9 px-4 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700/90 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">Verifica</button></form></div>' +
       renderDrawTable(rows, { showId: false, showFound: false, highlightRuota: true, ruotaCode: code }) +
       '<div class="mt-3 shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">' + renderParityStrip() +
-      '<a href="/archivio" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap" data-i18n="openArchivioLink">Apri Archivio Completo →</a></div>';
+      '<a href="/archivio?ruota=ALL" class="font-medium text-red-700 dark:text-red-400 hover:underline whitespace-nowrap" data-i18n="openArchivioLink">Apri Archivio Completo →</a></div>';
     syncSidebar('/', 'Home', info.nome);
     wireDensity();
   }
@@ -534,8 +534,8 @@
     var prefCode = getPreferredRuotaCode(s.ruotaByCode, 'BA');
     var prefInfo = s.ruotaByCode[prefCode];
     var qCode = (sp.get('ruota') || '').toUpperCase();
-    var isAll = !qCode || qCode === 'ALL' || !s.ruotaByCode[qCode];
-    var filterRuota = isAll ? 'ALL' : qCode;
+    var isAll = qCode === 'ALL';
+    var filterRuota = isAll ? 'ALL' : (s.ruotaByCode[qCode] ? qCode : prefCode);
     var filterNome = isAll ? ARCHIVIO_OPTION.nome : s.ruotaByCode[filterRuota].nome;
     var idx = isAll ? null : s.ruotaIndex[filterRuota];
     var totalCount = isAll ? s.total : idx.length;
@@ -924,7 +924,7 @@
       '<div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">' +
       '<div><h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"><span data-i18n="legTitle">Classi Parità Cifre</span> <span class="font-mono text-lg font-semibold text-slate-500">(PP / PI / IP / II)</span></h1>' +
       '<p class="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums"><span data-i18n="legSubPrefix">Tutti i 90 numeri del Lotto ·</span> <span data-i18n="legSubInc">Incidenza reale su</span> <span class="font-semibold text-red-700 dark:text-red-400">' + esc(isAll ? getArchivioLabel() : filterNome) + '</span> · ' + fmtInt(idxObj.length) + ' <span data-i18n="archDrawsSuffix">estrazioni</span></p></div>' +
-      '<a href="/archivio" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap self-start sm:self-auto" data-i18n="openArchivioLink">Apri Archivio Completo →</a></div>' +
+      '<a href="/archivio?ruota=ALL" class="h-9 px-3.5 inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#121721] text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap self-start sm:self-auto" data-i18n="openArchivioLink">Apri Archivio Completo →</a></div>' +
       '<div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 table-scroll">' + chips + '</div>' +
       '<section class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-6"><div class="mb-4 flex flex-wrap items-center justify-between gap-2">' +
       '<h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Classi Parità Cifre (PP / PI / IP / II) — 1 a 90</h2>' +
