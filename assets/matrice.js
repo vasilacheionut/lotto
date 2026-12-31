@@ -165,7 +165,7 @@
       legendHit: 'Lovitură țintă',
       winAll: 'Toate',
       scopeAll: 'Tot istoricul',
-      scopeFiltered: 'Filtrat Extrageri',
+      scopeFiltered: 'Filtrate',
       intFilter: 'Filtrează',
       intGen: 'Pt. Verificare',
       cutoffReset: 'Ultima',
@@ -1558,6 +1558,15 @@
       u.searchParams.set('ruota', code);
       window.history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch {}
+    if (code !== 'ALL') {
+      if (window.LottoApp && typeof window.LottoApp.setActiveSessionRuota === 'function') {
+        window.LottoApp.setActiveSessionRuota(code);
+      } else {
+        var suffix = location.protocol === 'https:' ? '; SameSite=None; Secure' : '; SameSite=Lax';
+        document.cookie = 'lotto_ruota=' + encodeURIComponent(code) + '; path=/; max-age=' + (60 * 60 * 24 * 365) + suffix;
+        document.cookie = 'lotto_ruota_temp=1; path=/' + suffix;
+      }
+    }
     render();
   }
 

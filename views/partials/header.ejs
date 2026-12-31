@@ -165,15 +165,18 @@
             <span data-i18n="pwaInstallApp">Installa app</span>
           </button>
         </div>
-        <div class="px-3 pb-3 flex items-center gap-1.5">
-          <div class="flex-1 grid grid-cols-3 gap-0.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema interfaccia" data-i18n-aria-label="themeGroupLabel">
-            <button type="button" data-theme-set="auto" aria-pressed="false" data-i18n="themeAuto" class="theme-btn h-8 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Auto</button>
-            <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="themeLight" class="theme-btn h-8 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Chiaro</button>
-            <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="themeDark" class="theme-btn h-8 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Scuro</button>
+        <div class="px-3 pb-3 space-y-1.5">
+          <div class="w-full grid grid-cols-3 gap-0.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema interfaccia" data-i18n-aria-label="themeGroupLabel">
+            <button type="button" data-theme-set="auto" aria-pressed="false" data-i18n="themeAuto" class="theme-btn h-8 px-1 rounded-md text-[11px] font-medium whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Auto</button>
+            <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="themeLight" class="theme-btn h-8 px-1 rounded-md text-[11px] font-medium whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Chiaro</button>
+            <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="themeDark" class="theme-btn h-8 px-1 rounded-md text-[11px] font-medium whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Scuro</button>
           </div>
-          <div class="shrink-0 grid grid-cols-2 gap-0.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Lingua interfaccia" data-i18n-aria-label="langGroupLabel">
-            <button type="button" data-lang-set="it" aria-pressed="false" class="lang-btn h-8 px-2 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">IT</button>
-            <button type="button" data-lang-set="ro" aria-pressed="false" class="lang-btn h-8 px-2 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">RO</button>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400" data-i18n="langLabel">Lingua</span>
+            <div class="shrink-0 grid grid-cols-2 gap-0.5 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Lingua interfaccia" data-i18n-aria-label="langGroupLabel">
+              <button type="button" data-lang-set="it" aria-pressed="false" class="lang-btn h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">IT</button>
+              <button type="button" data-lang-set="ro" aria-pressed="false" class="lang-btn h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">RO</button>
+            </div>
           </div>
         </div>
         <div class="border-t border-slate-200/80 dark:border-slate-800/80 px-4 min-h-[44px] flex items-center">
@@ -209,9 +212,17 @@
               </svg>
               <span class="hidden sm:inline" data-i18n="pwaInstallShort">Installa</span>
             </button>
-            <a id="mobile-ruota-name" href="/configura" class="hidden sm:inline-flex items-center gap-1 pr-3 border-r border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap" title="Configura ruota preferita" data-i18n-title="topbarRuotaTitle">
-              <span data-i18n="ruotaWord">Ruota</span> <span class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span>
-            </a>
+            <div class="hidden sm:inline-flex items-center gap-1.5 pr-3 border-r border-slate-200 dark:border-slate-800">
+              <a id="mobile-ruota-name" href="/configura" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap" title="Configura ruota preferita" data-i18n-title="topbarRuotaTitle">
+                <span data-i18n="ruotaWord">Ruota</span> <span class="text-red-700 dark:text-red-400 font-semibold"><%= nome %></span>
+              </a>
+              <button id="topbar-ruota-reset" type="button" class="hidden inline-flex items-center gap-1 h-6 px-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-700/70 whitespace-nowrap cursor-pointer" title="Torna alla ruota preferita">
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15a7 7 0 0012.2 1.8L20 15M4 9l2.2-1.8A7 7 0 0118.4 9" />
+                </svg>
+                <span id="topbar-ruota-reset-code"></span>
+              </button>
+            </div>
             <div id="nav-auth-slot">
               <noscript>
                 <a href="/login" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-red-700 dark:bg-red-600 text-white text-sm font-semibold hover:bg-red-800 dark:hover:bg-red-500 whitespace-nowrap shrink-0">Accedi</a>
@@ -261,26 +272,6 @@
             if (cached.isAdmin) {
               if (usersLink) { usersLink.classList.remove('hidden'); usersLink.classList.add('flex'); }
               if (updateLink) { updateLink.classList.remove('hidden'); updateLink.classList.add('flex'); }
-            }
-            var wheelPaths = {
-              '/': 1, '/index.php': 1,
-              '/frequenze1': 1, '/frequenze1.php': 1,
-              '/frequenze2': 1, '/frequenze2.php': 1,
-              '/frequenze3': 1, '/frequenze3.php': 1,
-              '/frequenze4': 1, '/frequenze4.php': 1,
-              '/frequenze5': 1, '/frequenze5.php': 1,
-              '/verifica': 1, '/verifica.php': 1,
-              '/legenda': 1, '/legenda.php': 1,
-              '/matrice': 1, '/matrice.php': 1
-            };
-            if (cached.selectedRuotaNome && !wheelPaths[window.location.pathname]) {
-              var navRuota = document.getElementById('nav-ruota-name');
-              var mobRuota = document.getElementById('mobile-ruota-name');
-              if (navRuota) navRuota.textContent = cached.selectedRuotaNome;
-              if (mobRuota) {
-                var inner = mobRuota.querySelector('span.text-red-700') || mobRuota.lastElementChild;
-                if (inner) inner.textContent = cached.selectedRuotaNome;
-              }
             }
 
             if (slot) {

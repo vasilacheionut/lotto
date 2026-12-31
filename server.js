@@ -182,6 +182,11 @@ function buildRuotaCookieHeader(req, code) {
   return isHttpsRequest(req) ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
 }
 
+function buildTempRuotaCookieHeader(req, active = true) {
+  const base = active ? 'lotto_ruota_temp=1; Path=/' : 'lotto_ruota_temp=; Path=/; Max-Age=0';
+  return isHttpsRequest(req) ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
+}
+
 const allRuote = store.getAllRuote();
 const archivioOption = store.getArchivioOption();
 const selectableRuote = store.getSelectableRuote();
@@ -203,7 +208,10 @@ app.use((req, res, next) => {
 
   if (explicitCode) {
     activeCode = explicitCode;
-    res.setHeader('Set-Cookie', buildRuotaCookieHeader(req, activeCode));
+    res.setHeader('Set-Cookie', [
+      buildRuotaCookieHeader(req, activeCode),
+      buildTempRuotaCookieHeader(req, true),
+    ]);
   } else if (cookieCode && ruotaByCode.has(cookieCode)) {
     activeCode = cookieCode;
   }

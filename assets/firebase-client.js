@@ -173,6 +173,16 @@ function setRuotaCookie(code) {
   document.cookie = location.protocol === 'https:' ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
 }
 
+function setTempRuotaFlag() {
+  const base = 'lotto_ruota_temp=1; path=/';
+  document.cookie = location.protocol === 'https:' ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
+}
+
+function clearTempRuotaFlag() {
+  const base = 'lotto_ruota_temp=; path=/; max-age=0';
+  document.cookie = location.protocol === 'https:' ? `${base}; SameSite=None; Secure` : `${base}; SameSite=Lax`;
+}
+
 function setLangCookie(lang) {
   if (lang !== 'it' && lang !== 'ro') return;
   const base = `lotto_lang=${encodeURIComponent(lang)}; path=/; max-age=${60 * 60 * 24 * 365}`;
@@ -276,11 +286,13 @@ function syncRuotaForPage(preferredCode, uid) {
   const cleanCode = getRuotaByCode(preferredCode) ? preferredCode : null;
   const url = new URL(window.location.href);
   const ssrRuota = document.body?.dataset?.ssrRuota || '';
+  const hasTempOverride = getCookie('lotto_ruota_temp') === '1';
 
   if (url.searchParams.has('ruota')) {
     const explicit = url.searchParams.get('ruota').toUpperCase();
     if (getRuotaByCode(explicit)) {
       setRuotaCookie(explicit);
+      setTempRuotaFlag();
       appendActiveRuotaToNavLinks(explicit);
     }
     try {
@@ -289,7 +301,20 @@ function syncRuotaForPage(preferredCode, uid) {
     return false;
   }
 
-  // Always repair missing/stale cookie on non-wheel pages (e.g. /configura, /profilo, /users, /update)
+  // Respect active temporary session wheel across ALL pages until user changes it or clicks Reset
+  if (hasTempOverride) {
+    const active = getRuotaByCode(ssrRuota) ? ssrRuota : (getRuotaByCode(getCookie('lotto_ruota')) ? getCookie('lotto_ruota') : cleanCode);
+    if (active) {
+      setWheelLabels(active);
+      appendActiveRuotaToNavLinks(active);
+    }
+    try {
+      if (uid) sessionStorage.setItem(RUOTA_SYNC_UID_KEY, uid);
+    } catch {}
+    return false;
+  }
+
+  // Always repair missing/stale cookie on non-wheel pages when no session override is active
   if (!WHEEL_PATHS.has(url.pathname) && cleanCode) {
     if (getCookie('lotto_ruota') !== cleanCode) {
       setRuotaCookie(cleanCode);
@@ -466,6 +491,22 @@ function attachGlobalMenuListeners() {
 
   document.addEventListener('click', (e) => {
     const target = e.target;
+    const resetBtn = target.closest?.('#topbar-ruota-reset');
+    if (resetBtn) {
+      const prefCode = currentState.profile?.selectedRuotaCode;
+      if (!prefCode || !getRuotaByCode(prefCode)) return;
+      clearTempRuotaFlag();
+      setRuotaCookie(prefCode);
+      clearRuotaSyncGuards();
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('ruota') && u.searchParams.get('ruota').toUpperCase() !== 'ALL') {
+        u.searchParams.set('ruota', prefCode);
+        window.location.href = u.pathname + u.search + u.hash;
+      } else {
+        window.location.reload();
+      }
+      return;
+    }
     const menuBtn = target.closest?.('#account-menu-btn');
     if (menuBtn) {
       e.stopPropagation();
@@ -504,13 +545,38 @@ function setWheelLabels(code) {
   }
 }
 
+function syncResetRuotaButton(activeCode, preferredCode) {
+  const btn = document.getElementById('topbar-ruota-reset');
+  const codeSpan = document.getElementById('topbar-ruota-reset-code');
+  if (!btn) return;
+  const pref = getRuotaByCode(preferredCode);
+  const show = Boolean(pref && activeCode && activeCode !== pref.ruota);
+  btn.classList.toggle('hidden', !show);
+  if (show) {
+    if (codeSpan) codeSpan.textContent = pref.ruota;
+    const titleText = window.LottoI18n?.t
+      ? window.LottoI18n.t('topbarRuotaResetTitle', { nome: pref.nome })
+      : `Torna a ${pref.nome}`;
+    btn.title = titleText;
+    btn.setAttribute('aria-label', titleText);
+  }
+}
+
+function getActiveWheelCode() {
+  const ssrRuota = document.body?.dataset?.ssrRuota;
+  const cookieRuota = getCookie('lotto_ruota');
+  if (getCookie('lotto_ruota_temp') === '1' && getRuotaByCode(cookieRuota)) return cookieRuota;
+  if (getRuotaByCode(ssrRuota)) return ssrRuota;
+  if (getRuotaByCode(cookieRuota)) return cookieRuota;
+  return currentState.profile?.selectedRuotaCode || 'BA';
+}
+
 function updateNavbarUI() {
   const { authReady, user, profile, isAdmin } = currentState;
   const authSlot = document.getElementById('nav-auth-slot');
   const usersNav = document.getElementById('nav-users-link');
   const updateNav = document.getElementById('nav-update-link');
   const adminUpdateLink = document.getElementById('menu-update-link');
-  const isWheelPage = WHEEL_PATHS.has(window.location.pathname);
 
   if (usersNav) {
     usersNav.classList.toggle('hidden', !isAdmin);
@@ -524,13 +590,10 @@ function updateNavbarUI() {
     adminUpdateLink.classList.toggle('hidden', !isAdmin);
   }
 
-  // Keep navbar wheel label strictly aligned with SSR page body on wheel pages
-  if (isWheelPage) {
-    const ssrRuota = document.body?.dataset?.ssrRuota;
-    if (ssrRuota) setWheelLabels(ssrRuota);
-  } else if (profile?.selectedRuotaCode) {
-    setWheelLabels(profile.selectedRuotaCode);
-  }
+  // Always show the active session wheel in the topbar across ALL pages, with Reset button when overriding preferred wheel
+  const activeCode = getActiveWheelCode();
+  if (activeCode) setWheelLabels(activeCode);
+  syncResetRuotaButton(activeCode, profile?.selectedRuotaCode);
 
   if (!authSlot) return;
   if (!authReady) return;
@@ -683,10 +746,21 @@ const LottoApp = {
     if (profile?.selectedRuotaCode) setRuotaCookie(profile.selectedRuotaCode);
     return { user: cred.user, profile };
   },
+  setActiveSessionRuota(code) {
+    const clean = String(code || '').toUpperCase();
+    if (!getRuotaByCode(clean)) return;
+    setRuotaCookie(clean);
+    setTempRuotaFlag();
+    if (document.body) document.body.dataset.ssrRuota = clean;
+    setWheelLabels(clean);
+    appendActiveRuotaToNavLinks(clean, true);
+    syncResetRuotaButton(clean, currentState.profile?.selectedRuotaCode);
+  },
   async logout() {
     await ensureReady();
     clearUiCache();
     clearRuotaSyncGuards();
+    clearTempRuotaFlag();
     await signOut(auth);
     window.location.href = '/login';
   },
@@ -697,8 +771,10 @@ const LottoApp = {
     const nextCode = String(ruotaCode);
     // Skip no-op Firestore write when user clicks Save on already-selected wheel
     if (currentState.profile?.selectedRuotaId === nextId && currentState.profile?.selectedRuotaCode === nextCode) {
+      clearTempRuotaFlag();
       setRuotaCookie(nextCode);
       setWheelLabels(nextCode);
+      syncResetRuotaButton(nextCode, nextCode);
       appendActiveRuotaToNavLinks(nextCode, true);
       return;
     }
@@ -712,6 +788,7 @@ const LottoApp = {
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
     }
+    clearTempRuotaFlag();
     setRuotaCookie(nextCode);
     clearRuotaSyncGuards();
     currentState.profile = {
@@ -722,6 +799,7 @@ const LottoApp = {
     writeSessionCache(SESSION_PROFILE_KEY, { uid, profile: currentState.profile, isAdmin: currentState.isAdmin });
     saveUiCache(currentState.user, currentState.profile, currentState.isAdmin);
     setWheelLabels(nextCode);
+    syncResetRuotaButton(nextCode, nextCode);
     appendActiveRuotaToNavLinks(nextCode, true);
     notifyListeners();
   },

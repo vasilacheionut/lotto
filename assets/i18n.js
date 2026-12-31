@@ -42,10 +42,12 @@
       themeLight: 'Chiaro',
       themeDark: 'Scuro',
       langGroupLabel: 'Lingua interfaccia',
+      langLabel: 'Lingua',
       sidebarDrawsCount: '1939–2022 · {n} estrazioni',
       footerDisclaimer: 'Lotto 90 Italia · Archivio storico informativo (1939–2022) · Nessuna previsione di gioco.',
       footerLegenda: 'Legenda 1–90',
       topbarRuotaTitle: 'Configura ruota preferita',
+      topbarRuotaResetTitle: 'Torna a {nome} (ruota preferita)',
 
       // Titles (topbar breadcrumb / document title)
       titleHome: 'Home',
@@ -403,13 +405,15 @@
       themeLight: 'Luminos',
       themeDark: 'Întunecat',
       langGroupLabel: 'Limbă interfață',
+      langLabel: 'Limbă',
       sidebarDrawsCount: '1939–2022 · {n} extrageri',
       footerDisclaimer: 'Lotto 90 Italia · Arhivă istorică informativă (1939–2022) · Fără predicții de joc.',
       footerLegenda: 'Legendă 1–90',
       topbarRuotaTitle: 'Configurează roata preferată',
+      topbarRuotaResetTitle: 'Revino la {nome} (roata preferată)',
 
       // Titles
-      titleHome: 'Acasă',
+      titleHome: 'Prezentare',
       titleArchivio: 'Arhiva Completă',
       titleRuota: 'Roata {nome}',
       titleFrequenze: 'Frecvențe {k}',
