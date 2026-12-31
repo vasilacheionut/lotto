@@ -419,7 +419,7 @@
       '<th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" data-i18n="tblColParita">Parità cifre</th>' +
       '<th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColSomme">Somme</th>' +
       '<th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]"><span data-i18n="tblGrpDist">Distanze</span> <span class="normal-case">|c1−c2|</span></th>' +
-      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" data-i18n="tblColValore">Valore cifre</th>' +
+      '<th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]"><span data-i18n="tblGrpValShort">&Sigma; cifre</span> <span class="normal-case">(c1+c2)</span></th>' +
       '<th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]"><span data-i18n="tblGrpDecine">Decine</span> <span class="normal-case">(c1)</span></th>' +
       '<th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]"><span data-i18n="tblGrpUnita">Unità</span> <span class="normal-case">(c2)</span></th>' +
       (showFound ? '<th rowspan="2" class="px-2.5 py-2 font-semibold border-l border-slate-200/80 dark:border-slate-800/80 text-red-700 dark:text-red-400 align-middle" data-i18n="tblColFound">Trovati</th>' : '') +
@@ -459,7 +459,7 @@
       '<div class="inline-flex items-center gap-1 overflow-x-auto max-w-full table-scroll" role="group" aria-label="Gruppi di colonne" data-i18n-aria-label="tblGroupsAria">' +
       '<button type="button" data-grp-toggle="parita" aria-pressed="true" data-i18n="tblGrpParita" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Parità</button>' +
       '<button type="button" data-grp-toggle="dist" aria-pressed="true" data-i18n="tblGrpDist" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Distanze</button>' +
-      '<button type="button" data-grp-toggle="val" aria-pressed="true" data-i18n="tblGrpVal" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Valore</button>' +
+      '<button type="button" data-grp-toggle="val" aria-pressed="true" data-i18n="tblGrpVal" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">&Sigma; cifre</button>' +
       '<button type="button" data-grp-toggle="c1" aria-pressed="true" data-i18n="tblGrpDecine" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Decine</button>' +
       '<button type="button" data-grp-toggle="c2" aria-pressed="true" data-i18n="tblGrpUnita" class="grp-chip h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer">Unità</button></div></div>';
   }

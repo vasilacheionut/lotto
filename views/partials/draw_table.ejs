@@ -19,7 +19,7 @@
           <th colspan="4" class="col-grp-parita px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 tbl-grp-sep bg-rose-500/[0.04]" title="Quanti numeri estratti appartengono a ciascuna classe PP, PI, IP, II" data-i18n="tblColParita">Parità cifre</th>
           <th colspan="2" class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 tbl-grp-sep" data-i18n="tblColSomme">Somme</th>
           <th colspan="7" class="col-grp-dist px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 tbl-grp-sep bg-sky-500/[0.05]" title="Distanza |c1−c2| per ciascun numero (d1–d5) e quante distanze sono pari (dP) o dispari (dI)"><span data-i18n="tblGrpDist">Distanze</span> <span class="normal-case">|c1−c2|</span></th>
-          <th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" title="Somma delle due cifre c1+c2 per ciascun numero estratto" data-i18n="tblColValore">Valore cifre</th>
+          <th colspan="5" class="col-grp-val px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 tbl-grp-sep bg-emerald-500/[0.05]" title="Somma delle due cifre c1+c2 per ciascun numero estratto"><span data-i18n="tblGrpValShort">&Sigma; cifre</span> <span class="normal-case">(c1+c2)</span></th>
           <th colspan="10" class="col-grp-c1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400 tbl-grp-sep bg-violet-500/[0.05]" title="Quanti numeri hanno decina (prima cifra c1) uguale a 0–9 (1–9 contati come 01–09)"><span data-i18n="tblGrpDecine">Decine</span> <span class="normal-case">(c1)</span></th>
           <th colspan="10" class="col-grp-c2 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/[0.05]" title="Quanti numeri hanno unità (seconda cifra c2) uguale a 0–9"><span data-i18n="tblGrpUnita">Unità</span> <span class="normal-case">(c2)</span></th>
           <% if (showFound) { %>
@@ -76,31 +76,31 @@
             <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n3) %> <%= (highlightSet && highlightSet.has(key.n3)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n3) %>"><%= key.n3 %></span></td>
             <td class="px-2 py-1.5"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n4) %> <%= (highlightSet && highlightSet.has(key.n4)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n4) %>"><%= key.n4 %></span></td>
             <td class="px-2 py-1.5 tbl-grp-sep"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold tabular-nums <%= parityBallClass(key.n5) %> <%= (highlightSet && highlightSet.has(key.n5)) ? 'ball-match-ring' : '' %>" title="<%= parityTitle(key.n5) %>"><%= key.n5 %></span></td>
-            <td class="col-grp-parita px-1.5 py-1.5"><span class="<%= key.pp >= 3 ? 'parity-hi-pp' : (key.pp === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.pp %></span></td>
-            <td class="col-grp-parita px-1.5 py-1.5"><span class="<%= key.pi >= 3 ? 'parity-hi-pi' : (key.pi === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.pi %></span></td>
-            <td class="col-grp-parita px-1.5 py-1.5"><span class="<%= key.ip >= 3 ? 'parity-hi-ip' : (key.ip === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.ip %></span></td>
-            <td class="col-grp-parita px-1.5 py-1.5 tbl-grp-sep"><span class="<%= key.ii >= 3 ? 'parity-hi-ii' : (key.ii === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.ii %></span></td>
-            <td class="px-2 py-2 font-medium text-slate-800 dark:text-slate-200"><%= key.vn %></td>
-            <td class="px-2 py-2 font-medium text-slate-700 dark:text-slate-300 tbl-grp-sep"><%= key.vc %></td>
-            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d1 %></td>
-            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d2 %></td>
-            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d3 %></td>
-            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.d4 %></td>
-            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400 border-r border-sky-100 dark:border-sky-900/50"><%= key.d5 %></td>
-            <td class="col-grp-dist px-1.5 py-2 <%= key.dp >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>"><%= key.dp %></td>
-            <td class="col-grp-dist px-1.5 py-2 tbl-grp-sep <%= key.di >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>"><%= key.di %></td>
-            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v1 %></td>
-            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v2 %></td>
-            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v3 %></td>
-            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400"><%= key.v4 %></td>
-            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400 tbl-grp-sep"><%= key.v5 %></td>
+            <td class="col-grp-parita px-1.5 py-1.5" <%- key.pp > 0 ? 'data-af="parity" data-af-val="PP" data-af-count="' + key.pp + '"' : '' %>><span class="<%= key.pp >= 3 ? 'parity-hi-pp' : (key.pp === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.pp %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5" <%- key.pi > 0 ? 'data-af="parity" data-af-val="PI" data-af-count="' + key.pi + '"' : '' %>><span class="<%= key.pi >= 3 ? 'parity-hi-pi' : (key.pi === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.pi %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5" <%- key.ip > 0 ? 'data-af="parity" data-af-val="IP" data-af-count="' + key.ip + '"' : '' %>><span class="<%= key.ip >= 3 ? 'parity-hi-ip' : (key.ip === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.ip %></span></td>
+            <td class="col-grp-parita px-1.5 py-1.5 tbl-grp-sep" <%- key.ii > 0 ? 'data-af="parity" data-af-val="II" data-af-count="' + key.ii + '"' : '' %>><span class="<%= key.ii >= 3 ? 'parity-hi-ii' : (key.ii === 0 ? 'digit-zero' : 'digit-one') %>"><%= key.ii %></span></td>
+            <td class="px-2 py-2 font-medium text-slate-800 dark:text-slate-200" data-af="sn" data-af-val="<%= key.vn %>"><%= key.vn %></td>
+            <td class="px-2 py-2 font-medium text-slate-700 dark:text-slate-300 tbl-grp-sep" data-af="sc" data-af-val="<%= key.vc %>"><%= key.vc %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="dist" data-af-val="<%= key.d1 %>"><%= key.d1 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="dist" data-af-val="<%= key.d2 %>"><%= key.d2 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="dist" data-af-val="<%= key.d3 %>"><%= key.d3 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="dist" data-af-val="<%= key.d4 %>"><%= key.d4 %></td>
+            <td class="col-grp-dist px-1.5 py-2 text-slate-600 dark:text-slate-400 border-r border-sky-100 dark:border-sky-900/50" data-af="dist" data-af-val="<%= key.d5 %>"><%= key.d5 %></td>
+            <td class="col-grp-dist px-1.5 py-2 <%= key.dp >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>" data-af="dp" data-af-val="<%= key.dp %>"><%= key.dp %></td>
+            <td class="col-grp-dist px-1.5 py-2 tbl-grp-sep <%= key.di >= 4 ? 'font-bold text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-300' %>" data-af="dp" data-af-val="<%= 5 - key.di %>"><%= key.di %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="val" data-af-val="<%= key.v1 %>"><%= key.v1 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="val" data-af-val="<%= key.v2 %>"><%= key.v2 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="val" data-af-val="<%= key.v3 %>"><%= key.v3 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400" data-af="val" data-af-val="<%= key.v4 %>"><%= key.v4 %></td>
+            <td class="col-grp-val px-1.5 py-2 text-slate-600 dark:text-slate-400 tbl-grp-sep" data-af="val" data-af-val="<%= key.v5 %>"><%= key.v5 %></td>
             <% for (let d = 0; d <= 9; d++) { const val = key['c1_' + d]; %>
-              <td class="col-grp-c1 px-1 py-1.5 <%= d === 9 ? 'tbl-grp-sep' : '' %>">
+              <td class="col-grp-c1 px-1 py-1.5 <%= d === 9 ? 'tbl-grp-sep' : '' %>" <%- val > 0 ? 'data-af="c1" data-af-val="' + d + '" data-af-count="' + val + '"' : '' %>>
                 <span class="<%= val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero') %>"><%= val %></span>
               </td>
             <% } %>
             <% for (let d = 0; d <= 9; d++) { const val = key['c2_' + d]; %>
-              <td class="col-grp-c2 px-1 py-1.5">
+              <td class="col-grp-c2 px-1 py-1.5" <%- val > 0 ? 'data-af="c2" data-af-val="' + d + '" data-af-count="' + val + '"' : '' %>>
                 <span class="<%= val >= 2 ? 'digit-repeat' : (val === 1 ? 'digit-one' : 'digit-zero') %>"><%= val %></span>
               </td>
             <% } %>

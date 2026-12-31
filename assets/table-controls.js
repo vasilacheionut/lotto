@@ -73,6 +73,85 @@
     });
   }
 
+  function flashField(el) {
+    if (!el) return;
+    el.classList.remove('af-input-flash');
+    // Force reflow so rapid consecutive clicks restart the flash animation
+    void el.offsetWidth;
+    el.classList.add('af-input-flash');
+    clearTimeout(el.__afFlashTimer);
+    el.__afFlashTimer = setTimeout(function () {
+      el.classList.remove('af-input-flash');
+    }, 1150);
+  }
+
+  function setFieldValue(prefix, suffix, value) {
+    var el = document.getElementById(prefix + suffix);
+    if (!el) return null;
+    el.value = String(value);
+    flashField(el);
+    return el;
+  }
+
+  function clampMin(n) {
+    var v = parseInt(n, 10);
+    if (isNaN(v) || v < 1) return 1;
+    return v > 5 ? 5 : v;
+  }
+
+  function wireAdvancedFilterCellClicks() {
+    var details = document.getElementById('advanced-filters-details');
+    document.querySelectorAll('.js-draw-table-wrap').forEach(function (wrap) {
+      wrap.classList.toggle('has-af-click', !!details);
+    });
+    if (!details || window.__afClickWired) return;
+    window.__afClickWired = true;
+
+    document.addEventListener('click', function (ev) {
+      var cell = ev.target && ev.target.closest ? ev.target.closest('.has-af-click td[data-af]') : null;
+      if (!cell) return;
+      var afDetails = document.getElementById('advanced-filters-details');
+      if (!afDetails) return;
+
+      var kind = cell.getAttribute('data-af');
+      var val = cell.getAttribute('data-af-val');
+      var cnt = cell.getAttribute('data-af-count');
+      if (!kind || val === null || val === '') return;
+
+      var prefix = afDetails.getAttribute('data-af-mode') === 'verifica' ? 'v-' : 'af-';
+      var touched = false;
+
+      if (kind === 'parity') {
+        touched = !!setFieldValue(prefix, 'parity', val);
+        if (cnt !== null) setFieldValue(prefix, 'parity-min', clampMin(cnt));
+      } else if (kind === 'sn') {
+        var a = setFieldValue(prefix, 'sn-min', val);
+        var b = setFieldValue(prefix, 'sn-max', val);
+        touched = !!(a || b);
+      } else if (kind === 'sc') {
+        var c = setFieldValue(prefix, 'sc-min', val);
+        var d = setFieldValue(prefix, 'sc-max', val);
+        touched = !!(c || d);
+      } else if (kind === 'dist') {
+        touched = !!setFieldValue(prefix, 'dist', val);
+      } else if (kind === 'dp') {
+        touched = !!setFieldValue(prefix, 'dp', val);
+      } else if (kind === 'val') {
+        touched = !!setFieldValue(prefix, 'val', val);
+      } else if (kind === 'c1') {
+        touched = !!setFieldValue(prefix, 'c1', val);
+        if (cnt !== null) setFieldValue(prefix, 'c1-min', clampMin(cnt));
+      } else if (kind === 'c2') {
+        touched = !!setFieldValue(prefix, 'c2', val);
+        if (cnt !== null) setFieldValue(prefix, 'c2-min', clampMin(cnt));
+      }
+
+      if (touched && !afDetails.open) {
+        afDetails.open = true;
+      }
+    });
+  }
+
   window.__wireTableControls = function () {
     var state = loadTableGroups();
     applyTableGroups(state);
@@ -99,6 +178,7 @@
         applyTableGroups(state);
       });
     });
+    wireAdvancedFilterCellClicks();
   };
 
   if (document.querySelector('.js-draw-table-wrap')) {
