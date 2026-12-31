@@ -57,11 +57,11 @@
       cutoffPrevTitle: "Indietro di un'estrazione",
       cutoffDateTitle: 'Data cutoff per simulazione storica',
       jumpHalves: 'Metà',
-      jumpDigits: 'Cifre L4',
+      jumpDigits: 'Cifre c1/c2',
       jumpMargins: 'Margini',
       jumpPatterns: 'Pattern',
       jumpParity: 'Parità',
-      jumpL1: 'Distanze L1',
+      jumpL1: 'Distanze d',
       selectNow: 'Seleziona Ora',
       resetFilters: 'Azzera filtri',
       loadingTitle: 'Caricamento matrice 1–90...',
@@ -79,8 +79,8 @@
       showCompare: 'Mostra & Confronta',
       hitHot10: 'Colpi Top 10 Caldi',
       hitCold10: 'Colpi Top 10 Ritardatari',
-      hitHotDig: 'Top 3 Cifre L4 Calde',
-      hitColdDig: 'Top 3 Cifre L4 Ritard.',
+      hitHotDig: 'Top 3 Cifre Calde',
+      hitColdDig: 'Top 3 Cifre Ritard.',
       cartTitle: 'Selezione Verifica',
       cartEmpty: 'Clicca sui numeri in modalità "Per Verifica" per selezionarli.',
       verifyHistory: 'Verifica nello storico',
@@ -131,8 +131,8 @@
       avgWord: 'media',
       theoWord: 'teo',
       spanTitle: 'Ampiezza (B5−B1)',
-      adjStepsTitle: 'Passi adiacenti (L2)',
-      consecRateTitle: 'Tasso consecutivi (L2=1)',
+      adjStepsTitle: 'Passi adiacenti |ΔN|',
+      consecRateTitle: 'Tasso consecutivi (|ΔN|=1)',
       theoMaxWord: 'max teorico',
       patternsTitle: 'Distribuzione Pattern nello Storico',
       patternsSub: 'Specchio statistico per estrazioni Lotto 90 (5 numeri su 1–90)',
@@ -149,10 +149,10 @@
       vnTitle: 'Somma numeri ΣN (vn: 15–440)',
       dpTitle: 'Distanze pari / dispari (dP · dI)',
       dpAvgLabel: 'Media dP/estrazione:',
-      l2StepsTitle: 'Passi adiacenti L2 (|nᵢ₊₁ − nᵢ|)',
-      l1GroupsTitle: 'Gruppi Distanze L1 (|c1 − c2|)',
-      l4DigitsTitle: 'Linea 4 · Cifre naturali 0–9 (X/90)',
-      parityL1Title: 'Parità PP / PI / IP / II &amp; Distanze L1',
+      l2StepsTitle: 'Passi adiacenti (|nᵢ₊₁ − nᵢ|)',
+      l1GroupsTitle: 'Gruppi Distanze d (|c1 − c2|)',
+      l4DigitsTitle: 'Cifre naturali 0–9 (X/90)',
+      parityL1Title: 'Parità PP / PI / IP / II &amp; Distanze |c1−c2|',
       parityL1Sub: 'Collegate alla finestra attiva · la tacca verticale segna il valore teorico 1–90 (90 = IP)',
       theoLabel: 'Teorico:',
       l1DistTitle: 'Distanze |c1 − c2| (0–9) — scala 0–25% con riferimento teorico',
@@ -172,11 +172,11 @@
       cutoffPrevTitle: 'Cu o extragere înapoi',
       cutoffDateTitle: 'Data cutoff pentru simulare pe dată trecută',
       jumpHalves: 'Jumătăți',
-      jumpDigits: 'Cifre L4',
+      jumpDigits: 'Cifre c1/c2',
       jumpMargins: 'Margini',
       jumpPatterns: 'Tipare',
       jumpParity: 'Paritate',
-      jumpL1: 'Distanțe L1',
+      jumpL1: 'Distanțe d',
       selectNow: 'Selectează Acum',
       resetFilters: 'Resetează filtre',
       loadingTitle: 'Se încarcă matricea 1–90...',
@@ -194,8 +194,8 @@
       showCompare: 'Arată & Compară',
       hitHot10: 'Lovituri Top 10 Fierbinți',
       hitCold10: 'Lovituri Top 10 Absente',
-      hitHotDig: 'Top 3 Cifre L4 Fierbinți',
-      hitColdDig: 'Top 3 Cifre L4 Absente',
+      hitHotDig: 'Top 3 Cifre Fierbinți',
+      hitColdDig: 'Top 3 Cifre Absente',
       cartTitle: 'Selecție Verificare',
       cartEmpty: 'Click pe numere în modul „Pt. Verificare” pentru a le selecta.',
       verifyHistory: 'Verifică în istoric',
@@ -246,8 +246,8 @@
       avgWord: 'medie',
       theoWord: 'teo',
       spanTitle: 'Anvergură (B5−B1)',
-      adjStepsTitle: 'Pași adiacenți (L2)',
-      consecRateTitle: 'Rată bile lipite (L2=1)',
+      adjStepsTitle: 'Pași adiacenți |ΔN|',
+      consecRateTitle: 'Rată consecutive (|ΔN|=1)',
       theoMaxWord: 'max teoretic',
       patternsTitle: 'Distribuția Tiparelor în Istoric',
       patternsSub: 'Oglindă statistică pentru extrageri Lotto 90 (5 numere din 1–90)',
@@ -261,13 +261,13 @@
       classCol: 'Clasă',
       exactCombosTitle: 'Combinații exacte PP · PI · IP · II',
       ofWord: 'din',
-      vnTitle: 'Somma numere ΣN (vn: 15–440)',
+      vnTitle: 'Sumă numere ΣN (vn: 15–440)',
       dpTitle: 'Distanțe pare / impare (dP · dI)',
       dpAvgLabel: 'Medie dP/extragere:',
-      l2StepsTitle: 'Pași adiacenți L2 (|nᵢ₊₁ − nᵢ|)',
-      l1GroupsTitle: 'Grupe Distanțe L1 (|c1 − c2|)',
-      l4DigitsTitle: 'Linia 4 · Cifre naturale 0–9 (X/90)',
-      parityL1Title: 'Paritate PP / PI / IP / II &amp; Distanțe L1',
+      l2StepsTitle: 'Pași adiacenți (|nᵢ₊₁ − nᵢ|)',
+      l1GroupsTitle: 'Grupe Distanțe d (|c1 − c2|)',
+      l4DigitsTitle: 'Cifre naturale 0–9 (X/90)',
+      parityL1Title: 'Paritate PP / PI / IP / II &amp; Distanțe |c1−c2|',
       parityL1Sub: 'Conectate la fereastra activă · liniuța verticală marchează așteptarea teoretică 1–90 (90 = IP)',
       theoLabel: 'Teoretic:',
       l1DistTitle: 'Distanțe |c1 − c2| (0–9) — scară 0–25% cu reper teoretic',
@@ -1162,7 +1162,7 @@
 
     return '<section id="sec-digits" class="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121721] p-4 sm:p-5">' +
       '<div class="mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('digitsTitle') + ' <span class="font-mono text-sm font-normal text-slate-500">(L4)</span></h2>' +
+      '<div><h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">' + t('digitsTitle') + ' <span class="font-mono text-sm font-normal text-slate-500">(c1/c2)</span></h2>' +
       '<p class="text-xs text-slate-500 dark:text-slate-400">' + t('digitsSub') + '</p></div>' +
       '<div class="flex flex-wrap items-center gap-2">' +
       '<div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 gap-0.5">' + sortBtns + '</div>' +
@@ -1243,7 +1243,7 @@
       '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">' + t('spanTitle') + '</p><p class="mt-1 font-mono text-base font-bold text-red-700 dark:text-red-400">' + span + ' <span class="text-[10px] font-normal text-slate-500">/ 89</span></p><p class="font-mono text-[10px] text-slate-500">' + t('avgWord') + ' ' + stats.avgSpan.toFixed(1) + ' · ' + t('theoWord') + ' ' + THEO_SPAN.toFixed(1) + '</p></div>' +
       '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">' + t('adjStepsTitle') + '</p><p class="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white">' + l2Steps.join(' · ') + '</p></div>' +
       '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">' + t('consecRateTitle') + '</p><p class="mt-1 font-mono text-base font-bold text-sky-700 dark:text-sky-400">' + lipitePct + '%</p></div>' +
-      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Gap L2 min / max</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + stats.l2Min + ' / ' + stats.l2Max + '</p><p class="font-mono text-[10px] text-slate-500">' + t('theoMaxWord') + ' ' + L2_THEO_MAX + '</p></div>' +
+      '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-3"><p class="text-slate-500">Gap |ΔN| min / max</p><p class="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">' + stats.l2Min + ' / ' + stats.l2Max + '</p><p class="font-mono text-[10px] text-slate-500">' + t('theoMaxWord') + ' ' + L2_THEO_MAX + '</p></div>' +
       '</div></section>';
   }
 
@@ -1353,7 +1353,7 @@
       var tickLeft = Math.min(100, Math.round((theoVal / 40) * 100));
       return '<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] p-4">' +
         '<div class="flex items-center justify-between gap-2 mb-2">' +
-        '<span class="inline-flex items-center gap-2 font-mono text-sm font-bold"><span class="w-3 h-3 rounded-[3px] ' + meta.ballClass + '"></span>' + cls + ' · ' + meta.colorName + '</span>' +
+        '<span class="inline-flex items-center gap-2 font-mono text-sm font-bold"><span class="w-3 h-3 rounded-[3px] ' + meta.ballClass + '"></span>' + cls + ' · ' + (lang === 'ro' ? ({ Blu: 'Albastru', Verde: 'Verde', Viola: 'Violet', Rosso: 'Roșu' }[meta.colorName] || meta.colorName) : meta.colorName) + '</span>' +
         '<span class="font-mono text-xs text-slate-500">Gap ' + gapTxt + '</span></div>' +
         '<div class="flex items-baseline justify-between font-mono tabular-nums">' +
         '<span class="text-xl font-bold text-slate-900 dark:text-white">' + pct + '%</span>' +
@@ -1382,7 +1382,7 @@
       var tickLeft = Math.min(100, Math.round((theoVal / scaleMax) * 100));
       distRows += '<div class="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161c28] px-3 py-2">' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">' +
-        '<span class="font-bold text-sky-700 dark:text-sky-400">L1 = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · ' + t('theoWord') + ' ' + theoPct + '%)</span></span>' +
+        '<span class="font-bold text-sky-700 dark:text-sky-400">d = ' + d + ' <span class="font-normal text-slate-500">(' + cnt + '/90 · ' + t('theoWord') + ' ' + theoPct + '%)</span></span>' +
         '<span><strong>' + pct + '%</strong> <span class="' + deltaCls + '">(' + deltaTxt + ')</span> · ' + fmt(occ) + '× · Gap ' + gapTxt + '</span></div>' +
         '<div class="relative mt-1.5 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800">' +
         '<div class="h-full rounded-full bg-sky-500" style="width:' + w + '%"></div>' +
