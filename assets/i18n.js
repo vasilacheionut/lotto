@@ -794,7 +794,22 @@
     var ruotaNome = document.body?.dataset?.ssrRuotaNome || 'Bari';
     var nextTitle = '';
     if (cleanPath === '/' || cleanPath === '/index') nextTitle = t('titleHome');
-    else if (cleanPath === '/archivio') nextTitle = t('titleArchivio');
+    else if (cleanPath === '/archivio') {
+      var qRuota = new URLSearchParams(window.location.search || '').get('ruota');
+      if (qRuota && qRuota.toUpperCase() === 'ALL') {
+        nextTitle = t('titleArchivio');
+      } else {
+        var crumbEl = document.getElementById('topbar-page-title');
+        var archNome = ruotaNome;
+        var h1NameEl = document.querySelector('main h1 span.text-red-700, main h1 span.dark\\:text-red-400');
+        if (h1NameEl && h1NameEl.textContent && h1NameEl.getAttribute('data-i18n') !== 'archivioCompletoShort') {
+          archNome = h1NameEl.textContent.trim();
+        } else if (crumbEl && crumbEl.textContent.indexOf('—') !== -1) {
+          archNome = crumbEl.textContent.split('—').slice(1).join('—').trim() || ruotaNome;
+        }
+        nextTitle = t('archivioWord') + ' — ' + archNome;
+      }
+    }
     else if (cleanPath === '/ruota') nextTitle = t('titleRuota', { nome: ruotaNome });
     else if (/^\/frequenze([1-5])$/.test(cleanPath)) nextTitle = t('titleFrequenze', { k: cleanPath.slice(-1) });
     else if (cleanPath === '/verifica') nextTitle = t('titleVerifica');

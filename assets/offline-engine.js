@@ -204,7 +204,7 @@
 
       store = {
         ruote: ruote,
-        selectableRuote: ruote.concat([ARCHIVIO_OPTION]),
+        selectableRuote: [ARCHIVIO_OPTION].concat(ruote),
         ruotaByCode: ruotaByCode,
         numeriTable: numeriTable,
         draws: draws,

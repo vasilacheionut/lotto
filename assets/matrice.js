@@ -471,7 +471,7 @@
       PARITY_THEO[pCode] = numeriByParity[pCode].length;
     }
 
-    var selectableRuote = ruote.concat([{ id: 12, ruota: 'ALL', nome: 'Archivio Completo' }]);
+    var selectableRuote = [{ id: 12, ruota: 'ALL', nome: 'Archivio Completo' }].concat(ruote);
     var validRuotaCodes = new Set(selectableRuote.map(function (r) { return r.ruota; }));
     if (!validRuotaCodes.has(state.ruota)) {
       state.ruota = validRuotaCodes.has(META.defaultRuota) ? META.defaultRuota : 'ALL';
